@@ -7,34 +7,38 @@ Use the bundled templates below. Their paths resolve from the skill directory co
 - [2014 fillable character sheet](../assets/templates/dnd-5e-2014-character-sheet-fillable.pdf)
 - [2024 fillable character sheet](../assets/templates/dnd-5e-2024-character-sheet-fillable.pdf)
 - [Word character notes template](../assets/templates/Character%20Notes%20Template.docx)
+- [Word appendix template](../assets/templates/Appendix%20Template.docx)
+- Default PDF appendix layout at `assets/templates/Appendix Template.pdf`
+- Optional Fancy PDF appendix layout at `assets/templates/Appendix Template Fancy.pdf`
 
 Output files should be saved to the output directory and should have a directory structure which matches the one of the input files.
 
 When generating files, use docx as your output format unless working from a PDF template. 
 
-When resolving information from different versions of character sheet or rule books parse data in the following order.
-1) rules/homebrew
-2) rules/rulebooks
-3) Default 5e rules
-4) input/character_notes
-5) output/character_notes
+Resolve game rules using campaign homebrew, then approved rulebooks, then default rules for the campaign’s edition. Use the workflow below to resolve differences between character files.
 
-Information in the input directory trumps the output directory.
-Agent should ignore Files in the draft folder by default. 
+## Versioning workflow
+
+1. Before each edit, locate and reread the character’s relevant files in `input/character_notes/`, the unnumbered copies in `output/character_notes/`, and the highest-numbered matching draft for each file. Use the current copy as the baseline for that file. The player may edit it directly, so carry forward differences from its latest draft as player edits. Use the latest draft as a fallback when the current copy is missing and use inputs for facts the saved files do not provide. Apply explicit user changes and verify rules and derived values. Ask about conflicting player choices across files when the correct choice cannot be determined.
+2. Prepare and verify each revision before replacing its current copy. Preserve the character’s name and spaces in the documented filename. In `output/character_notes/drafts/`, insert `_N` before the extension, where `N` is one greater than the highest matching draft number for that exact file stem and extension. Start at 1 if there is no numbered draft. For extended PDFs, use the [Character Abilities version](extended-character-sheet.md#version-the-export). Create the snapshot without overwriting an existing version. Before replacing the current copy, confirm it still matches the copy read before editing. If the player edited it in the meantime, reload and reconcile those edits before publishing. Publish the verified snapshot by copying it to a temporary file in the current directory and atomically replacing the unnumbered path. If publishing is interrupted, check the saved snapshot and the current copy before retrying. Reuse the snapshot if it matches the intended revision and the current copy has received no intervening edits.
+3. After publishing, reopen the numbered snapshots and verify that each matches its new current copy. Reopen every existing current file for that character, including those that were outside the initial edit. Compare overlapping facts wherever they appear, such as level, ability scores, armor and AC, equipment and currency, features, and spells. For PDFs, verify the rendered values as well as the stored form values where applicable. Update affected companion files through the same versioning workflow when the correction follows from confirmed information. Repeat the check after corrections and report any unresolved discrepancy before claiming consistency.
+
+For example, if the current sheet is `Mira Testwood Character Sheet.pdf` and the highest matching draft is `Mira Testwood Character Sheet_7.pdf`, save the next revision as `drafts/Mira Testwood Character Sheet_8.pdf` and replace the current sheet with a copy. The notes and appendix each have their own numbering.
 
 ## File organization
 
 Resolve the input and output paths relative to the working project root.
 
-| Project-relative path                                                   | Contents                                                         |
-|-------------------------------------------------------------------------|------------------------------------------------------------------|
-| `output/character_notes/drafts/$FILE_NAME_$VERSION_NUMBER.format`       | Numbered character notes drafts in format matching final doc.    |
-| `output/character_notes/$CHARACTER_NAME Character Notes.docx`           | Latest editable character notes in `.docx` format                |
-| `output/character_notes/$CHARACTER_NAME Appendix.docx`                  | Editable source for the extended sheet appendix in `docx` format |
-| `output/character_notes/$CHARACTER_NAME Character Sheet.pdf`            | Latest saved character sheet  in `.pdf` format                   |
-| `output/character_notes/$CHARACTER_NAME Character Sheet - Extended.pdf` | Latest extended character sheet  in `.pdf` format                |
-| `dm_questions/`                                                         | Agent’s questions for the DM in a Markdown (`.md`) file          |
-| `player_questions/`                                                     | Agent’s questions for the player in a Markdown (`.md`) file      |
+| Project-relative path                                                   | Contents                                                                                              |
+|-------------------------------------------------------------------------|-------------------------------------------------------------------------------------------------------|
+| `output/character_notes/drafts/$FILE_NAME_$VERSION_NUMBER.format`       | Numbered drafts in the same format as the current file.                                               |
+| `output/character_notes/$CHARACTER_NAME Character Notes.docx`           | Latest editable character notes in `.docx` format                                                     |
+| `output/character_notes/$CHARACTER_NAME Character Abilities.docx`       | Editable source for the extended sheet appendix in `docx` format                                      |
+| `output/character_notes/$CHARACTER_NAME Character Sheet.pdf`            | Latest saved character sheet  in `.pdf` format                                                        |
+| `output/character_notes/$CHARACTER_NAME Character Sheet - Extended.pdf` | Current standard extended character sheet. |
+| `output/character_notes/$CHARACTER_NAME Character Sheet - Fancy.pdf`    | Current extended character sheet with the Fancy layout.       |
+| `dm_questions/`                                                         | Agent’s questions for the DM in a Markdown (`.md`) file                                               |
+| `player_questions/`                                                     | Agent’s questions for the player in a Markdown (`.md`) file                                           |
 
 ## Character Abilities appendix source
 
@@ -44,8 +48,4 @@ When revising a character, carry forward player edits to the appendix and update
 
 ## Extended Character Sheet
 
-After finalizing the standard character sheet, offer the extended version as an optional PDF. Create it when the player requests it or accepts the offer.
-
-Use the entire matching Character Abilities document as the appendix. Render it as PDF pages with an available Word-to-PDF converter, or render the text directly with simple formatting that preserves headings, lists, and tables. Append those pages after the finalized character sheet.
-
-Save the extended copy as `output/character_notes/$CHARACTER_NAME Character Sheet - Extended.pdf`. Replace `$CHARACTER_NAME` in both filenames with the character’s name. Keep the editable appendix and the standard sheet as separate files.
+Follow the [extended character sheet workflow](extended-character-sheet.md) when exporting the finalized sheet with its Character Abilities appendix.

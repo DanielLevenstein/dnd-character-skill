@@ -4,7 +4,39 @@ description: Create or update Dungeons & Dragons player character sheets using 2
 ---
 # File Management
 
-Before editing or saving character files: Treat input/ as read-only. Save each revision as a new numbered file under output/, including final revisions. Preserve prior versions. Reopen the saved PDF and confirm that the visible values match the intended updates before presenting it as verified. See [File Management](references/file-management.md) for paths and naming.
+Follow the [versioning workflow](references/file-management.md#versioning-workflow) for every generated character file.
+
+1. Before editing, reload the character’s inputs, current unnumbered outputs, and newest matching numbered drafts. Use the current copy as the editing baseline so direct player edits carry forward. Treat input files as read-only.
+2. For each generated revision, save a verified numbered snapshot in `output/character_notes/drafts/` and replace the matching unnumbered current copy in `output/character_notes/` with the same file. Keep earlier snapshots.
+3. After each change, reopen the saved files and check every current file for that character against the confirmed changes and the other current files. Reopen PDFs and verify their visible values.
+
+
+# User Prompts
+
+1. Generate the base character sheet first.
+2. Generate the character notes and appendix.
+3. Generate the extended character sheet from the base character sheet and appendix.
+
+If the user requests an extended character sheet before the appendix is generated save a draft appendix and character notes file prior to completing the request.
+
+## Template Files
+This skill includes template files for dnd 5e 2024 and 2014 character sheets along with a docx Character Notes and Appendix file.
+
+When generating characters, ask for the extended character sheet if you want the Character Abilities included at the bottom of your character sheet.
+
+If you have a specific template file you want the model to use drop it in the `input/rules/templates` directory.
+
+### Included Templates
+- `Appendix Template.docx`: Editable template for extended character sheet appendix
+- `Appendix Template.pdf`: PDF version of extended template for formatting purposes.
+- `Appendix Template Fancy.pdf`: Fancy version of character appendix which includes the players name at the top of each page.
+- `Character Notes Template.docx`: Editable template for word or Google Docs version of a character sheet.
+- `dnd-5e-2014-character-sheet-fillable.pdf`: Default 2014 character sheet.
+- `dnd-5e-2024-character-sheet-fillable.pdf`: Default 2024 character sheet.
+
+2014 and 2024 character templates can be used independently depending on player preference.
+
+Use the standard extended export by default. Use the Fancy layout when requested and save it as `$CHARACTER_NAME Character Sheet - Fancy.pdf`. Keep the Character Abilities Word document as the editable source for both layouts.
 
 # Clarify before generating
 
@@ -27,9 +59,9 @@ When available, use the PDF skill to fill and verify the character sheetUse qmd 
 2. Use [rule lookup](references/rule-lookup.md) to verify creation choices, calculations, and prerequisites, including campaign rulings in `rules/homebrew/`. Treat campaign files as game-rule evidence. Use the worldbuilding skill when drafting lore from campaign canon.
 3. Read [file management](references/file-management.md) to choose a bundled template and locate project inputs and outputs.
 4. Calculate stats from verified mechanics. Check each modifier against its base value and applicable bonuses, reconcile class levels with total level, and verify proficiency, equipment, and spells for the selected build. Keep conditional modifiers alongside their trigger. If recreating or advancing a sheet, preserve live trackers unless the user directs a reset.
-5. Save the versioned standard PDF to `output/character_notes/`. When creating or updating character notes, save the editable notes and the [separate Character Abilities appendix source](references/file-management.md#character-abilities-appendix-source) to `output/character_notes/`.
+5. Use the versioning workflow to publish the standard PDF and any related revisions. When creating or updating character notes, also prepare the [separate Character Abilities appendix source](references/file-management.md#character-abilities-appendix-source).
 6. Scan the generated character sheet for any missing or pending fields. If any are found, output a list of missing fields to output/questions.md and ask the user to provide the missing information. Repeat until all required information is collected.
 
 ## Extended Character Sheet
 
-After finalizing the standard sheet, follow the [extended character sheet workflow](references/file-management.md#extended-character-sheet) if the player wants the PDF with the Character Abilities appendix.
+After finalizing the standard sheet, follow the [extended character sheet workflow](references/extended-character-sheet.md) if the player wants the PDF with the Character Abilities appendix.
