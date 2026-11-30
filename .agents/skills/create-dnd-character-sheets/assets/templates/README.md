@@ -1,5 +1,9 @@
 # Appendix Templates
 
+## Default typography
+
+Use Cambria Regular for generated body text and Cambria Bold for generated headings in Word and PDF character sheets, including appendix pages. The player can override the default by requesting a different font or specifying one in their custom template. Apply the chosen font consistently to generated text and verify that the text still fits. Embed the font in generated PDF text when available and permitted. If it is unavailable or cannot be embedded, use a readable fallback available for both formats and tell the player which font was used. Preserve fixed labels and artwork in existing PDF templates. For fillable fields that cannot use the chosen font, preserve the template’s supported font and verify that the values render correctly.
+
 ## Main Character Sheet Instructions
 Generate a concise summary of Full Backstory in the Backstory section of the main character sheet. 
 If the current backstory is short enough to fit on the main character sheet include it all. 

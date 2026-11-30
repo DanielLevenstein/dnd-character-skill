@@ -10,7 +10,7 @@ Use the entire latest matching Character Abilities document as the appendix sour
 
 - **Standard.** Use the bundled `Appendix Template.pdf` when available. If it is unavailable, use an available Word-to-PDF converter or render the appendix directly, preserving headings, lists, and tables.
 - **Fancy.** Use the bundled `Appendix Template Fancy.pdf` when the player requests Fancy. 
-- **Custom.** When the player names a PDF appendix template in `input/rules/templates/`, use its page dimensions and visual style. Static PDFs are supported. Render fresh appendix pages from the Word source and leave the supplied PDF intact.
+- **Custom.** When the player attaches a PDF appendix template in chat or names one in the project’s `input/rules/templates/`, use its page dimensions and visual style. Static PDFs are supported. Render fresh appendix pages from the Word source and leave the supplied PDF intact.
 
 Follow the [shared appendix instructions](../assets/templates/README.md#shared-appendix-instructions) for every export and apply the layout instructions for the selected template.
 
@@ -18,11 +18,13 @@ If a requested Fancy or custom layout cannot be used, explain why and offer the 
 
 ## Render, verify, and publish
 
-Use the PDF editing skill to render the appendix with the selected layout and typography. Replace template headings and placeholders with the source headings and content. Preserve source sections that have no matching template slot and add pages in the same style as needed. Append the rendered pages after the finalized standard sheet.
+Use the PDF editing skill or available PDF tools to render the appendix with the selected layout and typography. Replace template headings and placeholders with the source headings and content. Preserve source sections that have no matching template slot and add pages in the same style as needed. Append the rendered pages after the finalized standard sheet.
 
 Reopen the extended PDF. Verify the visible heading text, order, and nesting against the Word source and the selected template’s placement instructions. For Fancy, also verify that Full Backstory appears once at the end when confirmed backstory is available, matches its source, and is summarized in the main sheet’s Backstory section. Check that all appendix content is present and that the pages contain no leftover template text, clipping, or overlap.
 
 ## Version the export
+
+In a chat session, follow the [chat workflow](chat-workflow.md) for draft approval and delivery. Apply the filename conventions below when prior versions are available. The project paths below apply to standalone projects.
 
 Use the version number of the exact Character Abilities DOCX snapshot rendered into the PDF. If the current DOCX differs from its latest numbered snapshot or has no numbered snapshot, save it as a new numbered revision through the [versioning workflow](file-management.md#versioning-workflow) before exporting. Use the same appendix version for every layout rendered from that revision.
 
@@ -32,7 +34,6 @@ Save the numbered PDF in `output/character_notes/drafts/`. Follow the [versionin
 | --- | --- | --- |
 | Standard | `$CHARACTER_NAME Character Sheet - Extended.pdf` | `$CHARACTER_NAME Character Sheet - Extended_N.pdf` |
 | Fancy | `$CHARACTER_NAME Character Sheet - Fancy.pdf` | `$CHARACTER_NAME Character Sheet - Fancy_N.pdf` |
-| Fancy Columns | `$CHARACTER_NAME Character Sheet - Fancy Columns.pdf` | `$CHARACTER_NAME Character Sheet - Fancy Columns_N.pdf` |
 | Custom | `$CHARACTER_NAME Character Sheet - Custom.pdf` | `$CHARACTER_NAME Character Sheet - Custom_N.pdf` |
 
 For example, `Mira Testwood Character Abilities_4.docx` produces `Mira Testwood Character Sheet - Fancy_4.pdf` when the player selects Fancy. For a custom layout, record the exact template filename in the PDF’s Subject metadata so later updates can reuse it.

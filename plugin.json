@@ -1,0 +1,16 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "dnd-character-builder",
+  "version": "0.1.0",
+  "description": "Build or revise fifth-edition Dungeons & Dragons characters in chat and download character sheets and editable notes.",
+  "author": {
+    "name": "Daniel Levenstein"
+  },
+  "extensions": {
+    "com.openai": {
+      "interface": {
+        "displayName": "D&D Character Builder"
+      }
+    }
+  }
+}

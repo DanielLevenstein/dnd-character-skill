@@ -1,1 +1,0 @@
-Place PDF's of D&D rules in this folder. If you don't have access to the full PDF file list the name and edition of the expansion below. 

@@ -48,11 +48,12 @@ To use a custom PDF appendix layout, put the file in `input/rules/templates/` an
 
 ## Included Skills
 
-This package includes a copy of the anthropic PDF editing skill to ensure output files don't get corrupted.
-Formatting differences may occur between the PDF and Word versions of the same files, but the file text should be the same.  
+This package includes a copy of Anthropic's PDF skill for filling character sheets and checking that the saved values render correctly.
+Formatting differences may occur between the PDF and Word versions of the same files, but the file text should be the same.
 
-If importing a full rulebook, I would recommend a document indexing skill as well.
-```aiignore
+`qmd` is optional. It can search indexed Markdown copies of campaign rules. The skill verifies relevant passages against the original source and can read source files directly when an index is unavailable.
+
+```sh
 brew install sqlite
 npm install @tobilu/qmd
 npx skills add tobi/qmd --skill qmd -a codex
@@ -67,6 +68,8 @@ Put any existing character notes in `input/character_notes/`. The unnumbered fil
 You can edit them directly. The next generated update carries those edits forward, saves a numbered snapshot in `output/character_notes/drafts/`, and presents it for review before replacing an existing current copy. 
 First-time outputs can be published directly. After publishing, Codex checks the current sheet, notes, and other available character files for consistency.
 
+Player and DM questions appear in chat. The skill tracks open questions in an internal `<character name> Character Feedback.md` file in the standalone character notes directory or the plugin session’s writable location. Ask for a Word copy if you want a downloadable document.
+
 Open `output/character_notes/<character name> Character Abilities.docx` to read or edit your abilities directly. 
 To revise an existing appendix using your notes, ask for the specific changes you want. 
 
@@ -79,3 +82,17 @@ Request the Fancy layout to export `Character Sheet - Fancy.pdf`. Edit the Chara
 Numbered PDF drafts use the version of the Character Abilities document they include. See the [extended character sheet workflow](.agents/skills/create-dnd-character-sheets/references/extended-character-sheet.md) for export and verification details.
 
 See [Codex skill discovery](https://learn.chatgpt.com/docs/build-skills) for details.
+
+## Build the ChatGPT plugin
+
+From the repository root, run:
+
+```sh
+python3 scripts/build_plugin.py
+```
+
+This creates `dist/dnd-character-builder.zip` for the OpenAI Platform plugin upload. It includes the manifest, the character sheet skill, and its templates and references. The plugin uses chat attachments and returns download links. Players can start with “Help me make a level 3 ranger” or attach a sheet and ask to level up.
+
+Before public submission, confirm redistribution permission for the bundled templates. Test the package in a fresh ChatGPT conversation by creating a character, downloading the base and Fancy PDFs, and attaching the current sheet in a new conversation to revise it.
+
+Generated Word and PDF character sheets use Cambria by default. Ask for a different font to override it. In chat, ask for the Character Abilities Word document when you want to edit the appendix source manually.
