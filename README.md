@@ -2,12 +2,32 @@
 
 Use [Create D&D Character Sheets](.agents/skills/create-dnd-character-sheets/SKILL.md) to create or update character sheets for the 2014 or 2024 fifth-edition ruleset.
 
-## Use in Codex
+## Install in Codex
 
-1. Clone or download this repository, keeping the hidden `.agents/` directory.
-2. Open the `dnd-character-skill` checkout as your project in Codex, or start Codex from that directory. Codex discovers the bundled skill in `.agents/skills/` automatically.
-3. Invoke `$create-dnd-character-sheets` in your prompt and tell Codex what character to create or update.
+### Use the complete project
 
+Clone the repository to get both bundled skills, the templates, and the input and output folders.
+
+```sh
+git clone https://github.com/DanielLevenstein/dnd-character-skill.git
+cd dnd-character-skill
+```
+
+Open the checkout as a project in Codex, or start Codex from that directory. If you download the repository ZIP instead, extract it and open the folder containing `.agents/`. Codex discovers the skills in `.agents/skills/` automatically.
+
+### Install in an existing project
+
+Clone the repository separately. Copy the entire `.agents/skills/create-dnd-character-sheets/` directory from the checkout into `.agents/skills/` in your existing project. Copy the sibling `pdf/` directory there too if you want the bundled PDF helper and your project does not already have one. To make the skills available across your projects, copy them to `~/.agents/skills/` instead.
+
+Start a new Codex session in the project where you want to keep your character files.
+
+### Create or update a character
+
+Invoke the skill by name in Codex. For example:
+
+```text
+$create-dnd-character-sheets Help me create a level 1 fighter using the 2024 rules.
+```
 
 ## Template Files
 This skill includes template files for dnd 5e 2024 and 2014 character sheets along with a docx Character Notes and Appendix file.
