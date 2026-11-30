@@ -9,7 +9,8 @@ Use the bundled templates below. Their paths resolve from the skill directory co
 - [Word character notes template](../assets/templates/Character%20Notes%20Template.docx)
 - [Word appendix template](../assets/templates/Appendix%20Template.docx)
 - Default PDF appendix layout at `assets/templates/Appendix Template.pdf`
-- Optional Fancy PDF appendix layout at `assets/templates/Appendix Template Fancy.pdf`
+- Default fillable Fancy v2 appendix at `assets/templates/Appendix-Template-Fancy.v2.pdf`
+- Legacy static Fancy appendix at `assets/templates/Appendix Template Fancy.pdf`
 
 Output files should be saved to the output directory and should have a directory structure which matches the one of the input files.
 
@@ -49,7 +50,7 @@ Honor page breaks explicitly required by the selected template.
 
 ## Character Abilities appendix source
 
-When creating or updating character notes, save the full notes as an editable Word document. Also prepare a separate Word document through the versioning workflow, with its current copy at `output/character_notes/$CHARACTER_NAME Character Abilities.docx` in standalone projects. In chat, keep this as a rendering source in the session and provide the exact editable copy on request. Include the abilities and related rules details intended to accompany the sheet. When confirmed backstory is available, include it in the final Full Backstory section. Build this document from the same confirmed character information used for the sheet and notes.
+When creating or updating character notes, save the full notes as an editable Word document. Also prepare a separate Word document through the versioning workflow, with its current copy at `output/character_notes/$CHARACTER_NAME Character Abilities.docx` in standalone projects. In chat, keep this as a rendering source in the session and provide the exact editable copy on request. Include the abilities and related rules details intended to accompany the sheet. When the player provides confirmed backstory, include it in the final Full Backstory section. Otherwise, omit the section from the Character Abilities document. Build this document from the same confirmed character information used for the sheet and notes.
 
 When revising a character, carry forward player edits to the appendix and update the entries affected by confirmed changes. For older notes without a separate appendix, draft one from the verified character information and ask the player to confirm any entries whose inclusion is unclear.
 

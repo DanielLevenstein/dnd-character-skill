@@ -1,0 +1,40 @@
+# Fill the Fancy appendix
+
+Use Fancy v2 as the default template for extended PDFs. Use the finalized character sheet and latest Character Abilities document as the sources for confirmed content. Read the [template README](../assets/templates/README.md) for shared appendix instructions and use the [extended character sheet workflow](extended-character-sheet.md#version-the-export) for draft numbering and publishing.
+
+## Select the PDF
+
+- If the player supplied a merged template, use its matching rules edition. The standalone project copies are `input/templates/DnD-2014-Extended-Character-Editable.pdf` and `input/templates/DnD-2024-Extended-Character-Editable.pdf`. Populate the base pages from the finalized sheet. If a merged template has the earlier two-column backstory page and the player wants the full-width layout, use the bundled standalone appendix with the finalized base pages. If the finalized base PDF already has its own edits or custom layout, append the appendix to that PDF instead.
+- By default, append the bundled [Appendix-Template-Fancy.v2.pdf](<../assets/templates/Appendix-Template-Fancy.v2.pdf>) to the finalized 2014 or 2024 base sheet. Preserve both PDFs’ form fields during the merge and make the appendix footer numbers follow the actual base page count.
+
+## Arrange and populate the form fields
+
+Follow the skill’s [template preservation instructions](../SKILL.md#preserve-the-supplied-template) for the selected appendix. Measure wrapped content using the template’s typography and usable field widths. Adjust section heights and dividers together, and add continuation fields or pages when needed.
+
+- On **Character Abilities**, put race features in **Racial Abilities** and the background name and benefits in the separate **Background** field directly below it. Put class and subclass features in the right field. Use the full-width **Feats & Magic Items** field for feats (including origin feats) and magic items.
+- When provided, place **Full Backstory** in a full-width editable field after the spell sections. If it overflows, continue at a paragraph boundary in a full-width editable field on a **Full Backstory (continued)** page. If the player supplies no backstory, remove the Full Backstory heading and field. Keep any Sources field, and omit the page if it has no remaining content. Keep background features with Character Abilities.
+- Use the full-width **Sources** field, located in the lower quarter by default, for rulebooks and relevant pages, campaign rulings, and approved homebrew references.
+
+Keep the **Detailed Spells** and **Full Backstory** page headings in separate, prefilled single-line text fields. Preserve their typography and placement, and give each continuation heading its own field name. When removing an unused Full Backstory section, remove its heading field as well.
+
+Keep each section independently editable with one multiline AcroForm field per section box. Match the widget rectangle to the box interior and regenerate its visible appearance whenever its dimensions or content change. Keep the base sheet and appendix fields interactive in the saved copy.
+
+## Lay out Detailed Spells by level
+
+Include the full rules description for every spell listed on the character sheet, including cantrips. Use the character’s rules edition and approved sources from the [rule lookup guide](rule-lookup.md). Use the Character Abilities source when it contains the complete entry. If it contains only a name, a first line, or a summary, retrieve the full entry from the approved source and carry it into the Character Abilities source before export. Include every description paragraph, rules table or list, and any higher-level casting or cantrip scaling text. If complete text is unavailable, identify the affected spell and ask the player for its source or text.
+
+1. Group spells by their printed spell level. Label the first group **Cantrips**, then label each populated level in ascending order (**Level 1 Spells**, **Level 2 Spells**, and so on). Skip empty levels. Give each group its own labeled box and multiline field.
+2. Replace the starting spell boxes with boxes sized to the wrapped content. See the [Fancy v2 example](../assets/templates/Appendix-Template-Fancy.v2.Example.pdf) for column continuation and backstory placement. Account for the heading, field padding, and spacing between boxes. Place the next box after the preceding box within the template’s column grid. Keep the visual reading order and form tab order aligned with the level order.
+3. When a spell level fills the first column, continue it at the top of the second column in its own box labeled with the same level and **(continued)**. Start the next level below the continuation and add a spell page when both columns are full. Use unique field names for every box, including continuations. Break between spells where possible. If one spell needs to continue, break at a paragraph or list boundary and repeat its name with **(continued)**. Place all spell pages before **Full Backstory**.
+
+## Handle overflow on the Character Abilities page
+
+1. Keep racial, class, and subclass abilities together on the first appendix page whenever they fit at a readable size. If a field overflows at the template’s default font size, first remove any stat blocks or values already shown on page one of the main character sheet and summarize the affected entries. Keep the mechanics needed to use each feature, including any bonus the feature grants, its triggers, limits, and recharge. Keep the full details in the Character Abilities source. Adjust section heights within the template’s column grid, then re-render to check the fit.
+2. If an abilities or background field still overflows, put complete entries in independently editable fields on a **Character Abilities (continued)** page immediately after the first appendix page. Use section labels that show where each entry continues. Keep these continuation pages before Detailed Spells and Full Backstory.
+3. If Feats & Magic Items still overflows, continue it in its own editable field on an abilities continuation page. Break between feats or items where possible.
+
+Render the filled page to check that every entry is visible without scrolling. If a field clips text, redistribute the entries and render again.
+
+## Verify the result
+
+Reopen the exported PDF. Confirm that the base sheet and appendix fields remain editable, that the saved field values match the visible text, and that duplicated pages have independent fields. For each included Detailed Spells or Full Backstory heading, verify that its value can be changed and saved independently of the body fields. Check the rendered pages for clipped or scrolling-only text, correct title placement, sequential appendix footers, and the full confirmed backstory after the spells. Verify that each populated spell level has its own labeled, independently editable box, with separate fields for continuations and no unused template fields left on those pages. Compare each Detailed Spells entry against the complete source description and verify that all of its text is visible across the filled pages. Verify that the main sheet’s Backstory field carries the summary when a summary is needed.

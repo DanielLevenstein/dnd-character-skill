@@ -1,5 +1,7 @@
 # Character data
 
+Use this reference to check the information relevant to the player’s request. Gather choices through the guided conversation, using the player’s existing answers and files. Leave unconfirmed selections open and calculate values the rules determine from confirmed inputs.
+
 ## Input datasets
 
 | Dataset | Collect |
@@ -23,6 +25,6 @@ Use the recorded rolls or actual authorized generation method. Record which scor
 | Features and inventory | Class and subclass features, ancestry traits, background benefits, feats, languages, armor, weapon and tool proficiencies or training, gear, currency, attunement, and limited-use features with their limits and recharge. |
 | Spellcasting, when applicable | Casting ability, spell attack bonus, and save DC per granting source as applicable. List cantrips and spells with level and casting status, slots by level, Pact Magic where applicable, and other casting or recharge limits. |
 | Trackers | Current and temporary HP, available or spent Hit Dice, death saves, inspiration, and used slots and feature uses as applicable. Keep tracker state separate from capacity. |
-| Provenance | Record edition, book and section or URL, and homebrew filename and revision for consequential mechanics. Mark unresolved fields as pending and inapplicable sections accordingly. |
+| Provenance | Record edition, book and section or URL, and homebrew filename and revision for consequential mechanics. In a requested draft, mark unresolved required fields and dependent values as pending. Leave skipped optional fields blank. |
 
 For multiclass builds, verify prerequisites and order-dependent starting proficiencies, calculate proficiency from total level, and check how each spellcasting feature contributes to slots and spell selection.
