@@ -30,7 +30,6 @@ If you have a specific template file you want the model to use drop it in the `i
 - `Appendix Template.docx`: Editable template for extended character sheet appendix
 - `Appendix Template.pdf`: PDF version of extended template for formatting purposes.
 - `Appendix Template Fancy.pdf`: Fancy version of character appendix which includes the players name at the top of each page.
-- `Appendix Template Fancy Columns.pdf`: Optional static Fancy appendix with side-by-side Race and Class features.
 - `Character Notes Template.docx`: Editable template for word or Google Docs version of a character sheet.
 - `dnd-5e-2014-character-sheet-fillable.pdf`: Default 2014 character sheet.
 - `dnd-5e-2024-character-sheet-fillable.pdf`: Default 2024 character sheet.
@@ -52,7 +51,8 @@ When the available information is enough, generate the sheet in the same turn. L
 The [Building Well Rounded Characters](references/building-well-rounded-character) doc provides suggestions for character balancing. 
 
 # External skills
-When available, use the PDF skill to fill and verify the character sheetUse qmd to search indexed Markdown copies of campaign rules, then verify the passage against the original source. If an index is unavailable, read the source files directly.
+- Use the PDF skill when available to fill the character sheet and verify the rendered values. Otherwise, use the available PDF tools to perform the same checks.
+- Use `qmd` when available to search indexed Markdown copies of campaign rules. Verify relevant passages against the original source. If `qmd` or an index is unavailable, read the source files directly.
 
 # Create D&D character sheets
 

@@ -32,7 +32,6 @@ Save the numbered PDF in `output/character_notes/drafts/`. Follow the [versionin
 | --- | --- | --- |
 | Standard | `$CHARACTER_NAME Character Sheet - Extended.pdf` | `$CHARACTER_NAME Character Sheet - Extended_N.pdf` |
 | Fancy | `$CHARACTER_NAME Character Sheet - Fancy.pdf` | `$CHARACTER_NAME Character Sheet - Fancy_N.pdf` |
-| Fancy Columns | `$CHARACTER_NAME Character Sheet - Fancy Columns.pdf` | `$CHARACTER_NAME Character Sheet - Fancy Columns_N.pdf` |
 | Custom | `$CHARACTER_NAME Character Sheet - Custom.pdf` | `$CHARACTER_NAME Character Sheet - Custom_N.pdf` |
 
 For example, `Mira Testwood Character Abilities_4.docx` produces `Mira Testwood Character Sheet - Fancy_4.pdf` when the player selects Fancy. For a custom layout, record the exact template filename in the PDF’s Subject metadata so later updates can reuse it.

@@ -48,11 +48,12 @@ To use a custom PDF appendix layout, put the file in `input/rules/templates/` an
 
 ## Included Skills
 
-This package includes a copy of the anthropic PDF editing skill to ensure output files don't get corrupted.
-Formatting differences may occur between the PDF and Word versions of the same files, but the file text should be the same.  
+This package includes a copy of Anthropic's PDF skill for filling character sheets and checking that the saved values render correctly.
+Formatting differences may occur between the PDF and Word versions of the same files, but the file text should be the same.
 
-If importing a full rulebook, I would recommend a document indexing skill as well.
-```aiignore
+`qmd` is optional. It can search indexed Markdown copies of campaign rules. The skill verifies relevant passages against the original source and can read source files directly when an index is unavailable.
+
+```sh
 brew install sqlite
 npm install @tobilu/qmd
 npx skills add tobi/qmd --skill qmd -a codex
