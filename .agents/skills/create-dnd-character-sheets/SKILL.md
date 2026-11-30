@@ -66,7 +66,7 @@ The [Building Well Rounded Characters](references/building-well-rounded-characte
 4. Calculate stats from verified mechanics. Check each modifier against its base value and applicable bonuses, reconcile class levels with total level, and verify proficiency, equipment, and spells for the selected build. Keep conditional modifiers alongside their trigger. If recreating or advancing a sheet, preserve live trackers unless the user directs a reset.
 5. When confirmed backstory is available, keep the full text under **Full Backstory** in the editable appendix and generate a concise, faithful summary in the **Backstory** section of the main character sheet. Fit the summary to the available space.
 6. Deliver the standard PDF and any related revisions using the file handling workflow for the current environment. When creating or updating character notes, also prepare the [separate Character Abilities appendix source](references/file-management.md#character-abilities-appendix-source).
-7. Scan the generated character sheet for any missing or pending fields. If any are found, ask the user for the missing information in chat. In the standalone project, also save the list to `output/questions.md`. Repeat until all required information is collected.
+7. Scan the generated character sheet for any missing or pending fields. If any are found, ask the user for the missing information in chat. Include player questions, DM questions, and other review feedback in chat as they arise. Use the [character feedback workflow](references/file-management.md#character-feedback) to track open questions internally and provide a Word copy on request. Repeat until all required information is collected.
 
 ## Extended Character Sheet
 

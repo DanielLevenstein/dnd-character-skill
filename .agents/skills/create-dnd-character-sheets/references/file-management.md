@@ -29,17 +29,17 @@ For example, if the current sheet is `Mira Testwood Character Sheet.pdf` and the
 ## File organization
 
 Resolve the input and output paths relative to the working project root.
+In plugin sessions use the session writable storage instead of the output directory. 
 
-| Project-relative path                                                   | Contents                                                                                              |
-|-------------------------------------------------------------------------|-------------------------------------------------------------------------------------------------------|
-| `output/character_notes/drafts/$FILE_NAME_$VERSION_NUMBER.format`       | Numbered drafts in the same format as the current file.                                               |
-| `output/character_notes/$CHARACTER_NAME Character Notes.docx`           | Latest editable character notes in `.docx` format                                                     |
-| `output/character_notes/$CHARACTER_NAME Character Abilities.docx`       | Editable source for the extended sheet appendix in `docx` format                                      |
-| `output/character_notes/$CHARACTER_NAME Character Sheet.pdf`            | Latest saved character sheet  in `.pdf` format                                                        |
-| `output/character_notes/$CHARACTER_NAME Character Sheet - Extended.pdf` | Current standard extended character sheet. |
-| `output/character_notes/$CHARACTER_NAME Character Sheet - Fancy.pdf`    | Current extended character sheet with the Fancy layout.       |
-| `dm_questions/`                                                         | Agent’s questions for the DM in a Markdown (`.md`) file                                               |
-| `player_questions/`                                                     | Agent’s questions for the player in a Markdown (`.md`) file                                           |
+| Project-relative path                                                   | Contents                                                         |
+|-------------------------------------------------------------------------|------------------------------------------------------------------|
+| `output/character_notes/drafts/$FILE_NAME_$VERSION_NUMBER.format`       | Numbered drafts in the same format as the current file.          |
+| `output/character_notes/$CHARACTER_NAME Character Notes.docx`           | Latest editable character notes in `.docx` format                |
+| `output/character_notes/$CHARACTER_NAME Character Abilities.docx`       | Editable source for the extended sheet appendix in `docx` format |
+| `output/character_notes/$CHARACTER_NAME Character Feedback.md`          | Consolidated feedback and open questions for the player and DM.  |
+| `output/character_notes/$CHARACTER_NAME Character Sheet.pdf`            | Latest saved character sheet  in `.pdf` format                   |
+| `output/character_notes/$CHARACTER_NAME Character Sheet - Extended.pdf` | Current standard extended character sheet.                       |
+| `output/character_notes/$CHARACTER_NAME Character Sheet - Fancy.pdf`    | Current extended character sheet with the Fancy layout.          |
 
 Before creating or revising a character sheet, read README.md in the template folder and follow the instructions for the selected template.
 
@@ -49,6 +49,15 @@ Honor page breaks explicitly required by the selected template.
 
 ## Character Abilities appendix source
 
-When creating or updating character notes, save the full notes as an editable Word document. Also prepare a separate Word document through the versioning workflow, with its current copy at `output/character_notes/$CHARACTER_NAME Character Abilities.docx`. Include the abilities and related rules details intended to accompany the sheet. When confirmed backstory is available, include it in the final Full Backstory section. Build this document from the same confirmed character information used for the sheet and notes.
+When creating or updating character notes, save the full notes as an editable Word document. Also prepare a separate Word document through the versioning workflow, with its current copy at `output/character_notes/$CHARACTER_NAME Character Abilities.docx` in standalone projects. In chat, keep this as a rendering source in the session and provide the exact editable copy on request. Include the abilities and related rules details intended to accompany the sheet. When confirmed backstory is available, include it in the final Full Backstory section. Build this document from the same confirmed character information used for the sheet and notes.
 
 When revising a character, carry forward player edits to the appendix and update the entries affected by confirmed changes. For older notes without a separate appendix, draft one from the verified character information and ask the player to confirm any entries whose inclusion is unclear.
+
+## Character feedback
+
+Give the player actionable feedback directly in chat as it arises. Group open questions by who can answer them. Clearly identify what needs a DM ruling and which character choices or calculations it affects.
+
+Record open questions in one internal Markdown file per character. In standalone projects, use `output/character_notes/$CHARACTER_NAME Character Feedback.md`. 
+In plugin sessions, use the same filename in the session's writable location. Update the record as questions are answered so it reflects what is still open.
+
+When the player asks for a Word copy, convert the current record to `$CHARACTER_NAME Character Feedback.docx` and provide a download link. Keep the Markdown file as the source.

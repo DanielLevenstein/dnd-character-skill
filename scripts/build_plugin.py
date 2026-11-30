@@ -19,7 +19,9 @@ def main():
         path
         for folder in ("assets/templates", "references")
         for path in (SKILL / folder).iterdir()
-        if path.is_file() and path.suffix in {".md", ".pdf", ".docx"}
+        if path.is_file()
+        and not path.name.startswith((".", "~$"))
+        and path.suffix in {".md", ".pdf", ".docx"}
     )
     with ZipFile(destination, "w", compression=ZIP_DEFLATED) as archive:
         archive.write(manifest, "plugin.json")

@@ -1,0 +1,1 @@
+When using this skill locally, you can upload context documents to this folder for the model to use. 
