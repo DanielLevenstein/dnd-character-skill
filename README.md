@@ -4,9 +4,19 @@ Use [Create D&D Character Sheets](.agents/skills/create-dnd-character-sheets/SKI
 
 ## Install in Codex
 
+### Install with `npx skills add`
+
+From the folder you want to use for your character files, run:
+
+```sh
+npx skills add DanielLevenstein/dnd-character-skill --skill create-dnd-character-sheets -a codex
+```
+
+Open that folder in a new Codex session. The skill includes its templates and references. Add local inputs under `input/` as needed and find generated files under `output/character_notes/`. Codex can work with these files even when the project started as an empty folder.
+
 ### Use the complete project
 
-Clone the repository to get both bundled skills, the templates, and the input and output folders.
+Clone the repository to get the character-sheet skill and the optional bundled PDF helper.
 
 ```sh
 git clone https://github.com/DanielLevenstein/dnd-character-skill.git
@@ -14,12 +24,6 @@ cd dnd-character-skill
 ```
 
 Open the checkout as a project in Codex, or start Codex from that directory. If you download the repository ZIP instead, extract it and open the folder containing `.agents/`. Codex discovers the skills in `.agents/skills/` automatically.
-
-### Install in an existing project
-
-Clone the repository separately. Copy the entire `.agents/skills/create-dnd-character-sheets/` directory from the checkout into `.agents/skills/` in your existing project. Copy the sibling `pdf/` directory there too if you want the bundled PDF helper and your project does not already have one. To make the skills available across your projects, copy them to `~/.agents/skills/` instead.
-
-Start a new Codex session in the project where you want to keep your character files.
 
 ### Create or update a character
 
@@ -91,7 +95,7 @@ From the repository root, run:
 python3 scripts/build_plugin.py
 ```
 
-This creates `dist/dnd-character-builder.zip` for the OpenAI Platform plugin upload. It includes the manifest, the character sheet skill, and its templates and references. The plugin uses chat attachments and returns download links. Players can start with “Help me make a level 3 ranger” or attach a sheet and ask to level up.
+This creates `dist/dnd-character-builder.zip` for the OpenAI Platform plugin upload. It includes the manifest, the character sheet skill, and its templates and references. The plugin uses chat attachments and returns download links when there is no local project folder. Players can start with “Help me make a level 3 ranger” or attach a sheet and ask to level up.
 
 Before public submission, confirm redistribution permission for the bundled templates. Test the package in a fresh ChatGPT conversation by creating a character, downloading the base and Fancy PDFs, and attaching the current sheet in a new conversation to revise it.
 
