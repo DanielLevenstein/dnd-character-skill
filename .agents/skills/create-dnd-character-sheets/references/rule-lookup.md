@@ -44,12 +44,10 @@ Consult the Basic Rules for the campaign’s ruleset. If an option is missing fr
 
 ### Homebrew Rules
 
-Find DM rules in the project's `input/rules/homebrew/` directory. Apply confirmed campaign overrides within their stated scope. If approval, edition, or precedence is unclear, ask before using the disputed mechanic.
+In chat, use DM rulings the player supplies in the conversation or attaches as files. In a standalone project, look in `input/rules/homebrew/`. Apply confirmed campaign overrides within their stated scope. If approval, edition, or precedence is unclear, ask before using the disputed mechanic.
 
 ### Expansions
 
-D&D expansions used in the current game will be placed under `input/rules/rulebooks`
-
-For a named rulebook or supplement, check `input/rules/rulebooks/` for a local copy that matches the campaign edition. If the relevant text is unavailable there, search for the exact option and book on the publisher's official site or use an excerpt the user provides. Verify edition, book, and section or page. Apply official errata where relevant to the selected version. For legacy options used with the revised rules, verify the applicable compatibility guidance and campaign approval. If a book's relevant passage is inaccessible, ask for the section or excerpt, and mark affected fields pending.
+For a named rulebook or supplement, check the file or excerpt the player provides in chat, or look in `input/rules/rulebooks/` in a standalone project. Match the source to the campaign edition. If the relevant text is unavailable, search for the exact option and book on the publisher's official site or use an excerpt the user provides. Verify edition, book, and section or page. Apply official errata where relevant to the selected version. For legacy options used with the revised rules, verify the applicable compatibility guidance and campaign approval. If a book's relevant passage is inaccessible, ask for the section or excerpt, and mark affected fields pending.
 
 Keep enough provenance to check each choice and derived value. Summarize rules in your own words and cite the relevant location.

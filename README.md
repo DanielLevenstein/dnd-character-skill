@@ -80,3 +80,15 @@ Request the Fancy layout to export `Character Sheet - Fancy.pdf`. Edit the Chara
 Numbered PDF drafts use the version of the Character Abilities document they include. See the [extended character sheet workflow](.agents/skills/create-dnd-character-sheets/references/extended-character-sheet.md) for export and verification details.
 
 See [Codex skill discovery](https://learn.chatgpt.com/docs/build-skills) for details.
+
+## Build the ChatGPT plugin
+
+From the repository root, run:
+
+```sh
+python3 scripts/build_plugin.py
+```
+
+This creates `dist/dnd-character-builder.zip` for the OpenAI Platform plugin upload. It includes the manifest, the character sheet skill, and its templates and references. The plugin uses chat attachments and returns download links. Players can start with “Help me make a level 3 ranger” or attach a sheet and ask to level up.
+
+Before public submission, confirm redistribution permission for the bundled templates. Test the package in a fresh ChatGPT conversation by creating a character, downloading the base and Fancy PDFs, and attaching the current sheet in a new conversation to revise it.
