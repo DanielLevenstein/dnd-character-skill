@@ -1,28 +1,6 @@
 # Rule lookup
 
-Use the campaign’s chosen ruleset. If the campaign has no specified ruleset, the D&D character creation app defaults to 2024 rules. Use the D&D API for mechanical lookups in the app when it covers the chosen ruleset.
-
-Only enable the rules in the homebrew or rulebook  directory if using the rule directly through a chatbot.
-
-## Application Mode
-
-## Chatbot Response
-
-- Freeform chatbot response to player question
-
-## Player Information
-
-- Player information sections should include only information the player has confirmed directly. Character suggestsion should show up here.
-
-## D&D Rule information
-
-- Information here should be character features which are based on the information the player supplied and the 5e rule book. If lists of possible attributes are placed in this section they must be full lists not just the best option given.
-
-## Chatbot Suggestions
-
-- These are the suggestions the chatbot has based on the previously discussed features of the player. They could include suggestions about race or subclass what ability scores to emphasize, what weapons to use or any other attriburs.
-
-## Rule Lookup
+Use the campaign’s chosen ruleset. If the ruleset is unclear, ask the player which edition their table uses before applying edition-dependent mechanics. Treat allowed rulebooks and DM rulings as sources for eligibility, grants, and calculations. Offer choices from those sources in chat and record selections once the player confirms or delegates them.
 
 Consult the Basic Rules for the campaign’s ruleset. If an option is missing from the Basic Rules and matching SRD, check the campaign-approved book or homebrew and record the source on the character sheet.
 
