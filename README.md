@@ -53,18 +53,6 @@ When generating characters, ask for the extended character sheet if you want the
 
 To use a custom PDF appendix layout, put the file in `input/rules/templates/` and name it in your export request. The PDF can be static. The export uses the editable Word appendix for content and headings.
 
-### Included Templates
-- `Appendix Template.docx`: Editable template for extended character sheet appendix
-- `Appendix Template.pdf`: PDF version of extended template for formatting purposes.
-- `Appendix-Template-Fancy.v2.pdf`: Default fillable appendix for extended sheets.
-- `Appendix-Template-Fancy.v2.Example.pdf` shows how a spell level can continue into the second column.
-- `Appendix Template Fancy.pdf`: Legacy static Fancy appendix (v1.2), available on request. See the [Fancy template instructions](.agents/skills/create-dnd-character-sheets/assets/templates/README.md).
-- `Character Notes Template.docx`: Editable template for word or Google Docs version of a character sheet.
-- `dnd-5e-2014-character-sheet-fillable.pdf`: Default 2014 character sheet.
-- `dnd-5e-2024-character-sheet-fillable.pdf`: Default 2024 character sheet.
-
-2014 and 2024 character templates can be used independently depending on player preference.
-
 ## Included Skills
 
 This package includes a copy of Anthropic's PDF skill for filling character sheets and checking that the saved values render correctly.
@@ -100,39 +88,3 @@ Extended exports use the fillable Fancy v2 appendix by default and save as `<cha
 Numbered PDF drafts use the version of the Character Abilities document they include. See the [extended character sheet workflow](.agents/skills/create-dnd-character-sheets/references/extended-character-sheet.md) for export and verification details.
 
 See [Codex skill discovery](https://learn.chatgpt.com/docs/build-skills) for details.
-
-## Build the ChatGPT plugin
-
-The ChatGPT plugin is currently disabled, but the skill can be installed manually using npx skills.
-
-```sh
-npx skills add DanielLevenstein/dnd-character-skill --skill create-dnd-character-sheets -a codex
-```
-
-## Contributor testing
-
-From the skill repository root, run the export smoke test:
-
-```sh
-python3 -m pip install -r requirements.txt
-python3 test_character_exports.py
-```
-
-The test uses an authenticated Codex CLI. It discovers `codex` on your
-PATH or in the macOS ChatGPT app. Set `CODEX_BIN` to the CLI executable
-if it lives elsewhere. The test defaults to `gpt-6.2-sol`. Pass
-`--model MODEL` to use another model available to your account. From the
-parent project root, install the same dependencies with
-`python3 -m pip install -r dnd-character-skill/requirements.txt`, then run
-`./test-character-exports.sh`. Use the same active environment for both
-commands. The launcher checks the PDF and Word imports before starting
-Codex and passes that Python executable to the export run.
-
-Each run builds a fictional 2024 fighter and a 2014 cleric in a fresh
-directory under `output/test-character-exports/`. It saves the base and
-extended Fancy PDFs under the run's `output/character_notes/` and checks
-that the extended PDFs retain the rendered base pages and have populated
-editable appendix fields. The run directory also contains `codex.log` for
-diagnosing failures. These runs explicitly delegate mechanical choices.
-In player conversations, open choices stay with the player until they
-confirm or delegate them.
