@@ -37,30 +37,32 @@ For an extended PDF, use the finalized base sheet and the current Character Abil
 ## Template Files
 This skill includes template files for dnd 5e 2024 and 2014 character sheets along with a docx Character Notes and Appendix file.
 
-Read the [template instructions](assets/templates/README.md) before rendering any sheet, including one based on a custom template. When the player requests only the base character sheet, offer the extended export if the player wants the Character Abilities appendix. Describe the default Fancy v2 appendix as a [fillable PDF](references/editable-appendix.md) with full spell descriptions for spellcasters.
+Read the [template instructions](assets/templates/README.md) before rendering any sheet, including one based on a custom template. When the player requests only the base character sheet, offer the extended export if the player wants the Character Abilities appendix. Describe the default Fancy v3 appendix as a [fillable PDF](references/editable-appendix.md) with detailed spell descriptions for spellcasters.
 
 For a custom template, attach the file in chat or place it in the standalone project’s `input/rules/templates/` directory.
 
 ### Preserve the supplied template
 
-Use the supplied template as the visual base. Preserve its typography, column widths, margins, padding, border styling, and line thickness. Adjust section heights and dividers, split or merge fields, and rename headings as needed within that design.
+Use the supplied template as the visual base. Preserve its typography, column widths, margins, padding, border styling, and line thickness. For Fancy v3, keep the field dimensions and dividers fixed, edit headings to match the content, and duplicate the matching template page for overflow. For other templates, follow their layout instructions when adjusting section heights and dividers or splitting or merging fields.
 
 Keep one multiline editable field per logical section or continuation box. Recalculate wrapping within the field’s usable width after layout changes. Handle overflow through continuation columns or pages with independent fields.
 
 Verify both the rendered layout and section-level editability before delivery. Do not redesign the template or replace editable content with static text.
 
-### Appendix Templates
-- `Appendix Template.docx`: Editable template for extended character sheet appendix
-- `Appendix Template.pdf`: PDF version of extended template for formatting purposes.
-- `Appendix Template Fancy.pdf`: Legacy static Fancy layout (v1.2).
-- `Appendix-Template-Fancy.v2.pdf`: Default fillable appendix for either rules edition.
-- `Character Notes Template.docx`: Editable template for word or Google Docs version of a character sheet.
-- `dnd-5e-2014-character-sheet-fillable.pdf`: Default 2014 character sheet.
-- `dnd-5e-2024-character-sheet-fillable.pdf`: Default 2024 character sheet.
+### Template Versions
 
-2014 and 2024 character templates can be used independently depending on player preference.
+| Template | Use |
+| --- | --- |
+| `Character Notes Template.docx` | Editable Word character notes that can be requested in place of a base character sheet. |
+| `Character Template.pdf` | Standard layout with an editable Word companion. |
+| `Character Template Fancy.v2.pdf` | Extended layout with a full spell list and detailed entries for the character’s spells. |
+| `Character Template Fancy.v3.pdf` | Extended layout with a full spell list and editable spellcasting stats at the top of each spell page. |
 
-Use Fancy v2 for extended exports by default and save them as `$CHARACTER_NAME Character Sheet - Fancy.pdf`. Follow the requested layout when the player specifies one. Keep the Character Abilities Word document as the editable source for every layout.
+Use the latest compatible template for the requested format unless the player specifies a version or supplies a custom template. Fancy v3 is the current default for extended sheets. Base PDF exports use the sheet for the player’s rules edition.
+
+The bundled 2014 and 2024 fillable PDFs provide the base sheet. Use `Appendix Template.docx` for the editable Character Abilities source. The static `Appendix Template Fancy.pdf` (legacy v1.2) is also available on request.
+
+Save Fancy exports as `$CHARACTER_NAME Character Sheet - Fancy.pdf`.
 
 # Resolve choices before exporting
 
@@ -73,6 +75,10 @@ When a required answer is missing, end the turn with the questions and wait for 
 When the player requests an export and the available information is enough, generate the sheet in the same turn. Leave optional details blank unless the user requests them.
 
 The [Building Well Rounded Characters](references/building-well-rounded-characters.md) doc provides suggestions for character balancing.
+
+# Detailed spells
+
+For an extended sheet, use the [spell detail instructions](assets/templates/README.md#detailed-spells) and the [sample spell sections](assets/examples/README.md). Minor summarization of official D&D spell text is allowed when the entry preserves the mechanics the player needs to cast and resolve the spell at the character’s current level.
 
 # External skills
 - Use the PDF skill when available to fill the character sheet and verify the rendered values. Otherwise, use the available PDF tools to perform the same checks.

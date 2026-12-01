@@ -53,6 +53,17 @@ When generating characters, ask for the extended character sheet if you want the
 
 To use a custom PDF appendix layout, put the file in `input/rules/templates/` and name it in your export request. The PDF can be static. The export uses the editable Word appendix for content and headings.
 
+### Template Versions
+
+| Template | Use |
+| --- | --- |
+| `Character Notes Template.docx` | Editable Word character notes that can be requested in place of a base character sheet. |
+| `Character Template.pdf` | Standard layout with an editable Word companion. |
+| `Character Template Fancy.v2.pdf` | Extended layout with a full spell list and detailed entries for the character’s spells. |
+| `Character Template Fancy.v3.pdf` | Extended layout with a full spell list and editable spellcasting stats at the top of each spell page. |
+
+Use the latest compatible template for the requested format unless the player specifies a version or supplies a custom template. Fancy v3 is the current default for extended sheets. Base PDF exports use the sheet for the player’s rules edition.
+
 ## Included Skills
 
 This package includes a copy of Anthropic's PDF skill for filling character sheets and checking that the saved values render correctly.
@@ -83,7 +94,7 @@ To revise an existing appendix using your notes, ask for the specific changes yo
 For example, “Update the feats in my current Character Abilities document using the latest notes and keep the other sections as written.” 
 Ask to rebuild from the raw notes when you want a fresh draft and review it before approving replacement.
 
-Extended exports use the fillable Fancy v2 appendix by default and save as `<character name> Character Sheet - Fancy.pdf`. Request Standard, legacy Fancy, or a custom layout to choose a different template. Edit the Character Abilities Word document to update the appendix source.
+Extended exports use the fillable Fancy v3 appendix by default and save as `<character name> Character Sheet - Fancy.pdf`. Request Standard, legacy Fancy, or a custom layout to choose a different template. Edit the Character Abilities Word document to update the appendix source.
 
 Numbered PDF drafts use the version of the Character Abilities document they include. See the [extended character sheet workflow](.agents/skills/create-dnd-character-sheets/references/extended-character-sheet.md) for export and verification details.
 

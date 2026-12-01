@@ -15,20 +15,38 @@ Use these instructions for the editable Character Abilities Word appendix and ev
 Omit the character’s general stat block from the appendix. Within each section, include a stat bonus only when a feature in that section directly grants it. List the bonus with the feature that grants it.
 
 Full Backstory is optional. Include it once at the end when the player provides it, including through existing notes. Otherwise, omit its heading and field from the generated appendix.
-Keep Full Backstory separate from Background Features.
+Keep the Full Backstory separate from Background Features.
 
 
-## `Appendix-Template-Fancy.v2.pdf`
+## Detailed spells
 
-Use this fillable template by default. It contains the last three pages of the downloadable 2024 Editable sheet. Follow the [Fancy v2 workflow](../../references/editable-appendix.md) to size and populate the sections.
+Include a table-ready entry for every spell listed on the sheet, including cantrips. Verify each entry against the approved source for the character’s rule edition. Minor summarization of official D&D spell text is allowed. Shorten flavor or redundant phrasing and condense tables only when every option the character can currently use remains clear. Add the verified entries to the Character Abilities Word source before rendering the PDF. If an approved source is unavailable, identify the spell and ask the player for the rules text or source.
 
-## `Appendix-Template-Fancy.v2.Example.pdf`
+Include printed level, casting time and reaction trigger if any, range, valid targets or area, components and any cost or consumption, and duration including concentration. Preserve attacks and saves, success and failure outcomes, damage or healing, conditions, repeat triggers, follow-up actions, and ending or escape rules as applicable. Include ritual availability and preparation or granting-feature restrictions when relevant.
 
-Use this example as a visual reference for content-sized spell boxes, a Level 1 spillover into the second column, and a full-width backstory. Start each export from the Fancy v2 template and build the box layout around the character’s actual content.
+Show the character’s current damage dice, attack bonus or save DC where used, and the effects of any higher slots they can use for that spell. Future-level scaling may be retained when useful. Keep every currently usable choice and its consequences. Use a continuation page when the mechanics need more room. See the [sample spell sections](../examples/README.md) for the expected level of detail.
+
+## `Character Notes Template.docx`
+
+Use this editable Word layout when the player wants character notes in place of a base PDF.
+
+## `Character Template.pdf`
+
+Use this PDF for the Standard layout. Use `Appendix Template.docx` for the editable Character Abilities Word companion.
+
+## `Character Template Fancy.v3.pdf`
+
+Use this fillable four-page template by default. Page 1 holds Character Abilities. Page 2 holds cantrips and 1st-level spells. Page 3 holds spell continuations and Sources. Either column can hold any spell level. Fill both available columns in reading order before adding another page. Page 4 is the optional Full Backstory page. Use its full-width editable field after the spells when a backstory is available. Omit the page when there is no backstory. Follow the [Fancy v3 workflow](../../references/editable-appendix.md) for spell detail, pagination, and verification.
+
+The editable header repeats Spellcasting Ability, Spell Save DC, and Spell Attack Bonus from the main sheet. It also shows the character, class and level, rules edition, and spell slots by level.
+
+## `Character Template Fancy.v2.pdf`
+
+Previous fillable version, available on request. It has the same page roles and supports the same continuation workflow with its original fields.
 
 ## `Appendix Template Fancy.pdf`
 
-Legacy static template version **1.2**. Use it when explicitly requested. Character sheet draft numbers still follow the Character Abilities source version.
+Legacy static template Use it when explicitly requested. Character sheet draft numbers still follow the Character Abilities source version.
 
 Use the left column for Race features and the right column for Class and Subclass features. Set Background, Feats, Magic Items, and Spells at full width below both columns. Use the Letter-size PDF as a visual reference. If the export includes a running character name, render it once per page.
 
