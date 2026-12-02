@@ -1,4 +1,5 @@
 /output/*
 /input/*
 
-/dist/
+/dist/*
+!/dist/create-dnd-character-sheets.zip

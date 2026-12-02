@@ -8,12 +8,38 @@ Use [Create D&D Character Sheets](.agents/skills/create-dnd-character-sheets/SKI
 ### Downloadable Templates
 Four base character sheets are included in this project which can be used with or without the model. 
 - [2014 Base Character Sheet](input/templates/dnd-5e-2014-character-sheet-fillable.pdf): Default 2014 character sheet.
-- [2024 Base Character Sheet](input/templates/dnd-5e-2014-character-sheet-fillable.pdf): Default 2024 character sheet.
+- [2024 Base Character Sheet](input/templates/dnd-5e-2024-character-sheet-fillable.pdf): Default 2024 character sheet.
 - [2014 Fancy Character Sheet](input/templates/DnD-2014-Extended-Character-Editable.pdf): Extended 2014 character sheet with editable appendix
 - [2024 Fancy Character Sheet](input/templates/DnD-2024-Extended-Character-Editable.pdf): Extended 2024 character sheet with editable appendix
 
 The model defaults to using the 2024-Fancy character sheet with flexible column breaks for the spell selection. 
-## Install in Codex or claude
+## Install in Claude
+
+### Claude chat
+
+1. Download [create-dnd-character-sheets.zip](dist/create-dnd-character-sheets.zip?raw=true).
+2. In Claude, open **Plugins → Add → Upload plugin** and upload the ZIP as-is. The upload screen accepts skill ZIPs. If your sidebar still shows **Customize**, use **Customize → Skills → + → Create skill → Upload a skill**. Make sure the skill is enabled and that code execution and file creation are available.
+3. Start a new chat and try “Use Create D&D Character Sheets to help me create a level 1 fighter using the 2024 rules.” Once your choices are ready, ask for a fillable PDF or editable Word notes. Attach your latest exports when revising a character in a new chat.
+
+To rebuild the upload ZIP from this checkout, run `python3 scripts/build_claude_skill.py`.
+
+### Claude Code
+
+From the directory where you want to keep your character files, run:
+
+```sh
+npx skills add DanielLevenstein/dnd-character-skill --skill create-dnd-character-sheets -a claude-code
+```
+
+Start Claude Code in that directory and try:
+
+```text
+/create-dnd-character-sheets Help me create a level 1 fighter using the 2024 rules.
+```
+
+Use `input/` for campaign rules and existing character files. Generated files go under `output/character_notes/`.
+
+## Install in Codex
 
 ### Install with `npx skills add`
 

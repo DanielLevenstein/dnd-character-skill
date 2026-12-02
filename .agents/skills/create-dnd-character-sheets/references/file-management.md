@@ -31,7 +31,7 @@ For example, if the current sheet is `Mira Testwood Character Sheet.pdf` and the
 ## File organization
 
 Resolve the input and output paths relative to the working project root.
-In plugin sessions use the session writable storage instead of the output directory. 
+In hosted chat sessions use the session writable storage instead of the output directory.
 
 | Project-relative path                                                   | Contents                                                         |
 |-------------------------------------------------------------------------|------------------------------------------------------------------|
@@ -60,6 +60,6 @@ When revising a character, carry forward player edits to the appendix and update
 Give the player actionable feedback directly in chat as it arises. Group open questions by who can answer them. Clearly identify what needs a DM ruling and which character choices or calculations it affects.
 
 Record open questions in one internal Markdown file per character. In standalone projects, use `output/character_notes/$CHARACTER_NAME Character Feedback.md`. 
-In plugin sessions, use the same filename in the session's writable location. Update the record as questions are answered so it reflects what is still open.
+In hosted chat sessions, use the same filename in the session's writable location. Update the record as questions are answered so it reflects what is still open.
 
 When the player asks for a Word copy, convert the current record to `$CHARACTER_NAME Character Feedback.docx` and provide a download link. Keep the Markdown file as the source.

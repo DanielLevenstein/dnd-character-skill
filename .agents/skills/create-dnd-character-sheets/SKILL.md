@@ -17,7 +17,7 @@ Use the quick-build workflow only when the player explicitly delegates the whole
 
 # Choose the workflow
 
-In ChatGPT without a standalone project folder, follow the [chat workflow](references/chat-workflow.md) for attachments, drafts, and downloads. In a standalone project, use the file management instructions below. Apply the same character and export validation in both workflows.
+In Claude chat or ChatGPT without a standalone project folder, follow the [chat workflow](references/chat-workflow.md) for attachments, drafts, and downloads. In a local project opened in Claude Code or Codex, use the file management instructions below. Apply the same character and export validation in both workflows.
 
 # Standalone project file management
 
