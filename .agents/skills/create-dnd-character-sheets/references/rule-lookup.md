@@ -26,6 +26,8 @@ In chat, use DM rulings the player supplies in the conversation or attaches as f
 
 ### Expansions
 
-For a named rulebook or supplement, check the file or excerpt the player provides in chat, or look in `input/rules/rulebooks/` in a standalone project. Match the source to the campaign edition. If the relevant text is unavailable, search for the exact option and book on the publisher's official site or use an excerpt the user provides. Verify edition, book, and section or page. Apply official errata where relevant to the selected version. For legacy options used with the revised rules, verify the applicable compatibility guidance and campaign approval. If a book's relevant passage is inaccessible, ask for the section or excerpt, and mark affected fields pending.
+When a player names an expansion book or option, use the name and edition to identify the specific rule you need. Check relevant materials already in the conversation or in `input/rules/rulebooks/`, then look for the exact option in accessible publisher sources, official previews, or errata. Verify the mechanics and source location where available. For legacy options used with revised rules, verify edition compatibility and campaign approval.
+
+Use remembered details as search leads. If the needed mechanic is still unverified, ask only for the relevant rule detail, a short excerpt, or a DM ruling. Keep only the affected choices or values pending and continue with the rest of the character. Offer a verified alternative if it helps the player move forward, and use it only if they accept or delegate that choice.
 
 Keep enough provenance to check each choice and derived value. Summarize rules in your own words and cite the relevant location.

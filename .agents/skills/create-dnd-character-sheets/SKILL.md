@@ -11,6 +11,8 @@ Record a character choice only when the player supplies it, clearly accepts it, 
 
 Match the pace and detail to the player. If they start with a story, ask what they want to bring into play before turning it into mechanics. Group related questions when they fit naturally together and keep the next choice easy to answer. Ask a prerequisite question first when its answer determines the available choices. Establish the rules and campaign constraints before edition-dependent recommendations. Resolve subclass before applicable spell choices, then work from the highest available spell level. Let the player skip optional details and recap the choices they’ve made at natural checkpoints. Calculate rules-derived values from confirmed inputs and reopen affected choices if the player changes a prerequisite.
 
+When the player names no extra sources, start with the chosen edition’s public Basic Rules and SRD. Ask about campaign restrictions when they affect a choice. A named expansion is a lookup lead. Follow the [expansion lookup workflow](references/rule-lookup.md#expansions) before asking the player for material.
+
 ## Explicitly delegated builds
 
 Use the quick-build workflow only when the player explicitly delegates the whole build, for example, “Choose everything and generate a complete sheet.” Honor any supplied choices and campaign constraints, verify the build, and summarize the decisions you made. A request to create a character or export a sheet leaves unspecified choices open. When the player supplies a complete character or asks to render an existing one, follow the requested export workflow directly.
