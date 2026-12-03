@@ -42,8 +42,8 @@ def repair_field_tree(document: fitz.Document) -> None:
         document.xref_set_key(document.pdf_catalog(), 'AcroForm/Fields', fields)
 
 
-def render_hash(page: fitz.Page) -> str:
-    return hashlib.sha256(page.get_pixmap().samples).hexdigest()
+def render_hash(page: fitz.Page, *, annotations: bool = True) -> str:
+    return hashlib.sha256(page.get_pixmap(annots=annotations).samples).hexdigest()
 
 
 def rebuild(edition: str, appendix: Path, destination: Path) -> Path:
@@ -70,7 +70,8 @@ def rebuild(edition: str, appendix: Path, destination: Path) -> Path:
             for rect, size in matches:
                 page.insert_text((rect.x0, rect.y1 - 2), str(base_count + index + 1),
                                  fontsize=size, fontname='helv', color=(.35, .35, .35))
-        expected_appendix = [render_hash(page) for page in extra]
+        # Compare the saved page artwork independently of viewer-generated form appearances.
+        expected_appendix = [render_hash(page, annotations=False) for page in extra]
         base.insert_pdf(extra, widgets=True)
         repair_field_tree(base)
         destination.mkdir(parents=True, exist_ok=True)
@@ -84,7 +85,7 @@ def rebuild(edition: str, appendix: Path, destination: Path) -> Path:
                     assert [(w.field_name, w.field_value) for w in result[index].widgets()] == base_widgets[index]
                 for index, expected in enumerate(extra_widgets):
                     page = result[base_count + index]
-                    assert render_hash(page) == expected_appendix[index], 'Appendix appearance changed'
+                    assert render_hash(page, annotations=False) == expected_appendix[index], 'Appendix artwork changed'
                     assert [(w.field_name, w.field_value) for w in page.widgets()] == expected
                     assert all(not w.field_flags & 1 for w in page.widgets()), 'Read-only appendix field'
                 backstory = [w for w in result[-1].widgets() if w.field_name == 'Appendix_FullBackstory']
