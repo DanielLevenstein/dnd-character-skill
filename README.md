@@ -3,45 +3,16 @@
 Use [Create D&D Character Sheets](.agents/skills/create-dnd-character-sheets/SKILL.md) to create or update character sheets for the 2014 or 2024 fifth-edition ruleset.
 
 ## Included Character Sheet Templates
-This skill includes template files for dnd 5e 2024 and 2014 character sheets along with a docx Character Notes and Appendix file.
-
-To use a custom PDF appendix layout, put the file in `input/rules/templates/` and name it in your export request. The PDF can be static. The export uses the editable Word appendix for content and headings.
 
 
-### Blank PDF Templates
-
-Download and fill these PDFs yourself. They work without the character sheet skill.
-
+### Downloadable Templates
+Four base character sheets are included in this project which can be used with or without the model. 
 - [2014 Base Character Sheet](input/templates/dnd-5e-2014-character-sheet-fillable.pdf): Default 2014 character sheet.
 - [2024 Base Character Sheet](input/templates/dnd-5e-2024-character-sheet-fillable.pdf): Default 2024 character sheet.
 - [2014 Fancy Character Sheet](input/templates/DnD-2014-Extended-Character-Editable.pdf): Extended 2014 character sheet with editable appendix
 - [2024 Fancy Character Sheet](input/templates/DnD-2024-Extended-Character-Editable.pdf): Extended 2024 character sheet with editable appendix
 
-Template Preview:
-![Extended Template](docs/screenshots/detailed_spells.png)
-
-### Skill-Generated Character Sheets
-
-The skill defaults to 2024 rules and the Modern layout when those choices are unspecified. You can choose a rules edition and layout independently.
-
-Choose an option when you want the skill to generate files filled in for your character.
-
-Classic uses the 2014 sheet design and Modern uses the 2024 sheet design. Either can be used with your character’s confirmed rules edition.
-
-| Layout              | Downloads                           | Description                                                                                                                                  |
-|---------------------|-------------------------------------|----------------------------------------------------------------------------------------------------------------------------------------------|
-| **Default Classic** | Classic Character Sheet (PDF)       | A fillable sheet using the official 2014 design.                                                                                             |
-| **Default Modern**  | Modern Character Sheet (PDF)        | A fillable sheet using the official 2024 design.                                                                                             |
-| **Extended Word**   | Character Notes (Word)              | Editable character sheet in Word format which can be used instead of the traditional PDF files.                                              |
-| **Extended PDF**    | Extended Character Sheet (PDF)      | Base character sheet with a static abilities appendix.                                                                                       |
-| **Fancy Editable**  | Fancy Character Sheet (PDF)         | The players choice of base sheet with an editable appendix for abilities, detailed spells when applicable, and full backstory when supplied. |
-| **Fancy Dynamic**   | Fancy Dynamic Character Sheet (PDF) | The players choice of base sheet with a styled, static appendix sized to fit your character’s content.                                       |
-| **Custom Word**     | Character Abilities (Word)          | Editable abilities appendix which can used to make your own layout changes.                                                                  |
-| **Custom PDF**      | Completed character sheet (PDF)     | Upload a third-party PDF character sheet for the skill to populate.                                                                          |
-
-For a third-party layout, upload a PDF character sheet and request **Custom PDF**. The completed sheet is delivered as a PDF when possible.
-For Custom word templates you can either upload an example character sheet from a previous campaign or edit the generated character doc.
-
+The model defaults to using the 2024-Fancy character sheet with flexible column breaks for the spell selection. 
 ## Install in Claude
 
 ### Claude chat
@@ -101,6 +72,24 @@ $create-dnd-character-sheets Help me create a level 1 fighter using the 2024 rul
 
 The skill guides you through the choices that shape your character. You can make a choice, ask for a recommendation, or delegate a specific decision with a request like “Pick my starting equipment.” To delegate the whole build, ask it to “Choose everything and generate a complete sheet.”
 
+## Template Files
+This skill includes template files for dnd 5e 2024 and 2014 character sheets along with a docx Character Notes and Appendix file.
+
+When generating characters, ask for the extended character sheet if you want the Character Abilities included at the bottom of your character sheet.
+
+To use a custom PDF appendix layout, put the file in `input/rules/templates/` and name it in your export request. The PDF can be static. The export uses the editable Word appendix for content and headings.
+
+### Template Versions
+
+| Template | Use |
+| --- | --- |
+| `Character Notes Template.docx` | Editable Word character notes that can be requested in place of a base character sheet. |
+| `Character Template.pdf` | Standard layout with an editable Word companion. |
+| `Character Template Fancy.v2.pdf` | Extended layout with a full spell list and detailed entries for the character’s spells. |
+| `Character Template Fancy.v3.pdf` | Extended layout with a full spell list and editable spellcasting stats at the top of each spell page. |
+
+Use the latest compatible template for the requested format unless the player specifies a version or supplies a custom template. Fancy v3 is the current default for extended sheets. Base PDF exports use the sheet for the player’s rules edition.
+
 ## Included Skills
 
 This package includes a copy of Anthropic's PDF skill for filling character sheets and checking that the saved values render correctly.
@@ -130,6 +119,8 @@ To revise an existing appendix using your notes, ask for the specific changes yo
 
 For example, “Update the feats in my current Character Abilities document using the latest notes and keep the other sections as written.” 
 Ask to rebuild from the raw notes when you want a fresh draft and review it before approving replacement.
+
+Extended exports use the fillable Fancy v3 appendix by default and save as `<character name> Character Sheet - Fancy.pdf`. Request Standard, legacy Fancy, or a custom layout to choose a different template. Edit the Character Abilities Word document to update the appendix source.
 
 Numbered PDF drafts use the version of the Character Abilities document they include. See the [extended character sheet workflow](.agents/skills/create-dnd-character-sheets/references/extended-character-sheet.md) for export and verification details.
 

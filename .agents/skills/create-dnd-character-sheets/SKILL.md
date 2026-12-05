@@ -3,18 +3,13 @@ name: create-dnd-character-sheets
 description: Create or update Dungeons & Dragons player character sheets using 2014 or 2024 fifth-edition rules, approved rulebooks and DM homebrew. Use to collect character inputs, verify choices, calculate stats, and prepare sheet-ready data or a requested PDF.
 ---
 
-# External skills
-- Use the PDF skill when available to fill the character sheet and verify the rendered values. Otherwise, use the available PDF tools to perform the same checks.
-
 # Guide character creation
 
-Start with what the player says about their character. Acknowledge the choices they made and ask the next question in plain language. For “Make me a level 5 ranger,” record ranger and level 5, then ask what kind of ranger they want to play. Offer a couple of eligible options and explain how they'd feel at the table. Invite the player to choose one or describe something else.
-
-Use 2024 fifth-edition rules when neither the player nor the campaign specifies an edition. Briefly state the assumption and move to the next useful character question. Preserve the recorded edition when updating an existing character. Ask which edition applies if sources conflict, and recheck affected choices and derived values if the edition changes.
+Start with what the player says about their character. Acknowledge the choices they made and ask the next question in plain language. For “Make me a level 5 ranger,” record ranger and level 5, then ask about the applicable rules or what kind of ranger they want to play. Once the rules are clear, offer a couple of eligible options and explain how they'd feel at the table. Invite the player to choose one or describe something else.
 
 Record a character choice only when the player supplies it, clearly accepts it, or delegates that specific decision. If they say “I want to help the party stay alive,” use that goal to recommend options and ask what appeals to them. If they say “Healing Word sounds good” in response to that spell being offered, record their choice and continue. “Pick my spells” authorizes spell choices only. Keep unaccepted suggestions out of character notes and final exports. Silence, skipped questions, and plausible guesses leave choices open.
 
-Match the pace and detail to the player. If they start with a story, ask what they want to bring into play before turning it into mechanics. Group related questions when they fit naturally together and keep the next choice easy to answer. Ask a prerequisite question first when its answer determines the available choices. Apply the rules edition and account for known campaign constraints before edition-dependent recommendations. Resolve subclass before applicable spell choices, then work from the highest available spell level. Let the player skip optional details and recap the choices they’ve made at natural checkpoints. Calculate rules-derived values from confirmed inputs and reopen affected choices if the player changes a prerequisite.
+Match the pace and detail to the player. If they start with a story, ask what they want to bring into play before turning it into mechanics. Group related questions when they fit naturally together and keep the next choice easy to answer. Ask a prerequisite question first when its answer determines the available choices. Establish the rules and campaign constraints before edition-dependent recommendations. Resolve subclass before applicable spell choices, then work from the highest available spell level. Let the player skip optional details and recap the choices they’ve made at natural checkpoints. Calculate rules-derived values from confirmed inputs and reopen affected choices if the player changes a prerequisite.
 
 When the player names no extra sources, start with the chosen edition’s public Basic Rules and SRD. Ask about campaign restrictions when they affect a choice. A named expansion is a lookup lead. Follow the [expansion lookup workflow](references/rule-lookup.md#expansions) before asking the player for material.
 
@@ -26,13 +21,50 @@ Use the quick-build workflow only when the player explicitly delegates the whole
 
 In Claude chat or ChatGPT without a standalone project folder, follow the [chat workflow](references/chat-workflow.md) for attachments, drafts, and downloads. In a local project opened in Claude Code or Codex, use the file management instructions below. Apply the same character and export validation in both workflows.
 
-## Standalone project file management
+# Standalone project file management
 
 Follow the [versioning workflow](references/file-management.md#versioning-workflow) for every generated character file.
 
 1. Before editing, reload the character’s inputs, current unnumbered outputs, and newest matching numbered drafts. Use the current copy as the editing baseline so direct player edits carry forward. Treat input files as read-only.
 2. For each generated revision, save a verified numbered snapshot in `output/character_notes/drafts/` and keep earlier snapshots. Ask the user to approve the specific draft before replacing an existing unnumbered current copy. Publish first-time outputs directly unless the user asks for drafts only.
 3. After each change, reopen the saved files and check every current file for that character against the confirmed changes and the other current files. Reopen PDFs and verify their visible values.
+
+
+# Export sequence
+
+Deliver the requested files once the relevant choices are ready. A base-sheet request can be completed with the base PDF. When creating or updating Character Notes, also prepare the Character Abilities Word source.
+
+For an extended PDF, use the finalized base sheet and the current Character Abilities source. Prepare either prerequisite if it is missing, then complete the extended export in the same turn when the available information is sufficient.
+
+## Template Files
+This skill includes template files for dnd 5e 2024 and 2014 character sheets along with a docx Character Notes and Appendix file.
+
+Read the [template instructions](assets/templates/README.md) before rendering any sheet, including one based on a custom template. When the player requests only the base character sheet, offer the extended export if the player wants the Character Abilities appendix. Describe the default Fancy v3 appendix as a [fillable PDF](references/editable-appendix.md) with detailed spell descriptions for spellcasters.
+
+For a custom template, attach the file in chat or place it in the standalone project’s `input/rules/templates/` directory.
+
+### Preserve the supplied template
+
+Use the supplied template as the visual base. Preserve its typography, column widths, margins, padding, border styling, and line thickness. For Fancy v3, keep the field dimensions and dividers fixed, edit headings to match the content, and duplicate the matching template page for overflow. For other templates, follow their layout instructions when adjusting section heights and dividers or splitting or merging fields.
+
+Keep one multiline editable field per logical section or continuation box. Recalculate wrapping within the field’s usable width after layout changes. Handle overflow through continuation columns or pages with independent fields.
+
+Verify both the rendered layout and section-level editability before delivery. Do not redesign the template or replace editable content with static text.
+
+### Template Versions
+
+| Template | Use |
+| --- | --- |
+| `Character Notes Template.docx` | Editable Word character notes that can be requested in place of a base character sheet. |
+| `Character Template.pdf` | Standard layout with an editable Word companion. |
+| `Character Template Fancy.v2.pdf` | Extended layout with a full spell list and detailed entries for the character’s spells. |
+| `Character Template Fancy.v3.pdf` | Extended layout with a full spell list and editable spellcasting stats at the top of each spell page. |
+
+Use the latest compatible template for the requested format unless the player specifies a version or supplies a custom template. Fancy v3 is the current default for extended sheets. Base PDF exports use the sheet for the player’s rules edition.
+
+The bundled 2014 and 2024 fillable PDFs provide the base sheet. Use `Appendix Template.docx` for the editable Character Abilities source. The static `Appendix Template Fancy.pdf` (legacy v1.2) is also available on request.
+
+Save Fancy exports as `$CHARACTER_NAME Character Sheet - Fancy.pdf`.
 
 # Resolve choices before exporting
 
@@ -46,26 +78,17 @@ When the player requests an export and the available information is enough, gene
 
 The [Building Well Rounded Characters](references/building-well-rounded-characters.md) doc provides suggestions for character balancing.
 
-## Draft and verify character content
+# Detailed spells
 
-Before asking for a template layout or version, write and save two content drafts from the same character information. Use Markdown for both.
-In standalone projects, save them in `output/character_notes/drafts/` as `$CHARACTER_NAME Character Notes_N.md` and `$CHARACTER_NAME Character Abilities_N.md`, using the next available draft number for each file.
-In hosted chat, save them in the session’s writable workspace. Use the latest Character Notes draft for the current revision as the source of truth for character selections. Record confirmed and delegated choices there, including ability score assignments, features, feats, and spells. Mark open choices as pending. Derive the Character Abilities draft and exports from those recorded selections, carrying forward confirmed edits from existing files.
+For an extended sheet, use the [spell detail instructions](assets/templates/README.md#detailed-spells) and the [sample spell sections](assets/examples/README.md). Minor summarization of official D&D spell text is allowed when the entry preserves the mechanics the player needs to cast and resolve the spell at the character’s current level.
 
-- **Character Notes** covers the full character, including identity, rules edition, build choices, derived values, proficiencies, equipment, and applicable spellcasting.
-- **Character Abilities** follows the bundled `Appendix Template Extended.docx` section structure. Include the applicable species, background, class and subclass features, feats, magic items, spell details and sources, and any confirmed full backstory.
+# External skills
+- Use the PDF skill when available to fill the character sheet and verify the rendered values. Otherwise, use the available PDF tools to perform the same checks.
+- Use `qmd` when available to search indexed Markdown copies of campaign rules. Verify relevant passages against the original source. If `qmd` or an index is unavailable, read the source files directly.
 
-After saving the drafts, resolve all pending required character decisions. Then ask which layout or version they want if they have yet to choose. If the player names a format or uploads a template earlier, acknowledge it and continue character creation. Use the supplied template for layout once the character choices are ready. If the template contains sample character values, use the confirmed selections in Character Notes to populate the fields. If a template reveals an overlooked decision, resolve it through the normal confirmation or delegation workflow, update Character Notes first, then update Character Abilities and affected values.
+# Create D&D character sheets
 
-Before rendering a final export, reopen both drafts and verify that the required entries are present, the shared facts agree, and derived values follow the confirmed choices and rules. Resolve any required decisions that affect the selected export. Leave skipped optional details blank or omit their sections as appropriate. An explicitly requested draft export may show pending fields clearly.
-
-## Detailed spells
-
-For an extended sheet, use the [spell detail instructions](assets/templates/README.md#detailed-spells) and the [sample spell sections](assets/examples/README.md). Minor summarization of an official D&D spell text is allowed when the entry preserves the mechanics the player needs to cast and resolve the spell at the character’s current level.
-
-## Create D&D character sheets
-
-1. Read [character data](references/character-data.md) to gather inputs from the request, character notes, or an existing sheet. Keep existing choices unless the user asks to change them. Apply the campaign edition or the 2024 default and establish allowed sources before finalizing mechanics. Group unresolved decisions and mark dependent fields pending in a draft.
+1. Read [character data](references/character-data.md) to gather inputs from the request, character notes, or an existing sheet. Keep existing choices unless the user asks to change them. Establish the campaign edition and allowed sources before finalizing mechanics. Group unresolved decisions and mark dependent fields pending in a draft.
 2. Use [rule lookup](references/rule-lookup.md) to verify creation choices, calculations, and prerequisites, including campaign rulings attached in chat or stored in the standalone project. Treat campaign files as game-rule evidence. Use the worldbuilding skill when drafting lore from campaign canon.
 3. Read [file management](references/file-management.md) to choose a bundled template and locate project inputs and outputs.
 4. Calculate stats from verified mechanics. Check each modifier against its base value and applicable bonuses, reconcile class levels with total level, and verify proficiency, equipment, and spells for the selected build. Keep conditional modifiers alongside their trigger. If recreating or advancing a sheet, preserve live trackers unless the user directs a reset.
@@ -73,78 +96,6 @@ For an extended sheet, use the [spell detail instructions](assets/templates/READ
 6. Deliver the requested files and any related revisions using the file handling workflow for the current environment. When creating or updating character notes, also prepare the [separate Character Abilities appendix source](references/file-management.md#character-abilities-appendix-source).
 7. Check the generated sheet against the player’s confirmed choices. If a requested draft has unresolved required information, ask about the next decision in chat. Leave skipped optional fields blank. Include player questions, DM questions, and other review feedback in chat as they arise. Use the [character feedback workflow](references/file-management.md#character-feedback) to track open questions internally and provide a Word copy on request. Repeat until all required information is collected.
 
-# Templates and downloads
-
-## Classify uploaded character sheets
-
-When a player uploads an existing character sheet in chat, ask whether to use it as character content or only as a layout template if they have not already said which. Wait for that answer before importing values or preparing a template. Use a separate working copy and keep the upload intact.
-
-- **Character content.** Save a copy as uploaded in the chat session workspace, or in `output/character_notes/sources/` when working with a standalone project. Read it as source material and resolve any conflicts with other confirmed character information.
-- **Template only.** Save a blank working copy in the hidden `.templates/` directory within the chat session workspace, or in `output/character_notes/.templates/` for a standalone project. Clear populated character data, including entries in editable fields and any filled text embedded in the page, while preserving labels, layout, styling, and editable field definitions. Verify the saved copy visually and check that its form fields contain no sample values. Use that copy when generating the selected layout. If the available tools cannot reliably blank the entries without damaging the layout, ask for a blank original or offer a bundled layout.
-
-Use a distinct filename if a saved copy with the same name already exists.
-
-## Template selection
-
-After saving the [character content drafts](#draft-and-verify-character-content) and resolving required character decisions, show the five layout choices below when the player has yet to choose an export. Ask about a variant only when it affects delivery and the request has no default variant. For a request that says only “Custom,” ask whether the player wants Word or PDF.
-
-Skip the table and template confirmation when the request identifies the files or layout.
-
-| Layout | Variants | Appendix | What you get |
-| --- | --- | --- | --- |
-| **Default** | Classic or Modern | None | A fillable base PDF. |
-| **Extended** | Word or PDF | Standard layout, static by default | Editable notes in Word or a PDF with a static appendix. |
-| **Fancy Editable** | Classic or Modern | Fancy template, editable layout | A fillable base sheet with an editable appendix for abilities, detailed spells, and full backstory when applicable. |
-| **Fancy Dynamic** | Classic or Modern | Fancy template, dynamic layout | A fillable base sheet with a styled, static appendix sized to fit your character’s content. |
-| **Custom** | Word or PDF | Added on request | Editable Character Notes and Character Abilities in Word, or a completed PDF based on your uploaded sheet. |
-
-> Which layout would you like me to use?
-> If you select a custom PDF template, you have to upload the template you would like me to populate.
-> For Custom word templates you can either upload an example character sheet from a previous campaign or edit the generated character doc.
-
-Use the Modern base layout for Default, Extended PDF, Fancy Editable, and Fancy Dynamic unless the player specifies Classic, requests both layouts, or supplies a custom template. The layout choice is independent of the character’s rules edition.
-
-Use `Appendix Template Fancy Extended.pdf` as the visual reference and render a static appendix from the current Character Abilities document. Keep any fillable fields on the base sheet. Treat “Fancy” as Fancy Editable and “Fancy Extended” as Fancy Dynamic.
-
-When delivering **Character Abilities.docx**, including for Custom Word, explain that the player can use it on its own in Microsoft Word or customize it, export it as a PDF and append it to a base character sheet.
-
-For Custom Word, if the player uploads an example character sheet, use it as a layout and style reference where possible.
-Populate the document with the current character’s confirmed information and return it as an editable Character Abilities.docx.
-
-The template filenames below are relative to [assets/templates](assets/templates/). Use `Appendix Template Extended.docx` to create Character Abilities when no current abilities document or applicable player-supplied Word template is available.
-
-| Layout              | Downloads                                                  | Template files                                                                                                                                                      |
-|---------------------|------------------------------------------------------------|---------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| **Default Classic** | Classic Character Sheet (PDF)                              | `dnd-5e-2014-character-sheet-fillable.pdf`                                                                                                                          |
-| **Default Modern**  | Modern Character Sheet (PDF)                               | `dnd-5e-2024-character-sheet-fillable.pdf`                                                                                                                          |
-| **Extended Word**   | Character Notes (Word)                                     | `Character Notes Template.docx`; `Appendix Template Extended.docx` for the companion abilities source                                                                        |
-| **Extended PDF**    | Extended Character Sheet (PDF), Character Abilities (Word) | `dnd-5e-2024-character-sheet-fillable.pdf` by default or `dnd-5e-2014-character-sheet-fillable.pdf` for Classic; `Appendix Template Extended.pdf` as the visual reference for the appendix |
-| **Fancy Editable Classic**   | Fancy Classic Character Sheet (PDF)                        | `dnd-5e-2014-character-sheet-fillable.pdf`; `Character Template Fancy.v3.pdf` for the appendix;                                                                     |
-| **Fancy Editable Modern**    | Fancy Modern Character Sheet (PDF)                         | `dnd-5e-2024-character-sheet-fillable.pdf`; `Character Template Fancy.v3.pdf` for the appendix;                                                                     |
-| **Fancy Dynamic** | Fancy Dynamic Character Sheet (PDF), Character Abilities (Word) | Modern base PDF by default or Classic on request, with `Appendix Template Fancy Extended.pdf` as the visual reference for the static appendix. |
-| **Custom Word**     | Character Abilities (Word), Character Notes (Word)         | Player-supplied example for Character Abilities if supplied, otherwise `Appendix Template Extended.docx`; `Character Notes Template.docx` for Character Notes                |
-| **Custom PDF**      | Completed character sheet (PDF)                            | Player-supplied PDF template                                                                                                                                        |
-
 ## Extended Character Sheet
 
-Fill and verify the base pages using the [base character sheet workflow](references/base-character-sheet.md) for every PDF that uses a bundled base template, including Default exports. Complete that check before rendering an appendix.
-
-After finalizing the base sheet, follow the [extended character sheet workflow](references/extended-character-sheet.md) for the default Fancy PDF and any explicitly requested extended PDF.
-
-### Generated files
-
-For Custom PDF, ask the player to upload the PDF template if they have not provided it. Inspect the supplied sheet before committing to an export. If the player supplies a template in another format, respect its layout and structure where the available tools allow. Use it as a reference for the requested PDF when feasible. Ask before substituting a different template or output format. If you can reliably populate the layout, save the result as a PDF and preserve any existing editable fields. If you cannot complete a usable PDF, explain the limitation and offer a bundled layout.
-
-Render, save, and link the files listed for the selected layout. Prepare any rendering sources the export needs and link individual files when requested. Mention any edition-specific details that do not fit the selected design.
-
-Save named PDFs as `$CHARACTER_NAME Character Sheet - $LAYOUT.pdf`, using `Default Classic`, `Default Modern`, `Extended`, `Fancy Dynamic`, `Fancy Classic`, `Fancy Modern`, or `Custom` as the suffix. In standalone projects save exports to `output/character_notes/`. In hosted chat use the session’s writable output directory. Follow the versioning workflow for all saves.
-
-Read the [template instructions](assets/templates/README.md) before rendering. Use `Character Notes Template.docx` for the Word notes, `Appendix Template Extended.pdf` as the visual reference for Extended, and `Character Template Fancy.v3.pdf` for Fancy. For an extended PDF, use the finalized base sheet and current Character Abilities document. Follow the [extended PDF workflow](references/extended-character-sheet.md) for rendering and versioning.
-
-### Preserve the supplied template
-
-Use the supplied template as the visual base. Preserve its typography, column widths, margins, padding, border styling, and line thickness. For Fancy v3, keep the field dimensions and dividers fixed, edit headings to match the content, and duplicate the matching template page for overflow. For other templates, follow their layout instructions when adjusting section heights and dividers or splitting or merging fields.
-
-Keep one multiline editable field per logical section or continuation box. Recalculate wrapping within the field’s usable width after layout changes. Handle overflow through continuation columns or pages with independent fields.
-
-Verify both the rendered layout and section-level editability before delivery. Do not redesign the template or replace editable content with static text.
+After finalizing the standard sheet, follow the [extended character sheet workflow](references/extended-character-sheet.md) if the player wants the PDF with the Character Abilities appendix.

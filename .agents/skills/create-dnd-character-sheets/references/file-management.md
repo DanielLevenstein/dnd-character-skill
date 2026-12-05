@@ -7,11 +7,11 @@ Use the bundled templates below. Their paths resolve from the skill directory co
 - [2014 fillable character sheet](../assets/templates/dnd-5e-2014-character-sheet-fillable.pdf)
 - [2024 fillable character sheet](../assets/templates/dnd-5e-2024-character-sheet-fillable.pdf)
 - [Word character notes template](../assets/templates/Character%20Notes%20Template.docx)
-- [Word appendix template](../assets/templates/Appendix%20Template%20Extended.docx)
-- Extended PDF appendix layout reference at `assets/templates/Appendix Template Extended.pdf`
+- [Word appendix template](../assets/templates/Appendix%20Template.docx)
+- Standard PDF appendix layout at `assets/templates/Character Template.pdf`
 - Previous fillable Fancy v2 appendix at `assets/templates/Character Template Fancy.v2.pdf`
 - Default fillable Fancy v3 appendix at `assets/templates/Character Template Fancy.v3.pdf`
-- Static Fancy Dynamic appendix reference at `assets/templates/Appendix Template Fancy Extended.pdf`
+- Legacy static Fancy appendix at `assets/templates/Appendix Template Fancy.pdf`
 
 Output files should be saved to the output directory and should have a directory structure which matches the one of the input files.
 
@@ -33,15 +33,15 @@ For example, if the current sheet is `Mira Testwood Character Sheet.pdf` and the
 Resolve the input and output paths relative to the working project root.
 In hosted chat sessions use the session writable storage instead of the output directory.
 
-| Project-relative path                                                     | Contents                                                         |
-|---------------------------------------------------------------------------|------------------------------------------------------------------|
-| `output/character_notes/drafts/$FILE_STEM_$VERSION_NUMBER.$EXTENSION`                | Numbered drafts in the same format as the current file.          |
-| `output/character_notes/$CHARACTER_NAME Character Notes.docx`             | Latest editable character notes in `.docx` format                |
-| `output/character_notes/$CHARACTER_NAME Character Abilities.docx`         | Editable source for the extended sheet appendix in `docx` format |
-| `output/character_notes/$CHARACTER_NAME Character Sheet - $LAYOUT.pdf` | Fillable PDF for a named layout. |
-
-
-Use the [generated file names](../SKILL.md#generated-files) for new exports and `Custom` for a custom PDF. The unqualified base sheet uses `$CHARACTER_NAME Character Sheet.pdf`. Keep recognizing existing exports under their saved names when revising a character. Insert the draft version before the extension, for example `Mira Testwood Character Sheet - Default Classic_1.pdf`.
+| Project-relative path                                                   | Contents                                                         |
+|-------------------------------------------------------------------------|------------------------------------------------------------------|
+| `output/character_notes/drafts/$FILE_NAME_$VERSION_NUMBER.format`       | Numbered drafts in the same format as the current file.          |
+| `output/character_notes/$CHARACTER_NAME Character Notes.docx`           | Latest editable character notes in `.docx` format                |
+| `output/character_notes/$CHARACTER_NAME Character Abilities.docx`       | Editable source for the extended sheet appendix in `docx` format |
+| `output/character_notes/$CHARACTER_NAME Character Feedback.md`          | Consolidated feedback and open questions for the player and DM.  |
+| `output/character_notes/$CHARACTER_NAME Character Sheet.pdf`            | Latest saved character sheet  in `.pdf` format                   |
+| `output/character_notes/$CHARACTER_NAME Character Sheet - Extended.pdf` | Current standard extended character sheet.                       |
+| `output/character_notes/$CHARACTER_NAME Character Sheet - Fancy.pdf`    | Current extended character sheet with the Fancy layout.          |
 
 Before creating or revising a character sheet, read README.md in the template folder and follow the instructions for the selected template.
 
