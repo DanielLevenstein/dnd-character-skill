@@ -37,9 +37,8 @@ Classic uses the 2014 sheet design and Modern uses the 2024 sheet design. Either
 | **Custom Word**     | Character Abilities (Word)          | Editable abilities appendix which can used to make your own layout changes.                                                                                       |
 | **Custom PDF**      | Completed character sheet (PDF)     | Upload a third-party PDF character sheet for the skill to populate.                                                                                               |
 
-Open **Character Abilities.docx** in Microsoft Word to apply your own styles or copy the content into a Word template. Save your customized document as a Word file or export it as a PDF.
-
 For a third-party layout, upload a PDF character sheet and request **Custom PDF**. The completed sheet is delivered as a PDF when possible.
+For Custom word templates you can either upload an example character sheet from a previous campaign or edit the generated character doc.
 
 ## Install in Claude
 
