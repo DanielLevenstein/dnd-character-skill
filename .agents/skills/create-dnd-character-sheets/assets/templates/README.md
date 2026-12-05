@@ -30,9 +30,9 @@ Show the character’s current damage dice, attack bonus or save DC where used, 
 
 Use this editable Word layout when the player wants character notes in place of a base PDF.
 
-## `Character Template Extended.pdf`
+## `Appendix Template Extended.pdf`
 
-Use this PDF for the Standard layout. Use `Appendix Template.docx` for the editable Character Abilities Word companion.
+Use this PDF as a visual guide when rendering a fresh Extended appendix. Use the current Character Abilities document for the content and `Appendix Template Extended.docx` to create that source when needed.
 
 ## `Character Template Fancy.v3.pdf`
 
@@ -44,9 +44,9 @@ The editable header repeats Spellcasting Ability, Spell Save DC, and Spell Attac
 
 Previous fillable version, available on request. It has the same page roles and supports the same continuation workflow with its original fields.
 
-## `Appendix Template Fancy.pdf`
+## `Appendix Template Fancy Extended.pdf`
 
-Legacy static template Use it when explicitly requested. Character sheet draft numbers still follow the Character Abilities source version.
+Use this visual reference for the static Fancy Extended appendix. Character sheet draft numbers still follow the Character Abilities source version.
 
 Use the left column for Race features and the right column for Class and Subclass features. Set Background, Feats, Magic Items, and Spells at full width below both columns. Use the Letter-size PDF as a visual reference. If the export includes a running character name, render it once per page.
 

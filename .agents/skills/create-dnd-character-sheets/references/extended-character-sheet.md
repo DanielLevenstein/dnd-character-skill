@@ -4,14 +4,13 @@ Follow the [template selection table](../SKILL.md#template-selection) for delive
 
 ## Prepare the appendix
 
-Use the entire latest matching Character Abilities document as the appendix source. Follow the [versioning workflow](file-management.md#versioning-workflow) to locate it. Preserve its heading text, order, and nesting, applying the selected template’s placement instructions. If creating an appendix without a saved version, use the heading structure in `Appendix Template.docx` and populate it with verified character information.
+Use the entire latest matching Character Abilities document as the appendix source. Follow the [versioning workflow](file-management.md#versioning-workflow) to locate it. Preserve its heading text, order, and nesting, applying the selected template’s placement instructions. If creating an appendix without a saved version, use the heading structure in `Appendix Template Extended.docx` and populate it with verified character information.
 
 ## Choose the PDF layout
 
 - **Fancy Classic and Fancy Modern.** Use `Character Template Fancy.v3.pdf` and the [fillable appendix workflow](editable-appendix.md). Use the Classic or Modern base design selected through the [template selection workflow](../SKILL.md#template-selection).
-- **Fancy v2.** Use `Character Template Fancy.v2.pdf` when requested. Follow the fillable workflow for its existing fields.
-- **Extended PDF.** Use the Modern base design unless the player requests Classic. Use the bundled `Character Template Extended.pdf` when available. If it is unavailable, use an available Word-to-PDF converter or render the appendix directly, preserving headings, lists, and tables.
-- **Legacy Fancy (v1.2).** Use the static `Appendix Template Fancy.pdf` when the player explicitly requests the original Fancy layout.
+- **Extended PDF.** Use the Modern base design unless the player requests Classic. Use `Appendix Template Extended.pdf` as the visual reference for typography, spacing, and section layout. Read the confirmed content from the current Character Abilities document and render the appendix directly with PDF tools, preserving its headings, lists, and tables. Append the newly rendered pages to the finalized base sheet. This workflow requires no Word-to-PDF converter.
+- **Fancy Extended PDF.** Use the same base layout selection as Extended PDF. Use `Appendix Template Fancy Extended.pdf` as the visual reference and render a fresh static appendix from the current Character Abilities document. Preserve the base sheet’s existing form fields.
 - **Custom.** When the player attaches a PDF appendix template in chat or names one in the project’s `input/rules/templates/`, use its page dimensions and visual style. Preserve editable fields in fillable custom templates. For static templates, render fresh appendix pages from the Word source. Keep the supplied PDF intact.
 
 Follow the [shared appendix instructions](../assets/templates/README.md#shared-appendix-instructions) for every export and apply the layout instructions for the selected template.
