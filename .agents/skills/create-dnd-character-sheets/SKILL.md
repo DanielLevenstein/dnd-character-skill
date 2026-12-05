@@ -30,18 +30,43 @@ Follow the [versioning workflow](references/file-management.md#versioning-workfl
 3. After each change, reopen the saved files and check every current file for that character against the confirmed changes and the other current files. Reopen PDFs and verify their visible values.
 
 
-# Export sequence
+# Templates and downloads
 
-Deliver the requested files once the relevant choices are ready. A base-sheet request can be completed with the base PDF. When creating or updating Character Notes, also prepare the Character Abilities Word source.
+## Template selection
 
-For an extended PDF, use the finalized base sheet and the current Character Abilities source. Prepare either prerequisite if it is missing, then complete the extended export in the same turn when the available information is sufficient.
+Classic uses the 2014 sheet design and Modern uses the 2024 sheet design. Apply the character’s confirmed rules edition to either design. A rules edition choice alone does not select a template.
 
-## Template Files
-This skill includes template files for dnd 5e 2024 and 2014 character sheets along with a docx Character Notes and Appendix file.
+An explicit layout or file request authorizes that export. Skip the table and template confirmation when the request identifies the files or layout. Generate them when the required character choices are confirmed. Treat explicit requests for the “2014 template” and “2024 template” as Default Classic and Default Modern, respectively. An unqualified “Default layout” requests both Default PDFs. For “Fancy” without a style, or when the player delegates the layout choice, use Fancy Classic for 2014 rules and Fancy Modern for 2024 rules. “Extended” without a format requests all three files: Extended Character Sheet (PDF), Character Notes (Word), and Character Abilities (Word).
 
-Read the [template instructions](assets/templates/README.md) before rendering any sheet, including one based on a custom template. When the player requests only the base character sheet, offer the extended export if the player wants the Character Abilities appendix. Describe the default Fancy v3 appendix as a [fillable PDF](references/editable-appendix.md) with detailed spell descriptions for spellcasters.
+Show the full table when the player has yet to choose an export.
 
-For a custom template, attach the file in chat or place it in the standalone project’s `input/rules/templates/` directory.
+| Layout              | Downloads                           | Description                                                                                                                                                       |
+|---------------------|-------------------------------------|-------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| **Default Classic** | Classic Character Sheet (PDF)       | A fillable sheet using the official 2014 design.                                                                                                                  |
+| **Default Modern**  | Modern Character Sheet (PDF)        | A fillable sheet using the official 2024 design.                                                                                                                  |
+| **Extended Word**   | Character Notes (Word)              | Editable character sheet in Word format which can be used instead of the traditional PDF files.                                                                   |
+| **Extended PDF**    | Extended Character Sheet (PDF)      | A base sheet with a detailed abilities appendix with character spells and abilities populated by the model.                                                       |
+| **Fancy Classic**   | Fancy Classic Character Sheet (PDF) | The Classic base sheet with an appendix for abilities, detailed spells when applicable, and full backstory when supplied.                                         |
+| **Fancy Modern**    | Fancy Modern Character Sheet (PDF)  | The Modern base sheet with detailed spells and full backstory when applicable. The abilities page appears when the base sheet needs more space for those details. |
+| **Custom Word**     | Character Abilities (Word)          | An editable abilities document you can use on its own or export as a PDF appendix for a Default character sheet.                                                  |
+| **Custom PDF**      | Completed character sheet (PDF)     | Upload a third-party PDF character sheet for the skill to populate.                                                                                               |
+
+> Which layout would you like me to use?
+> If you select a custom PDF template, you have to upload the template you would like me to populate.
+
+For Extended exports that include a PDF, use Modern unless the player specifies Classic.
+
+When delivering **Character Abilities.docx**, including for Custom Word, explain that the player can use it on its own in Microsoft Word or customize it, export it as a PDF, and append it to either the Default Classic or Default Modern character sheet.
+
+## Generated files
+
+For Custom PDF, inspect the supplied sheet before committing to an export. If the player supplies a template in another format, respect its layout and structure where the available tools allow. Use it as a reference for the requested PDF when feasible. Ask before substituting a different template or output format. If you can reliably populate the layout, save the result as a PDF and preserve any existing editable fields. If you cannot complete a usable PDF, explain the limitation and offer a bundled layout.
+
+Render, save, and link the files listed for the selected layout. Prepare any rendering sources the export needs and link individual files when requested. Mention any edition-specific details that do not fit the selected design.
+
+Save named PDFs as `$CHARACTER_NAME Character Sheet - $LAYOUT.pdf`, using `Default Classic`, `Default Modern`, `Extended`, `Fancy Classic`, `Fancy Modern`, or `Custom` as the suffix. In standalone projects save exports to `output/character_notes/`. In hosted chat use the session’s writable output directory. Follow the versioning workflow for all saves.
+
+Read the [template instructions](assets/templates/README.md) before rendering. Use `Character Notes Template.docx` for the Word notes, `Character Template Extended.pdf` for Extended, and `Character Template Fancy.v3.pdf` for Fancy. For an extended PDF, use the finalized base sheet and current Character Abilities document. Follow the [extended PDF workflow](references/extended-character-sheet.md) for rendering and versioning.
 
 ### Preserve the supplied template
 
@@ -50,21 +75,6 @@ Use the supplied template as the visual base. Preserve its typography, column wi
 Keep one multiline editable field per logical section or continuation box. Recalculate wrapping within the field’s usable width after layout changes. Handle overflow through continuation columns or pages with independent fields.
 
 Verify both the rendered layout and section-level editability before delivery. Do not redesign the template or replace editable content with static text.
-
-### Template Versions
-
-| Template | Use |
-| --- | --- |
-| `Character Notes Template.docx` | Editable Word character notes that can be requested in place of a base character sheet. |
-| `Character Template.pdf` | Standard layout with an editable Word companion. |
-| `Character Template Fancy.v2.pdf` | Extended layout with a full spell list and detailed entries for the character’s spells. |
-| `Character Template Fancy.v3.pdf` | Extended layout with a full spell list and editable spellcasting stats at the top of each spell page. |
-
-Use the latest compatible template for the requested format unless the player specifies a version or supplies a custom template. Fancy v3 is the current default for extended sheets. Base PDF exports use the sheet for the player’s rules edition.
-
-The bundled 2014 and 2024 fillable PDFs provide the base sheet. Use `Appendix Template.docx` for the editable Character Abilities source. The static `Appendix Template Fancy.pdf` (legacy v1.2) is also available on request.
-
-Save Fancy exports as `$CHARACTER_NAME Character Sheet - Fancy.pdf`.
 
 # Resolve choices before exporting
 
@@ -98,4 +108,4 @@ For an extended sheet, use the [spell detail instructions](assets/templates/READ
 
 ## Extended Character Sheet
 
-After finalizing the standard sheet, follow the [extended character sheet workflow](references/extended-character-sheet.md) if the player wants the PDF with the Character Abilities appendix.
+After finalizing the base sheet, follow the [extended character sheet workflow](references/extended-character-sheet.md) for the default Fancy PDF and any explicitly requested extended PDF.

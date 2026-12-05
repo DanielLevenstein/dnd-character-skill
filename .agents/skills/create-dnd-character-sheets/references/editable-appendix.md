@@ -4,8 +4,14 @@ Use Fancy v3 as the default template for extended PDFs. Use the finalized charac
 
 ## Select the PDF
 
-- If the player supplied a merged template, use its matching rules edition. The standalone project copies are `input/templates/DnD-2014-Extended-Character-Editable.pdf` and `input/templates/DnD-2024-Extended-Character-Editable.pdf`. Populate the base pages from the finalized sheet. If a merged template has the earlier two-column backstory page and the player wants the full-width layout, use the bundled standalone appendix with the finalized base pages. If the finalized base PDF already has its own edits or custom layout, append the appendix to that PDF instead.
-- By default, append the bundled [Character Template Fancy.v3.pdf](../assets/templates/Character%20Template%20Fancy.v3.pdf) to the finalized 2014 or 2024 base sheet. Preserve both PDFs’ form fields during the merge and make the appendix footer numbers follow the actual base page count.
+- If the player supplied a merged template, use its base design. The standalone project copies are `input/templates/DnD-2014-Extended-Character-Editable.pdf` and `input/templates/DnD-2024-Extended-Character-Editable.pdf`. Populate the base pages from the finalized sheet. If a merged template has the earlier two-column backstory page and the player wants the full-width layout, use the bundled standalone appendix with the finalized base pages. If the finalized base PDF already has its own edits or custom layout, append the appendix to that PDF instead.
+- By default, append the applicable pages from the bundled [Character Template Fancy.v3.pdf](../assets/templates/Character%20Template%20Fancy.v3.pdf) to the finalized Classic or Modern base sheet. Preserve both PDFs’ form fields during the merge and make the appendix footer numbers follow the actual base page count.
+
+## Decide whether to include Character Abilities
+
+For the Modern base layout, compare the filled, rendered base sheet with the Character Abilities source. Omit Fancy v3 template page 1 when the base sheet already shows every applicable class, subclass, and species feature, background benefit, feat, and magic item from that page, including the mechanics needed for play. A clipped entry or a name without its needed rules still needs space on the abilities page. When including the page, use it for the details the base sheet does not cover. For the Classic layout, include the abilities page by default.
+
+Apply this check to bundled merged templates as well. Remove the omitted page and its form fields from the generated copy, preserve the remaining pages and fields, and renumber the appendix from the actual base page count. Keep the complete Character Abilities Word source.
 
 ## Arrange and populate the form fields
 

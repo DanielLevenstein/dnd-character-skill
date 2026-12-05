@@ -30,13 +30,13 @@ Show the character’s current damage dice, attack bonus or save DC where used, 
 
 Use this editable Word layout when the player wants character notes in place of a base PDF.
 
-## `Character Template.pdf`
+## `Character Template Extended.pdf`
 
 Use this PDF for the Standard layout. Use `Appendix Template.docx` for the editable Character Abilities Word companion.
 
 ## `Character Template Fancy.v3.pdf`
 
-Use this fillable four-page template by default. Page 1 holds Character Abilities. Page 2 holds cantrips and 1st-level spells. Page 3 holds spell continuations and Sources. Either column can hold any spell level. Fill both available columns in reading order before adding another page. Page 4 is the optional Full Backstory page. Use its full-width editable field after the spells when a backstory is available. Omit the page when there is no backstory. Follow the [Fancy v3 workflow](../../references/editable-appendix.md) for spell detail, pagination, and verification.
+Use this fillable four-page template by default. Page 1 holds Character Abilities. For the Modern base layout, omit it when the filled base sheet already covers its content. See the [abilities page check](../../references/editable-appendix.md#decide-whether-to-include-character-abilities). Page 2 holds cantrips and 1st-level spells. Page 3 holds spell continuations and Sources. Either column can hold any spell level. Fill both available columns in reading order before adding another page. Page 4 is the optional Full Backstory page. Use its full-width editable field after the spells when a backstory is available. Omit the page when there is no backstory. Follow the [Fancy v3 workflow](../../references/editable-appendix.md) for spell detail, pagination, and verification.
 
 The editable header repeats Spellcasting Ability, Spell Save DC, and Spell Attack Bonus from the main sheet. It also shows the character, class and level, rules edition, and spell slots by level.
 
