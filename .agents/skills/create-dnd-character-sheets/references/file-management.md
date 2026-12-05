@@ -11,7 +11,7 @@ Use the bundled templates below. Their paths resolve from the skill directory co
 - Extended PDF appendix layout reference at `assets/templates/Appendix Template Extended.pdf`
 - Previous fillable Fancy v2 appendix at `assets/templates/Character Template Fancy.v2.pdf`
 - Default fillable Fancy v3 appendix at `assets/templates/Character Template Fancy.v3.pdf`
-- Static Fancy Extended appendix reference at `assets/templates/Appendix Template Fancy Extended.pdf`
+- Static Fancy Dynamic appendix reference at `assets/templates/Appendix Template Fancy Extended.pdf`
 
 Output files should be saved to the output directory and should have a directory structure which matches the one of the input files.
 

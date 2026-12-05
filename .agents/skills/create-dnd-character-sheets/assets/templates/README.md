@@ -46,7 +46,7 @@ Previous fillable version, available on request. It has the same page roles and 
 
 ## `Appendix Template Fancy Extended.pdf`
 
-Use this visual reference for the static Fancy Extended appendix. Character sheet draft numbers still follow the Character Abilities source version.
+Use this visual reference for the static Fancy Dynamic appendix. Character sheet draft numbers still follow the Character Abilities source version.
 
 Use the left column for Race features and the right column for Class and Subclass features. Set Background, Feats, Magic Items, and Spells at full width below both columns. Use the Letter-size PDF as a visual reference. If the export includes a running character name, render it once per page.
 

@@ -1,6 +1,6 @@
 # Extended Character Sheet
 
-Follow the [template selection table](../SKILL.md#template-selection) for delivery. Render the selected extended layout after finalizing the base sheet.
+Follow the [template selection table](../SKILL.md#template-selection) for delivery. Render the selected extended layout after finalizing the base sheet with the [base character sheet workflow](base-character-sheet.md).
 
 ## Prepare the appendix
 
@@ -8,9 +8,9 @@ Use the entire latest matching Character Abilities document as the appendix sour
 
 ## Choose the PDF layout
 
-- **Fancy Classic and Fancy Modern.** Use `Character Template Fancy.v3.pdf` and the [fillable appendix workflow](editable-appendix.md). Use the Classic or Modern base design selected through the [template selection workflow](../SKILL.md#template-selection).
+- **Fancy Editable.** Use `Character Template Fancy.v3.pdf` and the [fillable appendix workflow](editable-appendix.md). Use the Classic or Modern base design selected through the [template selection workflow](../SKILL.md#template-selection).
 - **Extended PDF.** Use the Modern base design unless the player requests Classic. Use `Appendix Template Extended.pdf` as the visual reference for typography, spacing, and section layout. Read the confirmed content from the current Character Abilities document and render the appendix directly with PDF tools, preserving its headings, lists, and tables. Append the newly rendered pages to the finalized base sheet. This workflow requires no Word-to-PDF converter.
-- **Fancy Extended PDF.** Use the same base layout selection as Extended PDF. Use `Appendix Template Fancy Extended.pdf` as the visual reference and render a fresh static appendix from the current Character Abilities document. Preserve the base sheet’s existing form fields.
+- **Fancy Dynamic.** Use the same base layout selection as Extended PDF. Use `Appendix Template Fancy Extended.pdf` as the visual reference and render a fresh static appendix from the current Character Abilities document. Preserve the base sheet’s existing form fields.
 - **Custom.** When the player attaches a PDF appendix template in chat or names one in the project’s `input/rules/templates/`, use its page dimensions and visual style. Preserve editable fields in fillable custom templates. For static templates, render fresh appendix pages from the Word source. Keep the supplied PDF intact.
 
 Follow the [shared appendix instructions](../assets/templates/README.md#shared-appendix-instructions) for every export and apply the layout instructions for the selected template.
@@ -33,3 +33,5 @@ Save the numbered PDF in `output/character_notes/drafts/`. Follow the [versionin
 
 
 For fancy character sheet export default to using the latest version of the template. 
+
+Recheck the base pages against the verified base PDF after merging. Confirm the editable fields retain their values and that the saved base pages still render those values in the same places.
