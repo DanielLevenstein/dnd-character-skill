@@ -36,9 +36,11 @@ Classic uses the 2014 sheet design and Modern uses the 2024 sheet design. Either
 | **Extended PDF**       | Extended Character Sheet (PDF)       | Base character sheet with a static abilities appendix.                                                                                                            |
 | **Fancy Classic**      | Fancy Classic Character Sheet (PDF)  | The Classic base sheet with an editable appendix for abilities, detailed spells when applicable, and full backstory when supplied.                                         |
 | **Fancy Modern**       | Fancy Modern Character Sheet (PDF)   | The Modern base sheet with an editable appendix for detailed spells and full backstory when applicable. The abilities page appears when the base sheet needs more space for those details. |
-| **Fancy Extended PDF** | Fancy Extended Character Sheet (PDF) | Fillable base sheet with a styled, static abilities appendix.                                                                                                    |
+| **Fancy Dynamic PDF** | Fancy Dynamic Character Sheet (PDF) | Fillable Classic or Modern base, styled abilities and backstory, and spell levels with full descriptions and editable slot trackers when applicable.                                                                                                    |
 | **Custom Word**        | Character Abilities (Word)           | Editable abilities appendix which can used to make your own layout changes.                                                                                       |
 | **Custom PDF**         | Completed character sheet (PDF)      | Upload a third-party PDF character sheet for the skill to populate.                                                                                               |
+
+Classic exports include background and spellcasting pages when the character has applicable content or the player requests them. The blank Classic download includes all pages.
 
 For a third-party layout, upload a PDF character sheet and request **Custom PDF**. The completed sheet is delivered as a PDF when possible.
 For Custom word templates you can either upload an example character sheet from a previous campaign or edit the generated character doc.
@@ -67,7 +69,7 @@ Start Claude Code in that directory and try:
 /create-dnd-character-sheets Help me create a level 1 fighter using the 2024 rules.
 ```
 
-Use `input/` for campaign rules and existing character files. Generated files go under `output/character_notes/`.
+Use `input/` for campaign rules and existing character files. Character sheet PDFs go under `output/character_sheets/`. Editable notes and abilities go under `output/character_notes/`.
 
 ## Install in Codex
 
@@ -79,7 +81,7 @@ From the folder you want to use for your character files, run:
 npx skills add DanielLevenstein/dnd-character-skill --skill create-dnd-character-sheets -a codex
 ```
 
-Open that folder in a new Codex session. The skill includes its templates and references. Add local inputs under `input/` as needed and find generated files under `output/character_notes/`. Codex can work with these files even when the project started as an empty folder.
+Open that folder in a new Codex session. The skill includes its templates and references. Add local inputs under `input/` as needed and find PDFs under `output/character_sheets/` and notes under `output/character_notes/`. Codex can work with these files even when the project started as an empty folder.
 
 ### Use the complete project
 
@@ -119,9 +121,9 @@ npx skills add tobi/qmd --skill qmd -a codex
 
 The paths below are relative to whichever project you opened in Codex.
 
-Put any existing character notes in `input/character_notes/`. The unnumbered files in `output/character_notes/` are the current copies.
+Put any existing character notes in `input/character_notes/`. Unnumbered files in `output/character_notes/` and `output/character_sheets/` are the current copies.
 
-You can edit them directly. The next generated update carries those edits forward, saves a numbered snapshot in `output/character_notes/drafts/`, and presents it for review before replacing an existing current copy. 
+You can edit them directly. The next generated update carries those edits forward, saves a numbered snapshot in the corresponding `drafts/` directory, and presents it for review before replacing an existing current copy.
 First-time outputs can be published directly. After publishing, Codex checks the current sheet, notes, and other available character files for consistency.
 
 Player and DM questions appear in chat. The skill tracks open questions in an internal `<character name> Character Feedback.md` file in the standalone character notes directory or the plugin session’s writable location. Ask for a Word copy if you want a downloadable document.
@@ -135,3 +137,25 @@ Ask to rebuild from the raw notes when you want a fresh draft and review it befo
 Numbered PDF drafts use the version of the Character Abilities document they include. See the [extended character sheet workflow](.agents/skills/create-dnd-character-sheets/references/extended-character-sheet.md) for export and verification details.
 
 See [Codex skill discovery](https://learn.chatgpt.com/docs/build-skills) for details.
+
+
+## PDF template regression tests
+
+From the repository root, run:
+
+```sh
+python3 -m pip install -r requirements.txt
+python3 -m unittest discover -s tests -v
+```
+
+The tests fill and reopen both base layouts, rebuild and check both Fancy downloads, verify the two static appendix references can be merged with either fillable base, and compare the PDF templates in the Claude ZIP with their source files. The tests use fixed inputs and require no model or credentials. They test the static references and PDF merge, while live character generation and model-rendered appendix content require a separate run.
+
+### End-to-end checks before release
+
+With a signed-in Codex CLI on your PATH and the Python dependencies above installed, run:
+
+```sh
+python3 tests/e2e_pdf_layouts.py
+```
+
+Set `CODEX_BIN` or pass `--codex /path/to/codex` if the executable has a different location. The release run exports Default, Extended, Fancy, and Fancy Dynamic with both Classic and Modern bases. Every case starts with the same confirmed test character in its own project and validates the generated PDF. Logs and PDFs are saved under `output/test-character-exports/`. A failed export or validation exits nonzero. For a targeted rerun, pass `--layout` and/or `--base`.

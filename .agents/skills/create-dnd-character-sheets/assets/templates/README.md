@@ -20,11 +20,11 @@ Keep the Full Backstory separate from Background Features.
 
 ## Detailed spells
 
-Include a table-ready entry for every spell listed on the sheet, including cantrips. Verify each entry against the approved source for the character’s rule edition. Minor summarization of official D&D spell text is allowed. Shorten flavor or redundant phrasing and condense tables only when every option the character can currently use remains clear. Add the verified entries to the Character Abilities Word source before rendering the PDF. If an approved source is unavailable, identify the spell and ask the player for the rules text or source.
+Include a table-ready entry for every spell listed on the sheet, including cantrips. Verify each entry against the approved source for the character’s rule edition. Include the complete spell rules text, including all description paragraphs, lists, tables, higher-level effects, and cantrip scaling. Keep headings and spell metadata with their entries. Add the verified entries to the Character Abilities Word source before rendering the PDF. If an approved source is unavailable, identify the spell and ask the player for the rules text or source.
 
 Include printed level, casting time and reaction trigger if any, range, valid targets or area, components and any cost or consumption, and duration including concentration. Preserve attacks and saves, success and failure outcomes, damage or healing, conditions, repeat triggers, follow-up actions, and ending or escape rules as applicable. Include ritual availability and preparation or granting-feature restrictions when relevant.
 
-Show the character’s current damage dice, attack bonus or save DC where used, and the effects of any higher slots they can use for that spell. Future-level scaling may be retained when useful. Keep every currently usable choice and its consequences. Use a continuation page when the mechanics need more room. See the [sample spell sections](../examples/README.md) for the expected level of detail.
+Show the character’s current damage dice, attack bonus or save DC where used, and the effects of any higher slots they can use for that spell. Keep the source’s future-level scaling text. Keep every currently usable choice and its consequences. Use a continuation page when the mechanics need more room. See the [sample spell sections](../examples/README.md) for the expected level of detail.
 
 ## `Character Notes Template.docx`
 
@@ -46,9 +46,9 @@ Previous fillable version, available on request. It has the same page roles and 
 
 ## `Appendix Template Fancy Extended.pdf`
 
-Use this visual reference for the static Fancy Extended appendix. Character sheet draft numbers still follow the Character Abilities source version.
+Page 1 is the visual reference for Fancy Dynamic abilities and backstory. Pages 2 and 3 show the Modern and Classic treatments for dedicated spell pages. Render populated, content-sized spell pages with the [Dynamic spell workflow](../../references/dynamic-spells.md). Character sheet draft numbers still follow the Character Abilities source version.
 
-Use the left column for Race features and the right column for Class and Subclass features. Set Background, Feats, Magic Items, and Spells at full width below both columns. Use the Letter-size PDF as a visual reference. If the export includes a running character name, render it once per page.
+Use the left column for Race features and the right column for Class and Subclass features. Set Background, Feats, and Magic Items at full width below both columns. Use the Letter-size PDF as a visual reference. If the export includes a running character name, render it once per page.
 
 When exporting from Character Abilities, preserve the source headings and their order within each column and the full-width sections, with any Full Backstory placed last at full width. Carry additional source sections into full-width space.
 Wrap and measure text at the final column width before drawing any section borders.

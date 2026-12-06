@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Rebuild both blank downloads from the bundled base sheets and Fancy appendix.
 
-Install: python3 -m pip install -r scripts/requirements-downloads.txt
+Install: python3 -m pip install -r requirements.txt
 Run:     python3 scripts/update_downloads.py
 """
 from __future__ import annotations
@@ -74,10 +74,13 @@ def rebuild(edition: str, appendix: Path, destination: Path) -> Path:
         expected_appendix = [render_hash(page, annotations=False) for page in extra]
         base.insert_pdf(extra, widgets=True)
         repair_field_tree(base)
+        # Keep saved widget appearances visible after filling in PDF readers that honor this flag.
+        base.need_appearances(False)
         destination.mkdir(parents=True, exist_ok=True)
         with tempfile.TemporaryDirectory(dir=destination) as temp:
             candidate = Path(temp) / target.name
-            base.save(candidate, garbage=4, deflate=True, no_new_id=True)
+            # Keep appearance dictionaries independent so editing a field cannot repaint another.
+            base.save(candidate, garbage=2, deflate=True, no_new_id=True)
             with fitz.open(candidate) as result:
                 assert len(result) == base_count + len(extra), 'Wrong page count'
                 for index, expected in enumerate(before):

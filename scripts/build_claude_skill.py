@@ -14,11 +14,11 @@ def main():
 
     resources = sorted(
         path
-        for folder in ("assets/examples", "assets/templates", "references")
+        for folder in ("assets/examples", "assets/templates", "references", "scripts")
         for path in (SKILL / folder).iterdir()
         if path.is_file()
         and not path.name.startswith((".", "~$"))
-        and path.suffix in {".md", ".pdf", ".docx"}
+        and path.suffix in {".md", ".pdf", ".docx", ".py"}
     )
     with ZipFile(destination, "w", compression=ZIP_DEFLATED) as archive:
         archive.write(ROOT / "LICENSE.txt", Path(SKILL.name) / "LICENSE.txt")

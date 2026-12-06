@@ -3,3 +3,7 @@
 
 /dist/*
 !/dist/create-dnd-character-sheets.zip
+
+__pycache__/
+~$*.docx
+/.vscode/settings.json
