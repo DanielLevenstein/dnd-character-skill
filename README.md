@@ -12,10 +12,10 @@ To use a custom PDF appendix layout, put the file in `input/rules/templates/` an
 
 Download and fill these PDFs yourself. They work without the character sheet skill.
 
-- [2014 Base Character Sheet](input/templates/dnd-5e-2014-character-sheet-fillable.pdf): Default 2014 character sheet.
-- [2024 Base Character Sheet](input/templates/dnd-5e-2024-character-sheet-fillable.pdf): Default 2024 character sheet.
-- [2014 Fancy Character Sheet](input/templates/DnD-2014-Extended-Character-Editable.pdf): Extended 2014 character sheet with editable appendix
-- [2024 Fancy Character Sheet](input/templates/DnD-2024-Extended-Character-Editable.pdf): Extended 2024 character sheet with editable appendix
+- [2014 Base Character Sheet](dist/templates/dnd-5e-2014-character-sheet-fillable.pdf): Default 2014 character sheet.
+- [2024 Base Character Sheet](dist/templates/dnd-5e-2024-character-sheet-fillable.pdf): Default 2024 character sheet.
+- [2014 Fancy Character Sheet](dist/templates/DnD-2014-Extended-Character-Editable.pdf): Extended 2014 character sheet with editable appendix
+- [2024 Fancy Character Sheet](dist/templates/DnD-2024-Extended-Character-Editable.pdf): Extended 2024 character sheet with editable appendix
 
 Template Preview:
 ![Extended Template](docs/screenshots/detailed_spells.png)
@@ -53,7 +53,7 @@ For Custom word templates you can either upload an example character sheet from 
 2. In Claude, open **Plugins → Add → Upload plugin** and upload the ZIP as-is. The upload screen accepts skill ZIPs. If your sidebar still shows **Customize**, use **Customize → Skills → + → Create skill → Upload a skill**. Make sure the skill is enabled and that code execution and file creation are available.
 3. Start a new chat and try “Use Create D&D Character Sheets to help me create a level 1 fighter using the 2024 rules.” Once your choices are ready, ask for a fillable PDF or editable Word notes. Attach your latest exports when revising a character in a new chat.
 
-To rebuild the upload ZIP from this checkout, run `python3 scripts/build_claude_skill.py`.
+To rebuild the upload ZIP and both blank Fancy PDFs from this checkout, install the dependencies with `python3 -m pip install -r requirements.txt`, then run `python3 release_skill.py`. The ZIP goes in `dist/` and the PDFs go in `dist/templates/`.
 
 ### Claude Code
 

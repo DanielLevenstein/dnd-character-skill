@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""Rebuild both blank downloads from the bundled base sheets and Fancy appendix.
+"""Build the standalone skill ZIP and both blank Fancy character sheet downloads.
 
 Install: python3 -m pip install -r requirements.txt
-Run:     python3 scripts/update_downloads.py
+Run:     python3 release_skill.py
 """
 from __future__ import annotations
 
@@ -11,11 +11,13 @@ import hashlib
 from pathlib import Path
 import re
 import tempfile
+from zipfile import ZIP_DEFLATED, ZipFile
 
-import fitz
+import pymupdf as fitz
 
-ROOT = Path(__file__).resolve().parents[1]
-TEMPLATES = ROOT / '.agents/skills/create-dnd-character-sheets/assets/templates'
+ROOT = Path(__file__).resolve().parent
+SKILL = ROOT / '.agents/skills/create-dnd-character-sheets'
+TEMPLATES = SKILL / 'assets/templates'
 
 
 def repair_field_tree(document: fitz.Document) -> None:
@@ -95,18 +97,50 @@ def rebuild(edition: str, appendix: Path, destination: Path) -> Path:
                 assert len(backstory) == 1, 'Template must end with a Full Backstory field'
                 assert backstory[0].rect.width > result[-1].rect.width * .7, 'Backstory must be full width'
             candidate.replace(target)
-    print(f'{edition}: {target} ({base_count} main pages + {len(extra_widgets)} appendix pages)')
     return target
+
+
+def package_skill(destination: Path) -> None:
+    resources = sorted(
+        path
+        for folder in ("assets/examples", "assets/templates", "references", "scripts")
+        for path in (SKILL / folder).iterdir()
+        if path.is_file()
+        and not path.name.startswith((".", "~$"))
+        and path.suffix in {".md", ".pdf", ".docx", ".py"}
+    )
+    with ZipFile(destination, "w", compression=ZIP_DEFLATED) as archive:
+        archive.write(ROOT / "LICENSE.txt", Path(SKILL.name) / "LICENSE.txt")
+        for path in [SKILL / "SKILL.md", *resources]:
+            archive.write(path, Path(SKILL.name) / path.relative_to(SKILL))
 
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--template', type=Path, default=TEMPLATES / 'Character Template Fancy.v3.pdf',
-                        help='Appendix PDF; defaults to the current Fancy v3 file on disk')
-    parser.add_argument('--output-dir', type=Path, default=ROOT / 'input/templates')
+                        help='Appendix PDF; defaults to the bundled Fancy v3 template')
+    parser.add_argument('--dist-dir', type=Path, default=ROOT / 'dist',
+                        help='Release directory for the ZIP and templates folder')
     args = parser.parse_args()
-    for edition in ('2014', '2024'):
-        rebuild(edition, args.template.resolve(), args.output_dir.resolve())
+    destination = args.dist_dir.resolve()
+    destination.mkdir(parents=True, exist_ok=True)
+    archive_name = f'{SKILL.name}.zip'
+    with tempfile.TemporaryDirectory(dir=destination) as temp:
+        staging = Path(temp)
+        templates = [
+            rebuild(edition, args.template.resolve(), staging / 'templates')
+            for edition in ('2014', '2024')
+        ]
+        package_skill(staging / archive_name)
+
+        (destination / 'templates').mkdir(exist_ok=True)
+        for candidate in templates:
+            target = destination / 'templates' / candidate.name
+            candidate.replace(target)
+            print(target)
+        archive = destination / archive_name
+        (staging / archive_name).replace(archive)
+        print(archive)
 
 
 if __name__ == '__main__':
