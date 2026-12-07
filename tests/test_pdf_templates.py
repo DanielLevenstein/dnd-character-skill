@@ -165,7 +165,7 @@ class PdfTemplatesTest(unittest.TestCase):
                 self.fill(base, fields)
                 self.check_saved(base, fields)
 
-    def test_rebuilt_fancy_downloads(self):
+    def test_release_downloads(self):
         with TemporaryDirectory(prefix=".pdf-test-") as directory:
             run(
                 [sys.executable, str(ROOT / "release_skill.py"), "--dist-dir", directory],
@@ -174,18 +174,28 @@ class PdfTemplatesTest(unittest.TestCase):
             with ZipFile(Path(directory) / "create-dnd-character-sheets.zip") as archive:
                 self.assertIsNone(archive.testzip())
                 self.assertIn("create-dnd-character-sheets/SKILL.md", archive.namelist())
-            for year, base_fields in BASE_FIELDS.items():
-                base_pages = max(index for index, _ in base_fields) + 1
-                fields = {
-                    **base_fields,
-                    **{(base_pages + index, name): value for (index, name), value in FANCY_FIELDS.items()},
-                }
-                path = Path(directory) / "templates" / f"DnD-{year}-Extended-Character-Editable.pdf"
-                with self.subTest(file=path), pdf.open(path) as document:
-                    self.assertFalse(document.is_repaired)
-                    self.assertEqual(len(document), base_pages + 4)
-                    self.fill(document, fields)
-                    self.check_saved(document, fields)
+            templates = Path(directory) / "templates"
+            copies = {
+                "Classic-Fillable.pdf": "dnd-5e-2014-character-sheet-fillable.pdf",
+                "Modern-Fillable.pdf": "dnd-5e-2024-character-sheet-fillable.pdf",
+                "Character-Notes-Template.docx": "Character Notes Template.docx",
+            }
+            fancy = "Fancy-Fillable.pdf"
+            self.assertEqual({path.name for path in templates.iterdir()}, {*copies, fancy})
+            for filename, source in copies.items():
+                self.assertEqual((templates / filename).read_bytes(), (TEMPLATES / source).read_bytes())
+
+            base_fields = BASE_FIELDS["2024"]
+            base_pages = max(index for index, _ in base_fields) + 1
+            fields = {
+                **base_fields,
+                **{(base_pages + index, name): value for (index, name), value in FANCY_FIELDS.items()},
+            }
+            with pdf.open(templates / fancy) as document:
+                self.assertFalse(document.is_repaired)
+                self.assertEqual(len(document), base_pages + 4)
+                self.fill(document, fields)
+                self.check_saved(document, fields)
 
     def test_static_appendix_references(self):
         for layout, (filename, heading) in STATIC_APPENDICES.items():

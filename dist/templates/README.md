@@ -1,7 +1,10 @@
-These Editable extended character sheets can be used as part of the D&D character creation skill or on their own.
+# Blank templates
 
-The Detailed Spells and Full Backstory page headings are editable text fields.
+| Download | Template |
+| --- | --- |
+| [Classic PDF](Classic-Fillable.pdf) | 2014 fillable base sheet |
+| [Modern PDF](Modern-Fillable.pdf) | 2024 fillable base sheet |
+| [Fancy PDF](Fancy-Fillable.pdf) | Modern sheet with a fillable Fancy appendix |
+| [Word](Character-Notes-Template.docx?raw=true) | Editable Character Notes template |
 
-The default field sizes suit most characters. Resize or reposition fields as needed and verify that each section remains editable in the saved PDF.
-
-See the [Editable appendix workflow](../../.agents/skills/create-dnd-character-sheets/references/editable-appendix.md) for placement, spell overflow, and PDF verification.
+The Fancy PDF includes editable Detailed Spells and Full Backstory headings. See the [editable appendix workflow](../../.agents/skills/create-dnd-character-sheets/references/editable-appendix.md) for placement, spell overflow, and PDF verification.

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build the standalone skill ZIP and both blank Fancy character sheet downloads.
+"""Build the standalone skill ZIP and four blank template downloads.
 
 Install: python3 -m pip install -r requirements.txt
 Run:     python3 release_skill.py
@@ -51,7 +51,7 @@ def render_hash(page: fitz.Page, *, annotations: bool = True) -> str:
 
 def rebuild(edition: str, appendix: Path, destination: Path) -> Path:
     base_path = TEMPLATES / f'dnd-5e-{edition}-character-sheet-fillable.pdf'
-    target = destination / f'DnD-{edition}-Extended-Character-Editable.pdf'
+    target = destination / 'Fancy-Fillable.pdf'
     with fitz.open(base_path) as base, fitz.open(appendix) as extra:
         before = [render_hash(page) for page in base]
         base_widgets = [[(w.field_name, w.field_value) for w in page.widgets()] for page in base]
@@ -128,14 +128,16 @@ def main() -> None:
     archive_name = f'{SKILL.name}.zip'
     with tempfile.TemporaryDirectory(prefix=".release-", dir=destination) as temp:
         staging = Path(temp)
-        templates = [
-            rebuild(edition, args.template.resolve(), staging / 'templates')
-            for edition in ('2014', '2024')
-        ]
-        for edition in ('2014', '2024'):
-            name = f'dnd-5e-{edition}-character-sheet-fillable.pdf'
-            target = staging / 'templates' / name
-            shutil.copyfile(TEMPLATES / name, target)
+        templates_dir = staging / 'templates'
+        templates = [rebuild('2024', args.template.resolve(), templates_dir)]
+        downloads = {
+            'dnd-5e-2014-character-sheet-fillable.pdf': 'Classic-Fillable.pdf',
+            'dnd-5e-2024-character-sheet-fillable.pdf': 'Modern-Fillable.pdf',
+            'Character Notes Template.docx': 'Character-Notes-Template.docx',
+        }
+        for source, filename in downloads.items():
+            target = templates_dir / filename
+            shutil.copyfile(TEMPLATES / source, target)
             templates.append(target)
         package_skill(staging / archive_name)
 

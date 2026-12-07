@@ -4,7 +4,7 @@ Use Fancy v3 as the default template for extended PDFs. Use the finalized charac
 
 ## Select the PDF
 
-- If the player supplied a merged template, use its base design. The standalone project copies are `dist/templates/DnD-2014-Extended-Character-Editable.pdf` and `dist/templates/DnD-2024-Extended-Character-Editable.pdf`. Populate the base pages from the finalized sheet. If a merged template has the earlier two-column backstory page and the player wants the full-width layout, use the bundled standalone appendix with the finalized base pages. If the finalized base PDF already has its own edits or custom layout, append the appendix to that PDF instead.
+- If the player supplied a merged template, use its base design. The standalone Modern Fancy download is available at `dist/templates/Fancy-Fillable.pdf`. Populate the base pages from the finalized sheet. If a merged template has the earlier two-column backstory page and the player wants the full-width layout, use the bundled standalone appendix with the finalized base pages. If the finalized base PDF already has its own edits or custom layout, append the appendix to that PDF instead.
 - By default, append the applicable pages from the bundled [Character Template Fancy.v3.pdf](../assets/templates/Character%20Template%20Fancy.v3.pdf) to the finalized Classic or Modern base sheet. Preserve both PDFs’ form fields during the merge and make the appendix footer numbers follow the actual base page count.
 
 ## Decide whether to include Character Abilities

@@ -8,14 +8,16 @@ This skill includes template files for dnd 5e 2024 and 2014 character sheets alo
 To use a custom PDF appendix layout, put the file in `input/rules/templates/` and name it in your export request. The PDF can be static. The export uses the editable Word appendix for content and headings.
 
 
-### Blank PDF Templates
+### Blank template downloads
 
-Download and fill these PDFs yourself. They work without the character sheet skill.
+Download and fill these templates directly.
 
-- [2014 Base Character Sheet](dist/templates/dnd-5e-2014-character-sheet-fillable.pdf): Default 2014 character sheet.
-- [2024 Base Character Sheet](dist/templates/dnd-5e-2024-character-sheet-fillable.pdf): Default 2024 character sheet.
-- [2014 Fancy Character Sheet](dist/templates/DnD-2014-Extended-Character-Editable.pdf): Extended 2014 character sheet with editable appendix
-- [2024 Fancy Character Sheet](dist/templates/DnD-2024-Extended-Character-Editable.pdf): Extended 2024 character sheet with editable appendix
+| Download | Template |
+| --- | --- |
+| [Classic PDF](dist/templates/Classic-Fillable.pdf) | 2014 fillable base sheet |
+| [Modern PDF](dist/templates/Modern-Fillable.pdf) | 2024 fillable base sheet |
+| [Fancy PDF](dist/templates/Fancy-Fillable.pdf) | Modern sheet with a fillable Fancy appendix |
+| [Word](dist/templates/Character-Notes-Template.docx?raw=true) | Editable Character Notes template |
 
 Template Preview:
 ![Extended Template](docs/screenshots/detailed_spells.png)
@@ -53,7 +55,7 @@ For Custom word templates you can either upload an example character sheet from 
 2. In Claude, open **Plugins → Add → Upload plugin** and upload the ZIP as-is. The upload screen accepts skill ZIPs. If your sidebar still shows **Customize**, use **Customize → Skills → + → Create skill → Upload a skill**. Make sure the skill is enabled and that code execution and file creation are available.
 3. Start a new chat and try “Use Create D&D Character Sheets to help me create a level 1 fighter using the 2024 rules.” Once your choices are ready, ask for a fillable PDF or editable Word notes. Attach your latest exports when revising a character in a new chat.
 
-To rebuild the upload ZIP and both blank Fancy PDFs from this checkout, install the dependencies with `python3 -m pip install -r requirements.txt`, then run `python3 release_skill.py`. The ZIP goes in `dist/` and the PDFs go in `dist/templates/`.
+To rebuild the upload ZIP and all four blank templates from this checkout, install the dependencies with `python3 -m pip install -r requirements.txt`, then run `python3 release_skill.py`. The ZIP goes in `dist/` and the templates go in `dist/templates/`.
 
 ### Claude Code
 
