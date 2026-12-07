@@ -53,7 +53,7 @@ Record the applicable species, class, subclass, background, and feat features an
 
 ## Spellcasting
 
-For each spell, record its level, source, casting time, range, components, duration, and full description. Group spell headings under **Cantrips** and **Level 1 spells**, and continue by level. For a noncaster, record “No spellcasting, spells, or spell slots.”
+For each spell, add an explicit `Spell level: Cantrip` or `Spell level: <1-9>` line immediately under its heading. Do not rely on group headings or spell text to infer a spell's level. Then record its casting time, range, components, duration, and full description. Add a separate `Source: <book or approved reference, page or URL if available>` line under that spell heading. Repeat the source under each spell it supports. The PDF collects these citations in its Sources section. Group spell headings under **Cantrips** and **Level 1 spells**, and continue by level. For a noncaster, record “No spellcasting, spells, or spell slots.”
 
 ## Full Backstory
 

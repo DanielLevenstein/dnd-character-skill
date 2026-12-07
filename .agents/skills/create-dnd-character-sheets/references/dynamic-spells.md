@@ -1,4 +1,4 @@
-# Fancy Dynamic spell pages
+# Dynamic spell pages
 
 Use the bundled Classic spellcasting page as the reference for the casting statistics, level groups, and **Slots Total** and **Slots Expended** controls. Match the ornamental panel treatment to the selected Classic or Modern base. Use the Dynamic renderer in `scripts/render_dynamic_spells.py` for the detailed spell pages. Insert these pages after Character Abilities and before any Full Backstory.
 

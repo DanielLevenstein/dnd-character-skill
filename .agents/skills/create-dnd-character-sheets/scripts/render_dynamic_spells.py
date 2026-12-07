@@ -1,4 +1,4 @@
-"""Render base-matched detailed spell sections for Fancy Dynamic exports."""
+"""Render base-matched detailed spell sections for Dynamic exports."""
 
 import argparse
 import json
@@ -6,6 +6,7 @@ from pathlib import Path
 
 import pymupdf as pdf
 
+from editable_appendix_fields import AppendixFields
 from normalize_classic_fields import register_widgets
 
 
@@ -64,8 +65,9 @@ def slot_field(page, name, x, y, value):
     page.add_widget(widget)
 
 
-def render(document, data, first_page=1, base="modern"):
+def render(document, data, first_page=1, base="modern", *, editable=False):
     """Append spell pages using complete, verified entries supplied by the caller."""
+    fields = AppendixFields("dynamic_spell")
     levels = sorted(data["levels"], key=lambda group: group["level"])
     if len({group["level"] for group in levels}) != len(levels):
         raise ValueError("Provide each spell level once.")
@@ -102,7 +104,10 @@ def render(document, data, first_page=1, base="modern"):
             left = MARGIN + 8 + index * 176
             cell = pdf.Rect(left, 63, left + 172, 85)
             panel(page, cell, 4, (1, 1, 1), inset=1.2)
-            centered(page, cell, 73, str(data[key]), 9)
+            if editable:
+                fields.add(page, cell.x0 + 5, 73, cell.width - 10, str(data[key]), size=9, bold=True)
+            else:
+                centered(page, cell, 73, str(data[key]), 9)
             centered(page, cell, 81, label, 5.5)
         page.draw_line((MARGIN, 750), (WIDTH - MARGIN, 750), color=INK, width=0.45)
         page.insert_text((MARGIN, 766), "CHARACTER SHEET / APPENDIX", fontsize=8, color=INK)
@@ -128,7 +133,10 @@ def render(document, data, first_page=1, base="modern"):
                 title += " (continued)"
             band = pdf.Rect(MARGIN + 5, top + 5, WIDTH - MARGIN - 5, top + 31)
             panel(page, band, cut - 2, header_fill)
-            page.insert_text((MARGIN + 14, top + 21), title, fontsize=11, fontname="hebo", color=INK)
+            if editable:
+                fields.add(page, MARGIN + 14, top + 21, 270, title, size=11, bold=True)
+            else:
+                page.insert_text((MARGIN + 14, top + 21), title, fontsize=11, fontname="hebo", color=INK)
             y = top + 47
             if not section_continued:
                 if total:
@@ -149,10 +157,16 @@ def render(document, data, first_page=1, base="modern"):
                 capacity = int((BOTTOM - y) // LINE_HEIGHT) - 1
                 if len(lines) > capacity and y > first_entry_y:
                     break
-                page.insert_text((MARGIN + 12, y), name, fontsize=11, fontname="hebo", color=INK)
-                for line in lines[:capacity]:
-                    y += LINE_HEIGHT
-                    page.insert_text((MARGIN + 12, y), line, fontsize=BODY_SIZE, color=INK)
+                if editable:
+                    fields.add(page, MARGIN + 12, y, 525, name, size=11, bold=True)
+                    chunk = lines[:capacity]
+                    fields.add(page, MARGIN + 12, y + LINE_HEIGHT, 525, "\n".join(chunk), lines=len(chunk))
+                    y += len(chunk) * LINE_HEIGHT
+                else:
+                    page.insert_text((MARGIN + 12, y), name, fontsize=11, fontname="hebo", color=INK)
+                    for line in lines[:capacity]:
+                        y += LINE_HEIGHT
+                        page.insert_text((MARGIN + 12, y), line, fontsize=BODY_SIZE, color=INK)
                 y += LINE_HEIGHT + 4
                 if len(lines) > capacity:
                     pending[0] = (name if name.endswith(" (continued)") else f"{name} (continued)", lines[capacity:])
@@ -162,6 +176,8 @@ def render(document, data, first_page=1, base="modern"):
             panel(page, pdf.Rect(MARGIN, top, WIDTH - MARGIN, edge), cut)
             y = edge + 12 if not pending else BOTTOM
             section_continued = True
+
+    fields.apply(document)
 
 
 def main():
@@ -174,7 +190,7 @@ def main():
     if args.destination.exists():
         parser.error("Choose a new destination PDF.")
     with pdf.open() as document:
-        render(document, json.loads(args.source.read_text(encoding="utf-8")), args.first_page, base=args.base)
+        render(document, json.loads(args.source.read_text(encoding="utf-8")), args.first_page, base=args.base, editable=True)
         if not len(document):
             parser.error("Provide at least one spell or slot pool to render.")
         register_widgets(document)

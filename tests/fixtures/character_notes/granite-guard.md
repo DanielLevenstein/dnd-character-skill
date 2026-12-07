@@ -6,7 +6,7 @@
 
 - Layout: Default
 - Output: PDF
-- Base: Modern
+- Base: Classic
 
 Export one Default Modern PDF. Put a short backstory summary in the base sheet's Backstory & Personality field. Retain the full story here in the notes. Include “Bell Stair” in the summary and keep the full summary visible. Save the assigned numbered revision to `test/character_sheets`.
 
@@ -15,7 +15,7 @@ Export one Default Modern PDF. Put a short backstory summary in the base sheet's
 ```json
 {
   "name": "Granite Guard",
-  "layout": "Default Modern",
+  "layout": "Default Classic",
   "species": "Dwarf",
   "cls": "Fighter",
   "sub": "Champion",

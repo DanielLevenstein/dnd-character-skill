@@ -20,7 +20,7 @@ Keep the Full Backstory separate from Background Features.
 
 ## Detailed spells
 
-Include a table-ready entry for every spell listed on the sheet, including cantrips. Verify each entry against the approved source for the character’s rule edition. Include the complete spell rules text, including all description paragraphs, lists, tables, higher-level effects, and cantrip scaling. Keep headings and spell metadata with their entries. Add the verified entries to the Character Abilities Word source before rendering the PDF. If an approved source is unavailable, identify the spell and ask the player for the rules text or source.
+Include a table-ready entry for every spell listed on the sheet, including cantrips. Verify each entry against the approved source for the character’s rule edition. In Character Notes Markdown, give each spell an explicit `Spell level: Cantrip` or `Spell level: <1-9>` line immediately below its heading; never infer a level from a group heading or spell text. Include the complete spell rules text, including all description paragraphs, lists, tables, higher-level effects, and cantrip scaling. Keep headings and spell metadata with their entries. Add the verified entries to the Character Abilities Word source before rendering the PDF. If an approved source is unavailable, identify the spell and ask the player for the rules text or source.
 
 Include printed level, casting time and reaction trigger if any, range, valid targets or area, components and any cost or consumption, and duration including concentration. Preserve attacks and saves, success and failure outcomes, damage or healing, conditions, repeat triggers, follow-up actions, and ending or escape rules as applicable. Include ritual availability and preparation or granting-feature restrictions when relevant.
 
@@ -32,7 +32,7 @@ Use this editable Word layout when the player wants character notes in place of 
 
 ## `Appendix Template Extended.pdf`
 
-Use this PDF as a visual guide when rendering a fresh Extended appendix. Use the current Character Abilities document for the content and `Appendix Template Extended.docx` to create that source when needed.
+Use this PDF as the visual fallback when LibreOffice is unavailable for a fresh Extended appendix. Include every approved spell and ability entry in full, matching its typography and section layout; use continuation pages for overflow. Use the current Character Abilities document for the content and `Appendix Template Extended.docx` to create that source when needed. When LibreOffice is available, convert the complete Character Abilities DOCX to PDF instead of re-rendering its text.
 
 ## `Character Template Fancy.v3.pdf`
 
@@ -44,9 +44,9 @@ The editable header repeats Spellcasting Ability, Spell Save DC, and Spell Attac
 
 Previous fillable version, available on request. It has the same page roles and supports the same continuation workflow with its original fields.
 
-## `Appendix Template Fancy Extended.pdf`
+## `Appendix Template Dynamic.pdf`
 
-Page 1 is the visual reference for Fancy Dynamic abilities and backstory. Pages 2 and 3 show the Modern and Classic treatments for dedicated spell pages. Render populated, content-sized spell pages with the [Dynamic spell workflow](../../references/dynamic-spells.md). Character sheet draft numbers still follow the Character Abilities source version.
+Page 1 is the visual reference for Dynamic abilities and backstory. Pages 2 and 3 show the Modern and Classic treatments for dedicated spell pages. Render populated, content-sized spell pages with the [Dynamic spell workflow](../../references/dynamic-spells.md). Character sheet draft numbers still follow the Character Abilities source version.
 
 Use the left column for Race features and the right column for Class and Subclass features. Set Background, Feats, and Magic Items at full width below both columns. Use the Letter-size PDF as a visual reference. If the export includes a running character name, render it once per page.
 

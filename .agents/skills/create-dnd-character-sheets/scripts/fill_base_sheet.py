@@ -8,6 +8,7 @@ from tempfile import TemporaryDirectory
 
 import pymupdf as pdf
 
+from checkbox_appearances import apply_circle_checkboxes
 from normalize_classic_fields import normalize, register_widgets
 
 TEMPLATES = Path(__file__).resolve().parents[1] / "assets/templates"
@@ -39,20 +40,50 @@ def section(note, heading):
 
 
 def spell_entries(note):
-    """Read supplied spell blocks, retaining all rules paragraphs for the appendix."""
+    """Yield spell names, levels, rules text, and their separate source fields."""
     source = section(note, "Spellcasting")
-    level = None
-    for heading, text in re.findall(r"^#{3,4} ([^\n]+)\n(.*?)(?=^#{3,4} |\Z)", source, re.MULTILINE | re.DOTALL):
-        if heading.casefold() == "cantrips":
-            level = 0
-        elif match := re.fullmatch(r"Level (\d+) spells", heading, re.I):
-            level = int(match[1])
-        elif text.strip() and "|" in text.strip().splitlines()[0]:
-            line = text.strip().splitlines()[0]
-            prefix = line.split("|")[0].strip()
-            explicit = re.search(r"\bLevel (\d+)\b", prefix, re.I)
-            rank = int(explicit[1]) if explicit else 0 if "cantrip" in prefix.casefold() else level
-            yield heading, rank, text.strip()
+    for heading, text in re.findall(
+        r"^#{3,4} ([^\n]+)\n(.*?)(?=^#{3,4} |\Z)",
+        source,
+        re.MULTILINE | re.DOTALL,
+    ):
+        if heading.casefold() == "cantrips" or re.fullmatch(
+            r"Level (\d+) spells", heading, re.I
+        ):
+            continue
+        if text.strip():
+            source_lines = []
+            rules_lines = []
+            spell_level = None
+            for line in text.strip().splitlines():
+                source_match = re.fullmatch(
+                    r"\s*(?:[-*]\s+)?(?:\*\*)?Sources?:\s*(?:\*\*)?\s*(.+)",
+                    line,
+                    re.I,
+                )
+                level_match = re.fullmatch(
+                    r"\s*(?:\*\*)?Spell level:\s*(Cantrip|[1-9])\s*(?:\*\*)?\s*",
+                    line,
+                    re.I,
+                )
+                if source_match:
+                    source_lines.append(source_match[1].strip())
+                elif level_match:
+                    if spell_level is not None:
+                        raise ValueError(f"Spell {heading!r} has multiple spell levels.")
+                    spell_level = (
+                        0 if level_match[1].casefold() == "cantrip" else int(level_match[1])
+                    )
+                else:
+                    rules_lines.append(line)
+            rules = "\n".join(rules_lines).strip()
+            if not rules or "|" not in rules.splitlines()[0]:
+                continue
+            if spell_level is None:
+                raise ValueError(
+                    f"Spell {heading!r} needs an explicit 'Spell level:' field."
+                )
+            yield heading, spell_level, rules, source_lines
 
 
 def template_path(base):
@@ -138,7 +169,7 @@ def values_from_notes(data, note):
         for level, total in enumerate((data.get("slots") or []), 1):
             values[f"spell_slots_{level}_total"] = total
         rows = {}
-        for index, (name, level, text) in enumerate(spell_entries(note), 1):
+        for index, (name, level, text, _) in enumerate(spell_entries(note), 1):
             if base == "Classic":
                 if level is None:
                     continue
@@ -160,12 +191,45 @@ def values_from_notes(data, note):
     return {key: value for key, value in values.items() if key in names and value is not None}
 
 
+
+def field_template(data, note):
+    """Seed a layout-specific JSON draft from the confirmed notes."""
+    values = values_from_notes(data, note)
+    if data.get("current_hp") is None:
+        values.pop("hit_points_current", None)
+    return {"layout": data["layout"],
+            "fields": {name: values.get(name) for name in sorted(field_names(base_for(data)))}}
+
+
+def read_field_draft(path, template):
+    """Read the filled JSON while preserving confirmed deterministic values."""
+    draft = json.loads(path.read_text(encoding="utf-8"))
+    if not isinstance(draft, dict) or draft.get("layout") != template["layout"]:
+        raise ValueError("The JSON layout must match the selected layout in Character Notes.")
+    fields = draft.get("fields")
+    if not isinstance(fields, dict) or fields.keys() != template["fields"].keys():
+        raise ValueError("Keep the PDF field keys from the generated JSON template.")
+    for name, seeded in template["fields"].items():
+        if seeded is not None and (type(fields[name]) is not type(seeded) or fields[name] != seeded):
+            raise ValueError(f"Update Character Notes before changing confirmed field {name}.")
+    return {name: value for name, value in fields.items()
+            if value is not None and (not isinstance(value, str) or value.strip())}
+
+
+def blank_fields(path, values):
+    """Report unfilled controls that are actually present on the exported pages."""
+    with pdf.open(path) as document:
+        return sorted({widget.field_name for page in document for widget in page.widgets()
+                       if widget.field_type in (pdf.PDF_WIDGET_TYPE_TEXT, pdf.PDF_WIDGET_TYPE_CHECKBOX)
+                       and widget.field_name not in values and widget.field_value in (None, "", "Off")})
+
+
 def missing_fields(data, note, values):
     base = base_for(data)
     required = CORE | ({"class_and_level"} if base == "Classic" else {"character_class", "level"})
     if data.get("casting"):
         required |= {"spellcasting_ability", "spell_save_dc", "spell_attack_bonus", "spell_slots_1_total"}
-        for index, (_, rank, _) in enumerate(spell_entries(note), 1):
+        for index, (_, rank, _, _) in enumerate(spell_entries(note), 1):
             if base == "Modern" and rank is None:
                 required.add(f"spell_{index:02}_level")
     story = section(note, "Full Backstory")
@@ -221,6 +285,7 @@ def fill(base, values, destination, *, casting=False):
             with pdf.open(template) as source:
                 normalize(doc, source)
         else:
+            apply_circle_checkboxes(doc)
             register_widgets(doc)
             doc.need_appearances(False)
         candidate = Path(tmp) / destination.name
@@ -233,9 +298,36 @@ def main():
     parser.add_argument("notes", type=Path)
     parser.add_argument("output", type=Path, nargs="?")
     parser.add_argument("--missing-json", type=Path, help="Write deterministic values and outstanding required fields.")
-    parser.add_argument("--supplement", type=Path, help="JSON object with confirmed values missing from the notes projection.")
+    inputs = parser.add_mutually_exclusive_group()
+    inputs.add_argument("--supplement", type=Path, help="JSON object with confirmed values missing from the notes projection.")
+    inputs.add_argument("--fields", type=Path, help="Populated PDF field JSON. Unfilled fields stay blank in the draft.")
+    parser.add_argument("--field-template", type=Path, help="Write a layout-specific JSON template seeded from Character Notes.")
+    parser.add_argument("--blank-json", type=Path, help="Write the blank fields on the exported base pages.")
     args = parser.parse_args()
     data, note = load_notes(args.notes)
+    if args.field_template:
+        if args.output or args.fields or args.supplement or args.missing_json or args.blank_json:
+            parser.error("Use --field-template on its own to prepare the JSON.")
+        with args.field_template.open("x", encoding="utf-8") as stream:
+            json.dump(field_template(data, note), stream, indent=2, ensure_ascii=False)
+            stream.write("\n")
+        return
+    if args.fields:
+        if not args.output or args.missing_json:
+            parser.error("--fields requires an output PDF. Use --blank-json to report unfilled fields.")
+        if args.output.exists():
+            parser.error("Choose a new PDF draft path.")
+        try:
+            values = read_field_draft(args.fields, field_template(data, note))
+            fill(base_for(data), values, args.output, casting=bool(data.get("casting")))
+        except ValueError as error:
+            parser.error(str(error))
+        if args.blank_json:
+            args.blank_json.write_text(json.dumps(blank_fields(args.output, values), indent=2) + "\n",
+                                       encoding="utf-8")
+        return
+    if args.blank_json:
+        parser.error("--blank-json requires --fields.")
     values = values_from_notes(data, note)
     missing = missing_fields(data, note, values)
     if args.missing_json:

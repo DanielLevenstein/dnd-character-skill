@@ -35,10 +35,10 @@ Classic uses the 2014 sheet design and Modern uses the 2024 sheet design. Either
 | **Default Classic**    | Classic Character Sheet (PDF)        | A fillable sheet using the official 2014 design.                                                                                                                  |
 | **Default Modern**     | Modern Character Sheet (PDF)         | A fillable sheet using the official 2024 design.                                                                                                                  |
 | **Extended Word**      | Character Notes (Word)               | Editable character sheet in Word format which can be used instead of the traditional PDF files.                                                                   |
-| **Extended PDF**       | Extended Character Sheet (PDF)       | Base character sheet with a static abilities appendix.                                                                                                            |
+| **Extended PDF**       | Extended Character Sheet (PDF)       | Fillable base with a Word-converted appendix; an editable appendix requires model-assisted field generation.                                                                 |
 | **Fancy Classic**      | Fancy Classic Character Sheet (PDF)  | The Classic base sheet with an editable appendix for abilities, detailed spells when applicable, and full backstory when supplied.                                         |
 | **Fancy Modern**       | Fancy Modern Character Sheet (PDF)   | The Modern base sheet with an editable appendix for detailed spells and full backstory when applicable. The abilities page appears when the base sheet needs more space for those details. |
-| **Fancy Dynamic PDF** | Fancy Dynamic Character Sheet (PDF) | Fillable Classic or Modern base, styled abilities and backstory, and spell levels with full descriptions and editable slot trackers when applicable.                                                                                                    |
+| **Dynamic PDF** | Dynamic Character Sheet (PDF) | Fillable Classic or Modern base, styled editable appendix with full spell descriptions, backstory, and editable slot trackers when applicable.                                                                                                    |
 | **Custom Word**        | Character Abilities (Word)           | Editable abilities appendix which can used to make your own layout changes.                                                                                       |
 | **Custom PDF**         | Completed character sheet (PDF)      | Upload a third-party PDF character sheet for the skill to populate.                                                                                               |
 
@@ -127,6 +127,9 @@ Put any existing character notes in `input/character_notes/`. Unnumbered files i
 
 The Character Notes Markdown records the selected layout, file type, and base design under **Character Sheet Format** so future exports can reuse that choice.
 
+After choosing a PDF layout, the skill saves a separate field JSON with mapped values and any sheet-sized summaries. The first PDF draft keeps unsupported fields blank and comes with an offer to help fill relevant gaps.
+
+
 
 You can edit them directly. The next generated update carries those edits forward, saves a numbered snapshot in the corresponding `drafts/` directory, and presents it for review before replacing an existing current copy.
 First-time outputs can be published directly. After publishing, Codex checks the current sheet, notes, and other available character files for consistency.
@@ -153,22 +156,21 @@ python3 -m pip install -r requirements.txt
 python3 -m unittest discover -s tests -v
 ```
 
-The tests fill and reopen both base layouts, rebuild and check both Fancy downloads, verify the two static appendix references can be merged with either fillable base, and compare the PDF templates in the Claude ZIP with their source files. The tests use fixed inputs and require no model or credentials. They test the static references and PDF merge, while live character generation and model-rendered appendix content require a separate run.
+The tests fill and reopen both base layouts, rebuild and check the Modern Fancy download, verify the two static appendix references can be merged with either fillable base, and compare the PDF templates in the Claude ZIP with their source files. The tests use fixed inputs and require no model or credentials. They test the static references and PDF merge, while live character generation and model-rendered appendix content require a separate run.
 
-### End-to-end checks before release
+### End-to-end model fixture exports
 
-With a signed-in Codex CLI on your PATH and the Python dependencies above installed, run:
+Install Ollama, start its local server, and download the default model:
 
 ```sh
-python3 tests/e2e_pdf_layouts.py
+ollama pull qwen2.5:7b
+python3 tests/e2e_fixture_v1.py
 ```
 
-Set `CODEX_BIN` or pass `--codex /path/to/codex` if the executable has a different location. The release run exports Default, Extended, Fancy, and Fancy Dynamic with both Classic and Modern bases. Every case starts with the same confirmed test character in its own project and validates the generated PDF. Logs and PDFs are saved under `output/test-character-exports/`. A failed export or validation exits nonzero. For a targeted rerun, pass `--layout` and/or `--base`.
+The runner uses `qwen2.5:7b` through the Ollama API on loopback only. It accepts `--model`, `--ollama-url` (loopback URLs only), `--num-ctx`, `--timeout`, and repeatable `--fixture` options. It asks the model to supplement only blank fields from the fixture notes; confirmed values stay unchanged and unsupported fields stay blank. First-draft PDFs are validated and saved under `output/test/character_sheets/v1/`, with logs under `output/test/logs/e2e_fixture_v1/`. Extended model-runner exports include editable appendix fields; use the deterministic runner for the non-editable Word-converted version.
 
 ### Confirmed character fixture exports
 
-Run `python3 tests/e2e_deterministic_fixtures.py` to fill base sheets without calling a model. Fixtures missing required structured values are skipped with a field list. Validated base PDFs go to `output/test/character_sheets/deterministic/`.
+Run `python3 tests/e2e_fixture_deterministic.py` to process every Markdown fixture in `tests/fixtures/character_notes/` without calling a model. Use the same Python environment where `requirements.txt` was installed. If `python-docx` is installed in a virtual environment but the runner cannot import it, set `PYTHONPATH` to that environment's `site-packages` directory. The runner generates and validates PDFs for fixtures with complete required structured values, and reports incomplete fixtures as skipped rather than inferring values from prose. Extended fixture appendices are converted from Word to PDF with LibreOffice and are non-editable; if LibreOffice is unavailable, use `Appendix Template Extended.pdf` as the PDF-rendering fallback. The check verifies supplied spell and ability text is not summarized and checks the printed level for each Extended spell. PDFs go to `output/test/character_sheets/deterministic/`; earlier numbered exports are preserved. Pass `--fixture barbra-bard` (or another filename stem) to run selected fixtures.
 
-Run `python3 tests/e2e_character_fixtures.py` for the complete fixture exports. The runner discovers Markdown fixtures in `tests/fixtures/character_notes/`. Pass `--fixture barbra-bard` (or another filename stem) to either runner. The model-assisted runner uses `gpt-6.2-sol` by default and accepts `--model`, `--codex`, and `--timeout`. It asks Codex for missing JSON field values only. Python fills the base PDF and renders the supplied fixture appendix content.
-
-The full runner writes into a hidden per-fixture workspace and publishes validated numbered PDFs to `output/test/character_sheets/`, preserving earlier copies. Codex logs go to `output/test/logs/`. For direct base filling, see the packaged [Character Notes Markdown template](.agents/skills/create-dnd-character-sheets/assets/templates/Character%20Notes%20Template.md) and `python3 .agents/skills/create-dnd-character-sheets/scripts/fill_base_sheet.py --help`.
+For direct base filling, see the packaged [Character Notes Markdown template](.agents/skills/create-dnd-character-sheets/assets/templates/Character%20Notes%20Template.md) and `python3 .agents/skills/create-dnd-character-sheets/scripts/fill_base_sheet.py --help`.

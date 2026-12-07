@@ -19,7 +19,7 @@ Follow the skill’s [template preservation instructions](../SKILL.md#preserve-t
 
 - On **Character Abilities**, put race features in **Racial Abilities** and the background name and benefits in the separate **Background** field directly below it. Put class and subclass features in the right field. Use the full-width **Feats & Magic Items** field for feats (including origin feats) and magic items.
 - When provided, use Fancy v3 template page 4 for **Full Backstory**, after the spell sections. Use its full-width editable field. If it overflows, continue at a paragraph boundary in a full-width editable field on a **Full Backstory (continued)** page. If the player supplies no backstory, omit the dedicated page. Keep any Sources on the last appropriate appendix page. Keep background features with Character Abilities.
-- Use the full-width **Sources** field, located in the lower quarter by default, for rulebooks and relevant pages, campaign rulings, and approved homebrew references.
+- Use the full-width **Sources** field, located in the lower quarter by default, for rulebooks and relevant pages, campaign rulings, and approved homebrew references. Move each spell’s Markdown `Source:` citation here when populating the sheet. List repeated references once and keep only the spell text in the detailed spell fields.
 
 Keep the **Detailed Spells** and **Full Backstory** page headings in separate, prefilled single-line text fields. Preserve their typography and placement, and give each continuation heading its own field name. When removing an unused Full Backstory section, remove its heading field as well.
 

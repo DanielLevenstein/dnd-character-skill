@@ -7,7 +7,7 @@
 ```json
 {
   "name": "Fancy Feather",
-  "layout": "Fancy Dynamic Modern",
+  "layout": "Dynamic Modern",
   "species": "Fairy",
   "cls": "Paladin",
   "sub": "Oath of Devotion",
@@ -128,6 +128,10 @@ Charisma, DC 13, +5 spell attack. Level 1 slots are 3 total and 0 expended.
 
 #### Druidcraft
 
+Spell level: Cantrip
+
+Source: System Reference Document 5.2.1 (2024 rules)
+
 Transmutation | Action | 30 feet | V, S | Instantaneous
 Whispering to the spirits of nature, you create one of the following effects within range.
 Weather Sensor. You create a Tiny, harmless sensory effect that predicts what the weather will be at your location for the next 24 hours. The effect might manifest as a golden orb for clear skies, a cloud for rain, falling snowflakes for snow, and so on. This effect persists for 1 round.
@@ -139,6 +143,10 @@ Fire Play. You light or snuff out a candle, a torch, or a campfire.
 
 #### Faerie Fire
 
+Spell level: 1
+
+Source: System Reference Document 5.2.1 (2024 rules)
+
 Evocation | Action | 60 feet | V | Concentration, up to 1 minute
 Objects in a 20-foot Cube within range are outlined in blue, green, or violet light (your choice). Each creature in the Cube is also outlined if it fails a Dexterity saving throw. For the duration, objects and affected creatures shed Dim Light in a 10-foot radius and can't benefit from the Invisible condition.
 Attack rolls against an affected creature or object have Advantage if the attacker can see it.
@@ -146,11 +154,19 @@ Fairy Magic: One casting without a slot per Long Rest, or cast with a spell slot
 
 #### Bless
 
+Spell level: 1
+
+Source: System Reference Document 5.2.1 (2024 rules)
+
 Enchantment | Action | 30 feet | V, S, M (a Holy Symbol worth 5+ GP) | Concentration, up to 1 minute
 You bless up to three creatures within range. Whenever a target makes an attack roll or a saving throw before the spell ends, the target adds 1d4 to the attack roll or save.
 Using a Higher-Level Spell Slot. You can target one additional creature for each spell slot level above 1.
 
 #### Command
+
+Spell level: 1
+
+Source: System Reference Document 5.2.1 (2024 rules)
 
 Enchantment | Action | 60 feet | V | Instantaneous
 You speak a one-word command to a creature you can see within range. The target must succeed on a Wisdom saving throw or follow the command on its next turn. Choose the command from these options: Approach. The target moves toward you by the shortest and most direct route, ending its turn if it moves within 5 feet of you. Drop. The target drops whatever it is holding and then ends its turn. Flee. The target spends its turn moving away from you by the fastest available means. Grovel. The target has the Prone condition and then ends its turn. Halt. On its turn, the target doesn't move and takes no action or Bonus Action.
@@ -158,16 +174,28 @@ Using a Higher-Level Spell Slot. You can affect one additional creature for each
 
 #### Cure Wounds
 
+Spell level: 1
+
+Source: System Reference Document 5.2.1 (2024 rules)
+
 Abjuration | Action | Touch | V, S | Instantaneous
 A creature you touch regains a number of Hit Points equal to 2d8 plus your spellcasting ability modifier.
 Using a Higher-Level Spell Slot. The healing increases by 2d8 for each spell slot level above 1.
 
 #### Divine Favor
 
+Spell level: 1
+
+Source: System Reference Document 5.2.1 (2024 rules)
+
 Transmutation | Bonus Action | Self | V, S | 1 minute
 Until the spell ends, your attacks with weapons deal an extra 1d4 Radiant damage on a hit.
 
 #### Divine Smite
+
+Spell level: 1
+
+Source: System Reference Document 5.2.1 (2024 rules)
 
 Evocation | Bonus Action, which you take immediately after hitting a target with a Melee weapon or an  Unarmed Strike | Self | V | Instantaneous
 The target takes an extra 2d8 Radiant damage from the attack. The damage increases by 1d8 if the target is a Fiend or an Undead.
@@ -176,11 +204,19 @@ Paladin's Smite: Always prepared. One casting without a slot per Long Rest.
 
 #### Protection from Evil and Good
 
+Spell level: 1
+
+Source: System Reference Document 5.2.1 (2024 rules)
+
 Abjuration | Action | Touch | V, S, M (a flask of Holy Water worth 25+  GP, which the spell consumes) | Concentration up to 10 minutes
 Until the spell ends, one willing creature you touch is protected against creatures that are Aberrations, Celestials, Elementals, Fey, Fiends, or Undead. The protection grants several benefits. Creatures of those types have Disadvantage on attack rolls against the target. The target also can't be possessed by or gain the Charmed or Frightened conditions from them. If the target is already possessed, Charmed, or Frightened by such a creature, the target has Advantage on any new saving throw against the relevant effect.
 Oath of Devotion: Always prepared.
 
 #### Shield of Faith
+
+Spell level: 1
+
+Source: System Reference Document 5.2.1 (2024 rules)
 
 Abjuration | Bonus Action | 60 feet | V, S, M (a prayer scroll) | Concentration, up to 10 minutes
 A shimmering field surrounds a creature of your choice within range, granting it a +2 bonus to AC for the duration.

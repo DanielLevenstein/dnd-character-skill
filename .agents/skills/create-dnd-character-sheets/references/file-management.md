@@ -11,7 +11,7 @@ Use the bundled templates below. Their paths resolve from the skill directory co
 - Extended PDF appendix layout reference at `assets/templates/Appendix Template Extended.pdf`
 - Previous fillable Fancy v2 appendix at `assets/templates/Character Template Fancy.v2.pdf`
 - Default fillable Fancy v3 appendix at `assets/templates/Character Template Fancy.v3.pdf`
-- Fancy Dynamic abilities and backstory reference at `assets/templates/Appendix Template Fancy Extended.pdf`
+- Dynamic abilities and backstory reference at `assets/templates/Appendix Template Dynamic.pdf`
 
 Save character sheet PDFs in `output/character_sheets/`. Save notes, abilities sources, and feedback in `output/character_notes/`. Create the appropriate output and draft directories as needed.
 
@@ -40,6 +40,7 @@ In hosted chat sessions use the session writable storage instead of the output d
 | `output/character_notes/$CHARACTER_NAME Character Abilities.docx`         | Editable source for the extended sheet appendix in `docx` format |
 | `output/character_sheets/$CHARACTER_NAME Character Sheet - $LAYOUT.pdf` | Fillable PDF for a named layout. |
 | `output/character_sheets/drafts/$CHARACTER_NAME Character Sheet - $LAYOUT_$VERSION_NUMBER.pdf` | Numbered character sheet PDF drafts. |
+| `output/character_sheets/drafts/.fields/$CHARACTER_NAME Character Sheet - $LAYOUT Fields_$VERSION_NUMBER.json` | Template-specific PDF field data paired with its numbered draft. |
 
 
 Use the [generated file names](../SKILL.md#generated-files) for new exports and `Custom` for a custom PDF. The unqualified base sheet uses `$CHARACTER_NAME Character Sheet.pdf`. Keep recognizing existing exports under their saved names when revising a character. Insert the draft version before the extension, for example `Mira Testwood Character Sheet - Default Classic_1.pdf`.

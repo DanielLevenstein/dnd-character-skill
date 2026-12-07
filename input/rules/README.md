@@ -1,1 +1,0 @@
-Create a file house-rules.md for DM rulings. 

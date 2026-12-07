@@ -7,7 +7,7 @@
 ```json
 {
   "name": "Dynamic Duo",
-  "layout": "Fancy Dynamic Classic",
+  "layout": "Dynamic Classic",
   "species": "Changeling",
   "cls": "Rogue",
   "sub": "Thief",
