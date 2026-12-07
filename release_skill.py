@@ -10,6 +10,7 @@ import argparse
 import hashlib
 from pathlib import Path
 import re
+import shutil
 import tempfile
 from zipfile import ZIP_DEFLATED, ZipFile
 
@@ -79,7 +80,7 @@ def rebuild(edition: str, appendix: Path, destination: Path) -> Path:
         # Keep saved widget appearances visible after filling in PDF readers that honor this flag.
         base.need_appearances(False)
         destination.mkdir(parents=True, exist_ok=True)
-        with tempfile.TemporaryDirectory(dir=destination) as temp:
+        with tempfile.TemporaryDirectory(prefix=".release-", dir=destination) as temp:
             candidate = Path(temp) / target.name
             # Keep appearance dictionaries independent so editing a field cannot repaint another.
             base.save(candidate, garbage=2, deflate=True, no_new_id=True)
@@ -125,12 +126,17 @@ def main() -> None:
     destination = args.dist_dir.resolve()
     destination.mkdir(parents=True, exist_ok=True)
     archive_name = f'{SKILL.name}.zip'
-    with tempfile.TemporaryDirectory(dir=destination) as temp:
+    with tempfile.TemporaryDirectory(prefix=".release-", dir=destination) as temp:
         staging = Path(temp)
         templates = [
             rebuild(edition, args.template.resolve(), staging / 'templates')
             for edition in ('2014', '2024')
         ]
+        for edition in ('2014', '2024'):
+            name = f'dnd-5e-{edition}-character-sheet-fillable.pdf'
+            target = staging / 'templates' / name
+            shutil.copyfile(TEMPLATES / name, target)
+            templates.append(target)
         package_skill(staging / archive_name)
 
         (destination / 'templates').mkdir(exist_ok=True)

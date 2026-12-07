@@ -123,6 +123,9 @@ The paths below are relative to whichever project you opened in Codex.
 
 Put any existing character notes in `input/character_notes/`. Unnumbered files in `output/character_notes/` and `output/character_sheets/` are the current copies.
 
+The Character Notes Markdown records the selected layout, file type, and base design under **Character Sheet Format** so future exports can reuse that choice.
+
+
 You can edit them directly. The next generated update carries those edits forward, saves a numbered snapshot in the corresponding `drafts/` directory, and presents it for review before replacing an existing current copy.
 First-time outputs can be published directly. After publishing, Codex checks the current sheet, notes, and other available character files for consistency.
 
@@ -159,3 +162,11 @@ python3 tests/e2e_pdf_layouts.py
 ```
 
 Set `CODEX_BIN` or pass `--codex /path/to/codex` if the executable has a different location. The release run exports Default, Extended, Fancy, and Fancy Dynamic with both Classic and Modern bases. Every case starts with the same confirmed test character in its own project and validates the generated PDF. Logs and PDFs are saved under `output/test-character-exports/`. A failed export or validation exits nonzero. For a targeted rerun, pass `--layout` and/or `--base`.
+
+### Confirmed character fixture exports
+
+Run `python3 tests/e2e_deterministic_fixtures.py` to fill base sheets without calling a model. Fixtures missing required structured values are skipped with a field list. Validated base PDFs go to `output/test/character_sheets/deterministic/`.
+
+Run `python3 tests/e2e_character_fixtures.py` for the complete fixture exports. The runner discovers Markdown fixtures in `tests/fixtures/character_notes/`. Pass `--fixture barbra-bard` (or another filename stem) to either runner. The model-assisted runner uses `gpt-6.2-sol` by default and accepts `--model`, `--codex`, and `--timeout`. It asks Codex for missing JSON field values only. Python fills the base PDF and renders the supplied fixture appendix content.
+
+The full runner writes into a hidden per-fixture workspace and publishes validated numbered PDFs to `output/test/character_sheets/`, preserving earlier copies. Codex logs go to `output/test/logs/`. For direct base filling, see the packaged [Character Notes Markdown template](.agents/skills/create-dnd-character-sheets/assets/templates/Character%20Notes%20Template.md) and `python3 .agents/skills/create-dnd-character-sheets/scripts/fill_base_sheet.py --help`.

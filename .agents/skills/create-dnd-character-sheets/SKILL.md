@@ -57,6 +57,12 @@ In hosted chat, save them in the session’s writable workspace. Use the latest 
 
 After saving the drafts, resolve all pending required character decisions. Then ask which layout or version they want if they have yet to choose. If the player names a format or uploads a template earlier, acknowledge it and continue character creation. Use the supplied template for layout once the character choices are ready. If the template contains sample character values, use the confirmed selections in Character Notes to populate the fields. If a template reveals an overlooked decision, resolve it through the normal confirmation or delegation workflow, update Character Notes first, then update Character Abilities and affected values.
 
+Save a **Character Sheet Format** section in the Character Notes Markdown. Record the chosen layout (Default, Extended, Fancy, Fancy Dynamic, or Custom), output type (PDF or Word), and base design (Classic, Modern, or custom) when applicable. For a custom export, also record the template filename or reference. If the choice is still open, mark it pending. Update and save the versioned Markdown before rendering once the format is resolved, including when it was supplied at the start or resolved by a default. If the player requests multiple formats, record each one separately.
+
+For a later export, use the saved format associated with the sheet being regenerated, or the single recorded format for an unqualified export. Apply any explicit format override for the current request and record the resulting choice in the new notes revision. For older notes, recover the existing sheet’s layout when possible.
+
+Use the [Character Notes Markdown template](assets/templates/Character%20Notes%20Template.md) for the structured character data block. Keep confirmed prose beside the JSON, especially spell text and full backstory. Keep layout and rules edition separate.
+
 Before rendering a final export, reopen both drafts and verify that the required entries are present, the shared facts agree, and derived values follow the confirmed choices and rules. Resolve any required decisions that affect the selected export. Leave skipped optional details blank or omit their sections as appropriate. An explicitly requested draft export may show pending fields clearly.
 
 ## Detailed spells
@@ -88,7 +94,7 @@ Use a distinct filename if a saved copy with the same name already exists.
 
 After saving the [character content drafts](#draft-and-verify-character-content) and resolving required character decisions, show the five layout choices below when the player has yet to choose an export. Ask about a variant only when it affects delivery and the request has no default variant. For a request that says only “Custom,” ask whether the player wants Word or PDF.
 
-Skip the table and template confirmation when the request identifies the files or layout.
+Skip the table and template confirmation when the request or saved Character Sheet Format already identifies the requested layout and variant.
 
 | Layout             | Variants          | Appendix                | What you get                                                                                                        |
 |--------------------|-------------------|-------------------------|---------------------------------------------------------------------------------------------------------------------|
@@ -134,6 +140,8 @@ Always include Classic template page 1. Treat page 2 (character background, appe
 - Select by original template page number before filling and merging. Preserve the full blank download, rebuild the output form index after any removal or merge, and use the actual retained page count for appendix numbering. Verify that every retained field still renders and remains editable. Modern page 2 carries multiple shared character sections and stays in the export.
 
 ## Verify the base PDF
+
+For the bundled Classic and Modern bases, use `scripts/fill_base_sheet.py` to fill the named PDF fields from the Character Notes Markdown. Run `python3 scripts/fill_base_sheet.py NOTES.md --missing-json PLAN.json` from the skill directory to identify missing required inputs. Supply confirmed missing values in a JSON object keyed by logical field name and run `python3 scripts/fill_base_sheet.py NOTES.md BASE.pdf --supplement MISSING.json`. Omit the supplement when the plan has no missing fields. Use the language model only to extract or derive missing values from confirmed material, and follow the normal confirmation workflow for unresolved character choices. A supplement cannot overwrite deterministic values. Use the filled base for the chosen appendix workflow. Structured Extended and Fancy Dynamic notes can be rendered with `python3 scripts/append_sheet_notes.py NOTES.md BASE.pdf FINAL.pdf`. Render the approved notes and resolve missing content in the notes before exporting. For a custom PDF, inspect its own field names and template requirements.
 
 Fill the native widgets and verify their visible values on every base page before delivering a PDF. Apply the same check after merging an appendix. On Classic, check the skill and saving throw proficiency circles, prepared-spell circles, weapon rows, and backstory. Match checkbox states to the widget's on-state and verify the mark is visible. Start with each Classic widget’s stored font size. Check saving throws, skill modifiers, Hit Dice, weapon damage, and personality text for clipped characters and hidden lines. Reduce the field font size as needed and verify that the full value fits without scrolling. Preserve the character's rules edition when using the Classic layout.
 
