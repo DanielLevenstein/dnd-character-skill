@@ -10,21 +10,6 @@
 
 Export the existing character as one Extended PDF with the Classic base and standard editable appendix. Preserve the recorded character data. Write the assigned numbered revision to `test/character_sheets`.
 
-## Character data
-
-```json
-{
-  "name": "Barbra Bard",
-  "layout": "Extended Classic",
-  "species": "Human",
-  "cls": "Bard",
-  "level": 2,
-  "ac": 14,
-  "hp": 15,
-  "casting": "Charisma"
-}
-```
-
 ## Identity
 
 Name: Barbra

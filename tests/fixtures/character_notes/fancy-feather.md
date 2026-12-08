@@ -2,123 +2,13 @@
 
 2024 fifth edition
 
-## Character data
+## Character Sheet Format
 
-```json
-{
-  "name": "Fancy Feather",
-  "layout": "Dynamic Modern",
-  "species": "Fairy",
-  "cls": "Paladin",
-  "sub": "Oath of Devotion",
-  "level": 3,
-  "scores": [
-    16,
-    8,
-    14,
-    8,
-    10,
-    17
-  ],
-  "pb": 2,
-  "hp": 28,
-  "ac": 13,
-  "speed": "30 ft.",
-  "size": "Small",
-  "bg": "Sailor",
-  "xp": 900,
-  "saves": "45",
-  "skills": [
-    "Acrobatics",
-    "Perception",
-    "Athletics",
-    "Persuasion"
-  ],
-  "tools": "Navigator’s tools",
-  "langs": "Common, Elvish, Sylvan",
-  "arms": "Simple and martial weapons",
-  "armor": [
-    12,
-    13,
-    14,
-    15
-  ],
-  "gp": 63,
-  "gear": "Studded leather, shield, longsword, 4 javelins, holy emblem, explorer’s pack, holy water (25 GP), navigator’s tools.",
-  "attacks": [
-    [
-      "Longsword",
-      "+5",
-      "1d8+5 slashing",
-      "Sap; Dueling applies"
-    ],
-    [
-      "Javelin",
-      "+5",
-      "1d6+5 piercing",
-      "Slow; melee with Dueling"
-    ],
-    [
-      "Javelin (thrown)",
-      "+5",
-      "1d6+3 piercing",
-      "30/120 ft.; Slow"
-    ]
-  ],
-  "hd": "d10",
-  "init": -1,
-  "summary": "A Lantern Fen guide, Feather returned for stranded passengers during a flood. Hesta lost the use of a hand helping her. Feather spent the winter learning knots and swore to return for anyone she escorts, prepared to bring them home.",
-  "species_text": "Fey; 30 ft. walk and 30 ft. fly. Cannot fly in medium or heavy armor. Fairy Magic (CHA): Druidcraft; Faerie Fire 1/Long Rest without a slot, or with a slot. Enlarge/Reduce unlocks at level 5.",
-  "class_text": "Lay on Hands: 15 HP per Long Rest; Bonus Action, touch. Spend 5 pool HP to remove Poisoned.\nWeapon Mastery: longsword (Sap), javelin (Slow).\nDueling: +2 damage with a melee weapon held in one hand and no other weapons.\nPaladin’s Smite: Divine Smite always prepared, one free use per Long Rest.\nChannel Divinity: 2 uses, regain 1 on Short Rest or all on Long Rest. Divine Sense: Bonus Action, detect celestials, fiends, undead and consecration/desecration within 60 ft. for 10 minutes or until Incapacitated.",
-  "sub_text": "Sacred Weapon: when taking the Attack action, spend Channel Divinity to add +3 to attacks with one held melee weapon for 10 minutes. Hits can deal radiant instead of normal damage. Weapon sheds bright light 20 ft., then dim 20 ft. End freely or when no longer carrying it. Oath spells: Protection from Evil and Good, Shield of Faith.",
-  "feat": "Tavern Brawler: 1d4 + STR unarmed damage, reroll unarmed damage dice of 1, improvised weapon proficiency. Once a turn on an unarmed hit as part of Attack, optionally push 5 ft.",
-  "bg_text": "Raised as a ferry guide. Acrobatics, Perception, navigator’s tools and Tavern Brawler.",
-  "casting": "Charisma",
-  "slots": [
-    3
-  ],
-  "sp": 0,
-  "mods": [
-    3,
-    -1,
-    2,
-    -1,
-    0,
-    3
-  ],
-  "save_mods": [
-    3,
-    -1,
-    2,
-    -1,
-    2,
-    5
-  ],
-  "skill_mods": [
-    1,
-    0,
-    -1,
-    5,
-    3,
-    -1,
-    0,
-    3,
-    -1,
-    0,
-    -1,
-    2,
-    3,
-    5,
-    -1,
-    -1,
-    -1,
-    0
-  ],
-  "passive": 12,
-  "attack": 5,
-  "dc": 13
-}
-```
+- Layout: Fancy
+- Output: PDF
+- Base: Modern
+
+Use both Modern base pages followed by the Fancy appendix.
 
 ## Spellcasting
 

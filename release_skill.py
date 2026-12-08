@@ -108,8 +108,9 @@ def package_skill(destination: Path) -> None:
         for path in (SKILL / folder).iterdir()
         if path.is_file()
         and not path.name.startswith((".", "~$"))
-        and path.suffix in {".md", ".pdf", ".docx", ".py"}
+        and path.suffix in {".md", ".json", ".pdf", ".docx", ".py"}
     )
+    resources.extend(sorted((TEMPLATES / ".json").glob("*.json")))
     with ZipFile(destination, "w", compression=ZIP_DEFLATED) as archive:
         archive.write(ROOT / "LICENSE.txt", Path(SKILL.name) / "LICENSE.txt")
         for path in [SKILL / "SKILL.md", *resources]:
@@ -118,8 +119,8 @@ def package_skill(destination: Path) -> None:
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--template', type=Path, default=TEMPLATES / 'Character Template Fancy.v3.pdf',
-                        help='Appendix PDF; defaults to the bundled Fancy v3 template')
+    parser.add_argument('--template', type=Path, default=TEMPLATES / 'Character Template Fancy.v4.pdf',
+                        help='Appendix PDF; defaults to the bundled Fancy v4 template')
     parser.add_argument('--dist-dir', type=Path, default=ROOT / 'dist',
                         help='Release directory for the ZIP and templates folder')
     args = parser.parse_args()

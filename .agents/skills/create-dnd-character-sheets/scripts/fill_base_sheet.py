@@ -21,12 +21,25 @@ CORE = {"character_name", "species", "background", "armor_class", "hit_points_ma
         *(f"{skill}_modifier" for skill in SKILLS)}
 
 
+def notes_companion(path, *, allow_legacy=False):
+    path = Path(path).with_suffix(".json")
+    companion = path.parent / ".json" / path.name
+    if allow_legacy and not companion.is_file() and path.is_file():
+        return path
+    return companion
+
+
 def load_notes(path):
+    path = Path(path)
     note = path.read_text(encoding="utf-8")
-    match = re.search(r"^```json[ \t]*\n(.*?)^```[ \t]*$", note, re.MULTILINE | re.DOTALL)
-    if match is None:
-        raise ValueError("Missing fenced JSON character data.")
-    data = json.loads(match[1])
+    companion = notes_companion(path, allow_legacy=True)
+    if companion.is_file():
+        data = json.loads(companion.read_text(encoding="utf-8"))
+    else:
+        match = re.search(r"^```json[ \t]*\n(.*?)^```[ \t]*$", note, re.MULTILINE | re.DOTALL)
+        if match is None:
+            raise ValueError(f"Supply the character data in .json/{companion.name} or a fenced JSON block.")
+        data = json.loads(match[1])
     if not isinstance(data, dict) or not {"name", "layout", "ac"} <= data.keys():
         raise ValueError("Character data must include name, layout, and ac.")
     return data, note
@@ -36,6 +49,13 @@ def section(note, heading):
     for match in re.finditer(r"^## ([^\n]+)\n(.*?)(?=^## |\Z)", note, re.MULTILINE | re.DOTALL):
         if match[1].strip().casefold() == heading.casefold():
             return match[2].strip()
+    if heading.casefold() == "full backstory":
+        match = re.search(
+            r"^#{1,2} Character Backstory[ \t]*\n(.*?)(?=^#{1,6} |\Z)",
+            note, re.MULTILINE | re.DOTALL | re.IGNORECASE,
+        )
+        if match:
+            return match[1].strip()
     return ""
 
 
@@ -225,8 +245,9 @@ def values_from_notes(data, note):
                     continue
                 rows[level] = row = rows.get(level, 0) + 1
                 values[f"spell_level_{level}_{row:02}_name"] = name
-                if level and prepared is not None:
-                    values[f"spell_level_{level}_{row:02}_prepared"] = name in prepared
+                if level:
+                    # Leveled spells are prepared unless the notes list a "prepared" subset.
+                    values[f"spell_level_{level}_{row:02}_prepared"] = prepared is None or name in prepared
             else:
                 prefix = f"spell_{index:02}_"
                 metadata = [part.strip() for part in text.splitlines()[0].split("|")]

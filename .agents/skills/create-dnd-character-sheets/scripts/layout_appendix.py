@@ -1,0 +1,304 @@
+"""Lay out model-formatted appendix pages on the bundled Extended or Dynamic template.
+
+The model decides the content and the formatting: which sections go on which page, their
+order, column, heading style, and font size. This script starts every page from the
+matching template page, clears the template's sample content, draws each section in the
+template's own style, and puts the text in one editable multiline field per section.
+It never rewrites, shortens, or reorders text. If a section does not fit where the model
+placed it, the script stops and names it so the model can split it or start a new page.
+
+Spec JSON:
+{
+  "name": "Character Name",
+  "template": "dynamic" | "extended",
+  "base": "modern" | "classic",            # Dynamic spell pages follow the base design
+  "auto_paginate": false,                  # fallback for tests: split full-width sections by paragraph
+  "pages": [
+    {"kind": "abilities" | "spells" | "text",
+     "title": "Character Abilities",
+     "stats": {"ability": "Wisdom", "dc": "12", "attack": "+4"},   # spells pages only
+     "sections": [
+       {"heading": "Rogue 3", "text": "Full text...",
+        "column": "left" | "right" | "full",    # dynamic only; default full
+        "style": "band" | "subheading",          # extended only; default band
+        "size": 9.5,                             # optional body font size (min 7)
+        "slots": {"total": 1, "expended": 0}}    # optional editable slot pair
+     ]}
+  ]
+}
+"""
+
+import argparse
+import json
+from pathlib import Path
+
+import pymupdf as pdf
+
+from normalize_classic_fields import register_widgets
+
+TEMPLATES = Path(__file__).resolve().parents[1] / "assets/templates"
+DYNAMIC = TEMPLATES / "Appendix Template Dynamic.pdf"
+EXTENDED = TEMPLATES / "Appendix Template Extended.pdf"
+INK = (0.14, 0.14, 0.14)
+BLUE = (0.0824, 0.376, 0.51)
+LIGHT_BLUE = (0.757, 0.894, 0.961)
+FONT = pdf.Font("helv")
+LEADING = 1.22
+MIN_SIZE = 7
+PLAIN = str.maketrans({"\u2019": "'", "\u2018": "'", "\u201c": '"', "\u201d": '"', "\u2014": "-",
+                       "\u2013": "-", "\u2212": "-", "\u00a0": " ", "\u2026": "..."})
+
+
+class Overflow(ValueError):
+    pass
+
+
+def text_height(text, size, width):
+    lines = 0
+    for para in text.splitlines() or [""]:
+        words, line, count = para.split(" "), "", 1
+        for word in words:
+            trial = f"{line} {word}" if line else word
+            if FONT.text_length(trial, fontsize=size) > width and line:
+                count += 1
+                line = word
+            else:
+                line = trial
+        lines += count
+    return lines * size * LEADING + 4
+
+
+class Writer:
+    def __init__(self, document, spec):
+        self.doc, self.spec, self.count = document, spec, 0
+
+    def field(self, page, rect, value, size, bold=False, multiline=True, align=0, color=INK):
+        self.count += 1
+        widget = pdf.Widget()
+        widget.field_type = pdf.PDF_WIDGET_TYPE_TEXT
+        widget.field_name = f"appendix_{self.count:03d}"
+        widget.rect = rect
+        # The built-in Helvetica field font has no curly quotes, dashes, or non-breaking spaces.
+        widget.field_value = str(value).translate(PLAIN)
+        widget.text_font = "HeBo" if bold else "Helv"
+        widget.text_fontsize = size
+        widget.text_color = color
+        widget.border_width = 0
+        widget.text_format = align
+        if multiline:
+            widget.field_flags = pdf.PDF_TX_FIELD_IS_MULTILINE
+        page.add_widget(widget)
+
+    def fit(self, section, width, room):
+        """Return (size, height) for the body text, shrinking toward MIN_SIZE if needed."""
+        size = float(section.get("size", 9.5))
+        while True:
+            height = text_height(section["text"], size, width)
+            if height <= room or size <= MIN_SIZE:
+                break
+            size -= 0.5
+        if height > room:
+            raise Overflow(f"Section {section.get('heading') or section['text'][:30]!r} on page "
+                           f"{section['_page']} needs {height - room:.0f} pt more. Split it or move it to a new page.")
+        return size, height
+
+    def template_page(self, source, number, keep):
+        """Copy a template page and white out everything except the rectangles in keep."""
+        with pdf.open(source) as template:
+            self.doc.insert_pdf(template, from_page=number, to_page=number, widgets=False)
+        page = self.doc[-1]
+        for widget in list(page.widgets()):
+            page.delete_widget(widget)
+        clear = pdf.Rect(0, 0, page.rect.width, page.rect.height)
+        page.add_redact_annot(clear, fill=(1, 1, 1))
+        page.apply_redactions(images=pdf.PDF_REDACT_IMAGE_NONE, graphics=pdf.PDF_REDACT_LINE_ART_REMOVE_IF_TOUCHED,
+                              text=pdf.PDF_REDACT_TEXT_REMOVE)
+        return page
+
+    # ---------- Dynamic ----------
+    def dynamic_frame(self, page, title, subtitle=None):
+        self.panel(page, pdf.Rect(36, 29, 576, 91 if subtitle is None else 91))
+        if subtitle is None:
+            self.center(page, 36, 576, 57, title, bold=True, size=14)
+        else:
+            self.center(page, 36, 576, 45, title, bold=True, size=11)
+            self.center(page, 36, 576, 58, subtitle, size=9)
+        page.insert_text((36, 766), "CHARACTER SHEET / APPENDIX", fontname="helv", fontsize=8, color=INK)
+        page.insert_text((560, 766), str(len(self.doc)), fontname="helv", fontsize=9, color=INK)
+        page.insert_text((42, 103), self.spec["name"], fontname="helv", fontsize=8, color=INK)
+
+    @staticmethod
+    def center(page, x0, x1, baseline, text, bold=False, size=9):
+        font = "hebo" if bold else "helv"
+        width = pdf.get_text_length(text, fontname=font, fontsize=size)
+        page.insert_text(((x0 + x1 - width) / 2, baseline), text, fontname=font, fontsize=size, color=INK)
+
+    @staticmethod
+    def panel(page, rect):
+        page.draw_rect(rect, color=INK, width=0.8, radius=0.03)
+        page.draw_rect(rect + (2, 2, -2, -2), color=INK, width=0.5, radius=0.03)
+
+    def dynamic_section(self, page, section, x0, x1, y, bottom, centered=True):
+        head_h = 24 if section.get("heading") else 6
+        width = x1 - x0 - 16
+        size, height = self.fit(section, width, bottom - y - head_h - 10)
+        rect = pdf.Rect(x0, y, x1, y + head_h + height + 10)
+        self.panel(page, rect)
+        if section.get("heading"):
+            if centered:
+                self.field(page, pdf.Rect(x0 + 8, y + 5, x1 - 8, y + 19), section["heading"].upper(), 9,
+                           bold=True, multiline=False, align=1)
+                page.draw_line((x0 + 8, y + 21), (x1 - 8, y + 21), color=(.6, .6, .6), width=0.5)
+            else:
+                page.draw_rect(pdf.Rect(x0 + 5, y + 5, x1 - 5, y + 27), color=INK, width=0.5, radius=0.1)
+                self.field(page, pdf.Rect(x0 + 12, y + 8, x0 + 260, y + 24), section["heading"], 11,
+                           bold=True, multiline=False)
+                head_h = 30
+                rect.y1 += 6
+        if section.get("slots"):
+            slots = section["slots"]
+            page.insert_text((x1 - 243, y + 19), "Slots Total", fontname="helv", fontsize=9, color=INK)
+            page.draw_rect(pdf.Rect(x1 - 185, y + 9, x1 - 150, y + 25), color=INK, width=0.6, radius=0.2)
+            self.field(page, pdf.Rect(x1 - 183, y + 10, x1 - 152, y + 24), str(slots.get("total", "")), 10,
+                       multiline=False, align=1)
+            page.insert_text((x1 - 139, y + 19), "Slots Expended", fontname="helv", fontsize=9, color=INK)
+            page.draw_rect(pdf.Rect(x1 - 52, y + 9, x1 - 17, y + 25), color=INK, width=0.6, radius=0.2)
+            expended = slots.get("expended")
+            self.field(page, pdf.Rect(x1 - 50, y + 10, x1 - 19, y + 24),
+                       "" if expended is None else str(expended), 10, multiline=False, align=1)
+        self.field(page, pdf.Rect(x0 + 8, y + head_h, x1 - 8, y + head_h + height), section["text"], size)
+        return rect.y1 + 12
+
+    def dynamic_page(self, spec_page):
+        spells = spec_page.get("kind") == "spells"
+        number = (2 if self.spec.get("base") == "classic" else 1) if spells else 0
+        page = self.template_page(DYNAMIC, number, [])
+        if spells:
+            self.dynamic_frame(page, spec_page.get("title", "DETAILED SPELLS").upper(),
+                               f'{self.spec.get("base", "modern").title()} base layout')
+            stats = spec_page.get("stats", {})
+            for (x0, x1), key, label in zip(((44, 216), (220, 392), (396, 568)), ("ability", "dc", "attack"),
+                                            ("SPELLCASTING ABILITY", "SPELL SAVE DC", "SPELL ATTACK BONUS")):
+                page.draw_rect(pdf.Rect(x0, 63, x1, 85), color=INK, width=0.6, radius=0.2)
+                self.field(page, pdf.Rect(x0 + 4, 64, x1 - 4, 75), str(stats.get(key, "")), 9, multiline=False, align=1)
+                self.center(page, x0, x1, 82, label, bold=True, size=5.5)
+        else:
+            self.dynamic_frame(page, spec_page.get("title", "Character Abilities"))
+        y = {"left": 110, "right": 110, "full": 110}
+        for section in spec_page["sections"]:
+            column = section.get("column", "full")
+            if column == "full":
+                top = max(y.values())
+                end = self.dynamic_section(page, section, 36, 576, top, 745, centered=not spells)
+                y = dict.fromkeys(y, end)
+            else:
+                x0, x1 = (36, 300) if column == "left" else (312, 576)
+                y[column] = self.dynamic_section(page, section, x0, x1, y[column], 745)
+                y["full"] = max(y["left"], y["right"])
+
+    # ---------- Extended ----------
+    def extended_page(self, spec_page):
+        page = self.template_page(EXTENDED, 0, [])
+        page.draw_rect(pdf.Rect(62, 70, 550, 90), color=BLUE, fill=BLUE)
+        self.field(page, pdf.Rect(66, 72, 400, 88), spec_page.get("title", "Character Abilities").upper(), 11,
+                   bold=True, multiline=False, color=(1, 1, 1))
+        page.insert_text((420, 84), self.spec["name"], fontname="helv", fontsize=9, color=(1, 1, 1))
+        y = 100
+        for section in spec_page["sections"]:
+            style = section.get("style", "band")
+            if section.get("heading"):
+                if style == "band":
+                    page.draw_rect(pdf.Rect(62, y, 550, y + 20), color=LIGHT_BLUE, fill=LIGHT_BLUE)
+                else:
+                    page.draw_line((62, y), (550, y), color=BLUE, width=0.8)
+                    page.draw_line((62, y), (62, y + 17), color=BLUE, width=0.8)
+                self.field(page, pdf.Rect(66, y + 3, 546, y + 17), section["heading"].upper(), 11,
+                           bold=style == "band", multiline=False)
+                y += 24
+            size, height = self.fit(section, 480, 740 - y)
+            self.field(page, pdf.Rect(66, y, 546, y + height), section["text"], size)
+            y += height + 10
+
+    def paginate(self):
+        """Optional fallback: split full-width sections across pages by paragraph so nothing overflows."""
+        dynamic = self.spec["template"] == "dynamic"
+        width, room, extra = (524, 615, 46) if dynamic else (480, 620, 34)
+        pages = []
+        for spec_page in self.spec["pages"]:
+            current = {**spec_page, "sections": []}
+            used = 0
+            for section in spec_page["sections"]:
+                # Split between blank-line-separated entries (whole spells), and only split
+                # inside an entry when it is taller than a page.
+                paragraphs = []
+                for block in section["text"].split("\n\n"):
+                    if text_height(block, 9.5, width) + extra > room:
+                        paragraphs += block.split("\n")
+                    else:
+                        paragraphs.append(block)
+                heading = section.get("heading", "")
+                while paragraphs:
+                    chunk = []
+                    while paragraphs:
+                        trial = chunk + [paragraphs[0]]
+                        if chunk and used + extra + text_height("\n\n".join(trial), 9.5, width) > room:
+                            break
+                        chunk = trial
+                        paragraphs.pop(0)
+                    if used + extra + text_height("\n\n".join(chunk), 9.5, width) > room and current["sections"]:
+                        pages.append(current)
+                        current = {**spec_page, "title": f'{spec_page.get("title", "")} (continued)', "sections": []}
+                        used = 0
+                        paragraphs = chunk + paragraphs
+                        continue
+                    current["sections"].append({**section, "heading": heading, "text": "\n\n".join(chunk),
+                                                "column": "full", "size": 9.5})
+                    used += extra + text_height("\n\n".join(chunk), 9.5, width)
+                    if section.get("slots"):
+                        section = {**section, "slots": None}
+                    heading = f"{section.get('heading')} (continued)" if section.get("heading") else ""
+                    if paragraphs:
+                        pages.append(current)
+                        current = {**spec_page, "title": f'{spec_page.get("title", "")} (continued)', "sections": []}
+                        used = 0
+            if current["sections"]:
+                pages.append(current)
+        self.spec["pages"] = pages
+
+    def render(self):
+        if self.spec.get("auto_paginate"):
+            self.paginate()
+        for index, spec_page in enumerate(self.spec["pages"], 1):
+            for section in spec_page["sections"]:
+                section["_page"] = index
+            if self.spec["template"] == "dynamic":
+                self.dynamic_page(spec_page)
+            else:
+                self.extended_page(spec_page)
+
+
+def render(spec, base_pdf, output):
+    """Append the model-formatted pages in spec to base_pdf and save output."""
+    with pdf.open(base_pdf) as document:
+        Writer(document, spec).render()
+        register_widgets(document)
+        document.need_appearances(False)
+        document.save(output, garbage=2, deflate=True)
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser.add_argument("spec", type=Path, help="Model-formatted appendix JSON")
+    parser.add_argument("base_pdf", type=Path, help="Filled base sheet")
+    parser.add_argument("output", type=Path)
+    args = parser.parse_args()
+    if args.output.exists():
+        parser.error("Choose a new output PDF path.")
+    try:
+        render(json.loads(args.spec.read_text(encoding="utf-8")), args.base_pdf, args.output)
+    except Overflow as error:
+        parser.exit(2, f"{error}\n")
+
+
+if __name__ == "__main__":
+    main()

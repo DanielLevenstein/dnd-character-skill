@@ -1,15 +1,15 @@
 # Fill the Fancy appendix
 
-Use Fancy v3 as the default template for extended PDFs. Use the finalized character sheet and latest Character Abilities document as the sources for confirmed content. Read the [template README](../assets/templates/README.md) for shared appendix instructions and use the [extended character sheet workflow](extended-character-sheet.md#version-export) for draft numbering and publishing.
+Use Fancy v4 as the default template for extended PDFs. Use the finalized character sheet and latest Character Abilities document as the sources for confirmed content. Read the [template README](../assets/templates/README.md) for shared appendix instructions and use the [extended character sheet workflow](extended-character-sheet.md#version-export) for draft numbering and publishing.
 
 ## Select the PDF
 
 - If the player supplied a merged template, use its base design. The standalone Modern Fancy download is available at `dist/templates/Fancy-Fillable.pdf`. Populate the base pages from the finalized sheet. If a merged template has the earlier two-column backstory page and the player wants the full-width layout, use the bundled standalone appendix with the finalized base pages. If the finalized base PDF already has its own edits or custom layout, append the appendix to that PDF instead.
-- By default, append the applicable pages from the bundled [Character Template Fancy.v3.pdf](../assets/templates/Character%20Template%20Fancy.v3.pdf) to the finalized Classic or Modern base sheet. Preserve both PDFs’ form fields during the merge and make the appendix footer numbers follow the actual base page count.
+- By default, append the applicable pages from the bundled [Character Template Fancy.v4.pdf](../assets/templates/Character%20Template%20Fancy.v4.pdf) to the finalized Classic or Modern base sheet. Preserve both PDFs’ form fields during the merge and make the appendix footer numbers follow the actual base page count.
 
 ## Decide whether to include Character Abilities
 
-For the Modern base layout, compare the filled, rendered base sheet with the Character Abilities source. Omit Fancy v3 template page 1 when the base sheet already shows every applicable class, subclass, and species feature, background benefit, feat, and magic item from that page, including the mechanics needed for play. A clipped entry or a name without its needed rules still needs space on the abilities page. When including the page, use it for the details the base sheet does not cover. For the Classic layout, include the abilities page by default.
+For the Modern base layout, compare the filled, rendered base sheet with the Character Abilities source. Omit Fancy v4 template page 1 when the base sheet already shows every applicable class, subclass, and species feature, background benefit, feat, and magic item from that page, including the mechanics needed for play. A clipped entry or a name without its needed rules still needs space on the abilities page. When including the page, use it for the details the base sheet does not cover. For the Classic layout, include the abilities page by default.
 
 Apply this check to bundled merged templates as well. Remove the omitted page and its form fields from the generated copy, preserve the remaining pages and fields, and renumber the appendix from the actual base page count. Keep the complete Character Abilities Word source.
 
@@ -18,8 +18,8 @@ Apply this check to bundled merged templates as well. Remove the omitted page an
 Follow the skill’s [template preservation instructions](../SKILL.md#preserve-the-supplied-template) for the selected appendix. Measure wrapped content using the template’s typography and usable field widths. Adjust section heights and dividers together, and add continuation fields or pages when needed.
 
 - On **Character Abilities**, put race features in **Racial Abilities** and the background name and benefits in the separate **Background** field directly below it. Put class and subclass features in the right field. Use the full-width **Feats & Magic Items** field for feats (including origin feats) and magic items.
-- When provided, use Fancy v3 template page 4 for **Full Backstory**, after the spell sections. Use its full-width editable field. If it overflows, continue at a paragraph boundary in a full-width editable field on a **Full Backstory (continued)** page. If the player supplies no backstory, omit the dedicated page. Keep any Sources on the last appropriate appendix page. Keep background features with Character Abilities.
-- Use the full-width **Sources** field, located in the lower quarter by default, for rulebooks and relevant pages, campaign rulings, and approved homebrew references. Move each spell’s Markdown `Source:` citation here when populating the sheet. List repeated references once and keep only the spell text in the detailed spell fields.
+- Use Fancy v4 template page 4 for **Full Backstory**, after the spell sections. If it overflows, continue at a paragraph boundary in a full-width editable field on a **Full Backstory (continued)** page. Keep the Sources field at the bottom of the last page only. If only sources apply, use a **References** page and remove the empty backstory box. Omit this page when both sections are empty. Keep background features with Character Abilities.
+- Use the full-width **Sources** field below the final backstory text for rulebooks and relevant pages, campaign rulings, and approved homebrew references. Move each spell’s Markdown `Source:` citation here when populating the sheet. List repeated references once and keep the spell text in the detailed spell fields.
 
 Keep the **Detailed Spells** and **Full Backstory** page headings in separate, prefilled single-line text fields. Preserve their typography and placement, and give each continuation heading its own field name. When removing an unused Full Backstory section, remove its heading field as well.
 

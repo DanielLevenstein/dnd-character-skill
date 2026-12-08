@@ -1,5 +1,7 @@
 # PDF field JSON
 
+For new notes, copy the [JSON companion template](../assets/templates/.json/Character%20Notes%20Template.json) into the notes folder's `.json` subfolder, using the same filename stem as the Markdown. The renderer also reads older companions alongside the Markdown and embedded JSON in older notes. Record the ability scores and saves in Strength, Dexterity, Constitution, Intelligence, Wisdom, Charisma order. Use the Classic sheet's Acrobatics-to-Survival order for skill modifiers. The `saves` string lists zero-based indices of proficient saving throws, such as `"02"` for Strength and Constitution. Store each attack as a row with its name, attack bonus or DC, damage, and notes. For spellcasters, record `casting`, `dc`, `attack`, and `slots` in order from first level upward. Use numeric values for numeric stats and leave unconfirmed values blank.
+
 1. Save Character Notes and Character Abilities in Markdown as usual. Once the character selections and PDF layout are known, save a second, layout-specific draft named `$CHARACTER_NAME Character Sheet - $LAYOUT Fields_N.json` in the hidden `output/character_sheets/drafts/.fields/` directory or in the session’s hidden `character_sheets/drafts/.fields/` directory. Create the directory if needed. Match N to its PDF draft. Preserve existing revisions.
 2. For Classic and Modern, generate the keys and seed confirmed structured values from the skill directory:
 
@@ -8,7 +10,7 @@
    ```
 
    For a supplied custom PDF, inspect its form and create the same JSON structure with the selected layout and a `fields` object keyed by the template's actual field names. Use the JSON when filling the custom PDF. For an appendix with its own editable fields, record the approved entries using the actual field names once available. The Extended appendix takes complete spell and ability entries from the approved notes. Use the summary workflow for fields intended to hold a summary, such as the base sheet’s backstory.
-3. Populate blank JSON values only with information supported by the Character Notes Markdown. Put model-written field summaries here, such as a short backstory for a text box, alongside the directly mapped values. Keep the full story in the Markdown. Summarize faithfully and use only confirmed selections or rules derivable from them. Use `null` where the notes provide no relevant information or the control is inapplicable. Use zero and false only for confirmed values. Keep deterministic seeds unchanged. If the player corrects one, revise the notes and regenerate the JSON.
+3. Edit the generated JSON draft in place. Use the model to summarize existing Markdown sections for blank summary boxes, such as Backstory. Keep the full text in the Markdown. Use confirmed companion data or player-approved entries for mechanical fields and leave unsupported fields as `null`. If the player corrects a mechanical value, update the companion and regenerate the field draft.
 4. For a bundled base, pass the filled JSON to the renderer. The draft may have blanks even among required fields.
 
    ```sh

@@ -46,6 +46,12 @@ Use these stages in order as they become relevant. Skip questions already answer
 
 After each answer, check the running notes for internal consistency before asking the next question: recalculate the values that answer affects, and flag contradictions, such as a Weapon Mastery for a weapon the character doesn't own, a skill granted twice, or gear the character can't afford. Leave the check for empty sheet fields until the player has seen the first draft.
 
+When a feature lets the character cast a leveled spell for free a set number of times per rest (for example a species or feat spell), record it in the notes as a free casting and show each use as a spell slot of that spell's level on the sheet, so a character with no class slots doesn't show an empty or "no slots" tracker.
+
+Mark every leveled spell as prepared on the sheet unless the player names a prepared subset (record it as `prepared` in the notes JSON).
+
+Before writing full rules text for a spell or feature, check `input/rules/rules-text.md` in standalone projects and copy a saved entry instead of rewriting it. After writing a new full entry from an approved source, add it there. Keep entries from non-SRD books out of any public copy of the repository.
+
 Start a new character at full HP (current HP equal to the maximum) and with no Hit Dice spent, unless the player or DM says otherwise.
 
 Ask for the character's name in Stage 1. If the player has none yet, offer a few names that fit the concept or use a clearly marked placeholder, and record the name before saving any file.
@@ -68,7 +74,7 @@ The [Building Well Rounded Characters](references/building-well-rounded-characte
 
 From the moment the character has a name, keep one running Markdown file, `$CHARACTER_NAME Character Notes.md`, in `output/character_notes/` in standalone projects or in `character_notes/` under the hosted session’s writable output root. Update it in place after each answer. It is the source of truth for character selections during creation.
 
-- Start from the [Character Notes Markdown template](assets/templates/Character%20Notes%20Template.md). Record confirmed and delegated choices in the JSON block as soon as they arrive, including ability score assignments, features, feats, spells, attacks, and derived values. Mark open choices as pending.
+- Start from the [Character Notes Markdown template](assets/templates/Character%20Notes%20Template.md), which has the same content as the Word template. Save confirmed and delegated mechanical choices in a [JSON companion](assets/templates/.json/Character%20Notes%20Template.json) with the same filename stem under the notes folder's `.json` subfolder. Record ability scores, features, feats, spells, attacks, and confirmed derived values as they arrive. Mark open choices as pending.
 - Under **Questions and answers**, add each stage's questions and the player's answers as the conversation goes, including explicit skips. Keep one running log rather than one file per stage.
 - Keep prose short while creating the character: one-line feature summaries, and for each spell its heading, `Spell level:`, `Source:`, the metadata line, and one sentence. Full spell and ability text is only needed for a layout with an appendix and is added once the chosen format needs it (see [first draft](#first-draft)).
 
@@ -86,7 +92,7 @@ Save a **Character Sheet Format** section in the Character Notes Markdown. Recor
 
 For a later export, use the saved format associated with the sheet being regenerated, or the single recorded format for an unqualified export. Apply any explicit format override for the current request and record the resulting choice in the new notes revision. For older notes, recover the existing sheet’s layout when possible.
 
-Use the [Character Notes Markdown template](assets/templates/Character%20Notes%20Template.md) for the structured character data block. Keep confirmed prose beside the JSON, especially spell text and full backstory. Keep layout and rules edition separate.
+Keep confirmed prose in the Markdown, including spell text and full backstory. Save each numbered JSON companion in the drafts folder's `.json` subfolder. Keep layout and rules edition separate.
 
 Before rendering a final export, reopen the notes (and Character Abilities, when the format needs it) and verify that the required entries are present, the shared facts agree, and derived values follow the confirmed choices and rules. Keep unresolved decisions and their dependent values blank in the initial PDF draft. Resolve them before calling the build final. Leave skipped optional details blank or omit their sections as appropriate. An explicitly requested draft export may show pending fields clearly.
 
@@ -150,8 +156,8 @@ The template filenames below are relative to [assets/templates](assets/templates
 | **Default Modern**  | Modern Character Sheet (PDF)                               | `dnd-5e-2024-character-sheet-fillable.pdf`                                                                                                                          |
 | **Extended Word**   | Character Notes (Word)                                     | `Character Notes Template.docx`; `Appendix Template Extended.docx` for the companion abilities source                                                                        |
 | **Extended PDF**    | Extended Character Sheet (PDF), Character Abilities (Word) | `dnd-5e-2024-character-sheet-fillable.pdf` for Modern or `dnd-5e-2014-character-sheet-fillable.pdf` for Classic; `Appendix Template Extended.pdf` as the visual reference for the appendix |
-| **Fancy Classic**   | Fancy Classic Character Sheet (PDF)                        | `dnd-5e-2014-character-sheet-fillable.pdf`; `Character Template Fancy.v3.pdf` for the appendix;                                                                     |
-| **Fancy Modern**    | Fancy Modern Character Sheet (PDF)                         | `dnd-5e-2024-character-sheet-fillable.pdf`; `Character Template Fancy.v3.pdf` for the appendix;                                                                     |
+| **Fancy Classic**   | Fancy Classic Character Sheet (PDF)                        | `dnd-5e-2014-character-sheet-fillable.pdf`; `Character Template Fancy.v4.pdf` for the appendix;                                                                     |
+| **Fancy Modern**    | Fancy Modern Character Sheet (PDF)                         | `dnd-5e-2024-character-sheet-fillable.pdf`; `Character Template Fancy.v4.pdf` for the appendix;                                                                     |
 | **Dynamic PDF** | Dynamic Character Sheet (PDF), Character Abilities (Word) | Use the selected or existing Modern or Classic base PDF. Use `Appendix Template Dynamic.pdf` for abilities and backstory and the Classic spell page as the visual reference for the detailed spell pages. |
 | **Custom Word**     | Character Abilities (Word), Character Notes (Word)         | Player-supplied example for Character Abilities if supplied, otherwise `Appendix Template Extended.docx`; `Character Notes Template.docx` for Character Notes                |
 | **Custom PDF**      | Completed character sheet (PDF)                            | Player-supplied PDF template                                                                                                                                        |
@@ -172,7 +178,7 @@ A wholly empty or redundant page may be omitted from the final PDF if it contain
 
 Use the [PDF field JSON workflow](references/pdf-field-draft.md) after the player makes their character selections and the PDF format is selected. Save a separate field JSON for each selected layout and render the first PDF draft from it. Use stage 5 after the player has seen the first draft and follow the [notes revision script workflow](references/pdf-field-draft.md#generate-the-next-character-notes-draft) to generate revised Markdown from the initial notes and confirmed answers.
 
-Use the filled base for the chosen appendix workflow. For an Extended PDF, complete the model-assisted field JSON workflow, then run `python3 scripts/append_sheet_notes.py NOTES.md BASE.pdf FINAL.pdf --editable --field-json FIELDS.json`. Use `Appendix Template Extended.pdf` as the visual reference for the appendix. Do not produce an Extended PDF without the model-generated field draft. For Dynamic PDFs, use `python3 scripts/append_sheet_notes.py NOTES.md BASE.pdf FINAL.pdf`.
+Use the filled base for the chosen appendix workflow. For Extended and Dynamic, follow the [extended character sheet workflow](references/extended-character-sheet.md). Write the appendix as a layout spec and render it with `python3 scripts/layout_appendix.py SPEC.json BASE.pdf FINAL.pdf`. The script starts each page from the bundled Extended or Dynamic template and only places what you give it; you decide the formatting: which sections go on each page, their order, column (Dynamic), heading style (Extended), and font size. Write each section once, in full, with plain text (no Markdown markup). If the script reports that a section does not fit, split it at an entry or paragraph boundary or move it to the next page, and run it again. See the script's docstring for the spec format.
 
 Fill the native widgets and verify their visible values on every base page before delivering a PDF. Apply the same check after merging an appendix. On Classic, check the skill and saving throw proficiency circles, prepared-spell circles, weapon rows, and backstory. On both bases, match checkbox states to the widget's on-state and verify that selected controls render as solid circles. Start with each Classic widget’s stored font size. Check saving throws, skill modifiers, Hit Dice, weapon damage, and personality text for clipped characters and hidden lines. Reduce the field font size as needed and verify that the full value fits without scrolling. Preserve the character's rules edition when using the Classic layout.
 
@@ -192,11 +198,11 @@ Render, save, and link the files listed for the selected layout. Prepare any ren
 
 Save named PDFs as `$CHARACTER_NAME Character Sheet - $LAYOUT.pdf`, using `Default Classic`, `Default Modern`, `Extended`, `Dynamic Classic`, `Dynamic Modern`, `Fancy Classic`, `Fancy Modern`, or `Custom` as the suffix. Save every final character sheet, including Word exports, in `output/character_sheets/` in a standalone project or `character_sheets/` under the hosted session’s writable output root. Create the directory when needed. If a Word file serves as both a notes source and the requested final character sheet, keep the source in `character_notes/` and deliver the export from `character_sheets/`. Follow the versioning workflow for all saves.
 
-Read the [template instructions](assets/templates/README.md) before rendering. Use `Character Notes Template.docx` for the Word notes, `Appendix Template Extended.pdf` as the visual reference for Extended, and `Character Template Fancy.v3.pdf` for Fancy. For an extended PDF, use the finalized base sheet and current Character Abilities document. Follow the [extended PDF workflow](references/extended-character-sheet.md) for rendering and versioning.
+Read the [template instructions](assets/templates/README.md) before rendering. Use `Character Notes Template.docx` for the Word notes, `Appendix Template Extended.pdf` as the visual reference for Extended, and `Character Template Fancy.v4.pdf` for Fancy. For an extended PDF, use the finalized base sheet and current Character Abilities document. Follow the [extended PDF workflow](references/extended-character-sheet.md) for rendering and versioning.
 
 ### Preserve the supplied template
 
-Use the supplied template as the visual base. Preserve its typography, column widths, margins, padding, border styling, and line thickness. For Fancy v3, keep the field dimensions and dividers fixed, edit headings to match the content, and duplicate the matching template page for overflow. For other templates, follow their layout instructions when adjusting section heights and dividers or splitting or merging fields.
+Use the supplied template as the visual base. Preserve its typography, column widths, margins, padding, border styling, and line thickness. For Fancy v4, keep the field dimensions and dividers fixed, edit headings to match the content, and duplicate the matching template page for overflow. For other templates, follow their layout instructions when adjusting section heights and dividers or splitting or merging fields.
 
 Keep one multiline editable field per logical section or continuation box. Recalculate wrapping within the field’s usable width after layout changes. Handle overflow through continuation columns or pages with independent fields.
 

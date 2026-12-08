@@ -8,21 +8,7 @@
 - Output: PDF
 - Base: Modern
 
-Export the existing character as one Default PDF with the Classic base. Use the Classic first page and include its optional second page only if confirmed content needs it. Fred has no spellcasting. Save the assigned numbered revision to `test/character_sheets`.
-
-## Character data
-
-```json
-{
-  "name": "Fighting Fred",
-  "layout": "Default Modern",
-  "species": "Orc",
-  "cls": "Fighter",
-  "level": 1,
-  "ac": 17,
-  "hp": 12
-}
-```
+Export the existing character as one Default PDF with both Modern base pages. Fred has no spellcasting.
 
 ## Identity and statistics
 

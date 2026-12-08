@@ -10,7 +10,7 @@ Use the bundled templates below. Their paths resolve from the skill directory co
 - [Word appendix template](../assets/templates/Appendix%20Template%20Extended.docx)
 - Extended PDF appendix layout reference at `assets/templates/Appendix Template Extended.pdf`
 - Previous fillable Fancy v2 appendix at `assets/templates/Character Template Fancy.v2.pdf`
-- Default fillable Fancy v3 appendix at `assets/templates/Character Template Fancy.v3.pdf`
+- Default fillable Fancy v4 appendix at `assets/templates/Character Template Fancy.v4.pdf`
 - Dynamic abilities and backstory reference at `assets/templates/Appendix Template Dynamic.pdf`
 
 Save final character sheets of every format in `output/character_sheets/`. Save notes, abilities sources, questions, and feedback in `output/character_notes/`. Create the appropriate output and draft directories as needed.
