@@ -4,7 +4,7 @@ Rules edition: 2024 fifth edition
 
 ## Character Sheet Format
 
-- Layout: Default
+- Layout: Default (chosen at the end of Stage 4)
 - Output: PDF
 - Base: Modern
 
@@ -46,6 +46,12 @@ Keep the JSON block synchronized with the confirmed notes. Use numbers for numer
 ```
 
 `saves` records zero-based indices of proficient saving throws as a string (for example, `"02"` for Strength and Constitution). `skills` is a list of proficient skill names. `attacks` is an array of rows with name, attack bonus or DC, damage, and notes. For spellcasters, add `casting` (ability name), `dc`, `attack`, and `slots` (totals from first level upward).
+
+## Questions and answers
+
+Add each stage's questions and the player's answers here as they arrive, including explicit skips and open questions. Keep this one running log for the whole creation.
+
+### Stage 1 Concept and campaign rules
 
 ## Features
 

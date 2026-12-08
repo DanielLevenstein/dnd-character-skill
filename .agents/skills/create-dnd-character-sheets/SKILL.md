@@ -41,10 +41,16 @@ Use these stages in order as they become relevant. Skip questions already answer
 1. [Concept and campaign rules](assets/templates/question_template.md#stage-1-concept-and-campaign-rules)
 2. [Spells and character abilities](assets/templates/question_template.md#stage-2-spells-and-character-abilities)
 3. [Backstory](assets/templates/question_template.md#stage-3-backstory)
-4. [Starting equipment and layout](assets/templates/question_template.md#stage-4-starting-equipment-and-layout)
-5. [Review the first character sheet](assets/templates/question_template.md#stage-5-review-the-first-character-sheet), after the first export exists
+4. [Starting equipment and sheet format](assets/templates/question_template.md#stage-4-starting-equipment-and-sheet-format)
+5. [Review the first draft](assets/templates/question_template.md#stage-5-review-the-first-draft), after the player has seen the [first draft](#first-draft)
 
-During creation, save the actual questions for each stage as `$CHARACTER_NAME Questions_vN.md` in `output/character_notes/` or the hosted session's `character_notes/` directory. Use the stage number for N and update the corresponding file as answers arrive. Follow the [file organization rules](references/file-management.md#file-organization) for hidden JSON and logs and for final exports.
+After each answer, check the running notes for internal consistency before asking the next question: recalculate the values that answer affects, and flag contradictions, such as a Weapon Mastery for a weapon the character doesn't own, a skill granted twice, or gear the character can't afford. Leave the check for empty sheet fields until the player has seen the first draft.
+
+Start a new character at full HP (current HP equal to the maximum) and with no Hit Dice spent, unless the player or DM says otherwise.
+
+Ask for the character's name in Stage 1. If the player has none yet, offer a few names that fit the concept or use a clearly marked placeholder, and record the name before saving any file.
+
+During creation, keep one [running Character Notes file](#running-character-notes) per character instead of separate files per stage. Follow the [file organization rules](references/file-management.md#file-organization) for hidden JSON and logs and for final exports.
 
 # Resolve choices before exporting
 
@@ -58,16 +64,23 @@ When the player requests an export and the available information is enough, gene
 
 The [Building Well Rounded Characters](references/building-well-rounded-characters.md) doc provides suggestions for character balancing.
 
-## Draft and verify character content
+## Running character notes
 
-Before asking for a template layout or version, write and save two content drafts from the same character information. Use Markdown for both.
-In standalone projects, save them in `output/character_notes/drafts/` as `$CHARACTER_NAME Character Notes_N.md` and `$CHARACTER_NAME Character Abilities_N.md`, using the next available draft number for each file.
-In hosted chat, save them in `character_notes/drafts/` under the session’s writable output root. Use the latest Character Notes draft for the current revision as the source of truth for character selections. Record confirmed and delegated choices there, including ability score assignments, features, feats, and spells. Mark open choices as pending. Derive the Character Abilities draft and exports from those recorded selections, carrying forward confirmed edits from existing files.
+From the moment the character has a name, keep one running Markdown file, `$CHARACTER_NAME Character Notes.md`, in `output/character_notes/` in standalone projects or in `character_notes/` under the hosted session’s writable output root. Update it in place after each answer. It is the source of truth for character selections during creation.
 
-- **Character Notes** covers the full character, including identity, rules edition, build choices, derived values, proficiencies, equipment, and applicable spellcasting.
-- **Character Abilities** follows the bundled `Appendix Template Extended.docx` section structure. Include the applicable species, background, class and subclass features, feats, magic items, spell details and sources, and any confirmed full backstory.
+- Start from the [Character Notes Markdown template](assets/templates/Character%20Notes%20Template.md). Record confirmed and delegated choices in the JSON block as soon as they arrive, including ability score assignments, features, feats, spells, attacks, and derived values. Mark open choices as pending.
+- Under **Questions and answers**, add each stage's questions and the player's answers as the conversation goes, including explicit skips. Keep one running log rather than one file per stage.
+- Keep prose short while creating the character: one-line feature summaries, and for each spell its heading, `Spell level:`, `Source:`, the metadata line, and one sentence. Full spell and ability text is only needed for a layout with an appendix and is added once the chosen format needs it (see [first draft](#first-draft)).
 
-After saving the drafts, resolve all pending required character decisions. Then ask which layout or version they want if they have yet to choose. If the player names a format or uploads a template earlier, acknowledge it and continue character creation. Use the supplied template for layout once the character choices are ready. If the template contains sample character values, use the confirmed selections in Character Notes to populate the fields. If the template reveals an overlooked decision, leave the affected field blank in the first PDF draft and offer help afterward. Update Character Notes first when the player confirms additional character information.
+Start numbered snapshots in `drafts/` with the first exported sheet, following the versioning workflow.
+
+## First draft
+
+At the end of Stage 4, ask which format the player wants using the [template selection](#template-selection) table, unless they already chose one. Use Default Modern if they have no preference. Record the answer in the **Character Sheet Format** section of the running notes and set the JSON `layout` (record each format separately when there are several).
+
+Then render the first draft from the running notes: generate and fill the [PDF field JSON](references/pdf-field-draft.md) and save the draft as `$CHARACTER_NAME Character Sheet - $LAYOUT_1.pdf` in the drafts directory. Fill only what the player has confirmed, the rules derive, or the new-character defaults above set. Show the draft to the player before reviewing its empty fields in Stage 5. For Extended, Fancy, Dynamic, or Custom Word, expand the notes with the complete spell and ability text and prepare **Character Abilities** before rendering. It follows the bundled `Appendix Template Extended.docx` section structure and includes the applicable species, background, class and subclass features, feats, magic items, spell details and sources, and any confirmed full backstory.
+
+If the template reveals an overlooked decision, leave the affected field blank and offer help afterward. Update the running notes first when the player confirms additional character information.
 
 Save a **Character Sheet Format** section in the Character Notes Markdown. Record the chosen layout (Default, Extended, Fancy, Dynamic, or Custom), output type (PDF or Word), and base design (Classic, Modern, or custom) when applicable. For a custom export, also record the template filename or reference. If the choice is still open, mark it pending. Update and save the versioned Markdown before rendering once the format is resolved, including when it was supplied at the start or resolved by a default. If the player requests multiple formats, record each one separately.
 
@@ -75,7 +88,7 @@ For a later export, use the saved format associated with the sheet being regener
 
 Use the [Character Notes Markdown template](assets/templates/Character%20Notes%20Template.md) for the structured character data block. Keep confirmed prose beside the JSON, especially spell text and full backstory. Keep layout and rules edition separate.
 
-Before rendering a final export, reopen both drafts and verify that the required entries are present, the shared facts agree, and derived values follow the confirmed choices and rules. Keep unresolved decisions and their dependent values blank in the initial PDF draft. Resolve them before calling the build final. Leave skipped optional details blank or omit their sections as appropriate. An explicitly requested draft export may show pending fields clearly.
+Before rendering a final export, reopen the notes (and Character Abilities, when the format needs it) and verify that the required entries are present, the shared facts agree, and derived values follow the confirmed choices and rules. Keep unresolved decisions and their dependent values blank in the initial PDF draft. Resolve them before calling the build final. Leave skipped optional details blank or omit their sections as appropriate. An explicitly requested draft export may show pending fields clearly.
 
 ## Detailed spells
 
@@ -89,7 +102,7 @@ For an extended sheet, use the [spell detail instructions](assets/templates/READ
 4. Calculate stats from verified mechanics. Check each modifier against its base value and applicable bonuses, reconcile class levels with total level, and verify proficiency, equipment, and spells for the selected build. Keep conditional modifiers alongside their trigger. If recreating or advancing a sheet, preserve live trackers unless the user directs a reset.
 5. **Full Backstory** is optional. Omit its heading and field from the generated appendix if the player has supplied no backstory. When confirmed backstory is available, keep the full text under **Full Backstory** in the editable appendix and generate a concise, faithful summary in the **Backstory** section of the main character sheet. Fit the summary to the available space.
 6. Deliver the requested files and any related revisions using the file handling workflow for the current environment. When creating or updating character notes, also prepare the [separate Character Abilities appendix source](references/file-management.md#character-abilities-appendix-source).
-7. Check the generated sheet against the player’s confirmed choices. For the initial export, use the stage 5 template to review applicable blanks and save the remaining questions. Correct any population errors before asking the player, and resolve required gaps before delivering a final sheet. Leave skipped optional fields blank. Include player questions, DM questions, and other review feedback in chat as they arise. Use the [character feedback workflow](references/file-management.md#character-feedback) to track open questions internally and provide a Word copy on request. Repeat until all required information is collected.
+7. Check the generated sheet against the player’s confirmed choices. After the player has seen the first draft, use the stage 5 template to review applicable blanks and record the remaining questions in the running notes. Correct any population errors before asking the player, and resolve required gaps before delivering a final sheet. Leave skipped optional fields blank. Include player questions, DM questions, and other review feedback in chat as they arise. Use the [character feedback workflow](references/file-management.md#character-feedback) to track open questions internally and provide a Word copy on request. Repeat until all required information is collected.
 
 # Templates and downloads
 
@@ -104,7 +117,7 @@ Use a distinct filename if a saved copy with the same name already exists.
 
 ## Template selection
 
-After saving the [character content drafts](#draft-and-verify-character-content) and resolving required character decisions, show the five layout choices below when the player has yet to choose an export. Ask about a variant only when it affects delivery and the request has no default variant. For a request that says only “Custom,” ask whether the player wants Word or PDF.
+At the end of Stage 4, before the [first draft](#first-draft), show the five layout choices below when the player has yet to choose an export. Ask about a variant only when it affects delivery and the request has no default variant. For a request that says only “Custom,” ask whether the player wants Word or PDF.
 
 Skip the table and template confirmation when the request or saved Character Sheet Format already identifies the requested layout and variant.
 
@@ -157,7 +170,7 @@ A wholly empty or redundant page may be omitted from the final PDF if it contain
 
 ## Verify the base PDF
 
-Use the [PDF field JSON workflow](references/pdf-field-draft.md) after the player makes their character selections and the PDF format is selected. Save a separate field JSON for each selected layout and render the first PDF draft from it. Use stage 5 after rendering and follow the [notes revision script workflow](references/pdf-field-draft.md#generate-the-next-character-notes-draft) to generate revised Markdown from the initial notes and confirmed answers.
+Use the [PDF field JSON workflow](references/pdf-field-draft.md) after the player makes their character selections and the PDF format is selected. Save a separate field JSON for each selected layout and render the first PDF draft from it. Use stage 5 after the player has seen the first draft and follow the [notes revision script workflow](references/pdf-field-draft.md#generate-the-next-character-notes-draft) to generate revised Markdown from the initial notes and confirmed answers.
 
 Use the filled base for the chosen appendix workflow. For an Extended PDF, complete the model-assisted field JSON workflow, then run `python3 scripts/append_sheet_notes.py NOTES.md BASE.pdf FINAL.pdf --editable --field-json FIELDS.json`. Use `Appendix Template Extended.pdf` as the visual reference for the appendix. Do not produce an Extended PDF without the model-generated field draft. For Dynamic PDFs, use `python3 scripts/append_sheet_notes.py NOTES.md BASE.pdf FINAL.pdf`.
 

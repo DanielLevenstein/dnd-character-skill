@@ -38,7 +38,7 @@ In hosted chat sessions replace `output/` with the session’s writable output r
 | `output/character_notes/drafts/$FILE_STEM_$VERSION_NUMBER.$EXTENSION`                | Numbered character note and abilities drafts.          |
 | `output/character_notes/$CHARACTER_NAME Character Notes.docx`             | Latest editable character notes in `.docx` format                |
 | `output/character_notes/$CHARACTER_NAME Character Abilities.docx`         | Editable source for the extended sheet appendix in `docx` format |
-| `output/character_notes/$CHARACTER_NAME Questions_vN.md` | Player-visible follow-up questions for stage N, updated as answers arrive. |
+| `output/character_notes/$CHARACTER_NAME Character Notes.md` | Running Character Notes, updated in place during creation, with the questions and answers log for every stage. |
 | `output/character_sheets/$CHARACTER_NAME Character Sheet - $LAYOUT.pdf` | Fillable PDF for a named layout. |
 | `output/character_sheets/*.docx` | Final Word character sheet exports, including a notes or abilities document when it is the requested sheet. |
 | `output/.logs/*.log` | Character creation and export logs. |
@@ -64,7 +64,7 @@ When revising a character, carry forward player edits to the appendix and update
 
 Give the player actionable feedback directly in chat as it arises. Group open questions by who can answer them. Clearly identify what needs a DM ruling and which character choices or calculations it affects.
 
-Use the stage-specific questions files during character creation. For consolidated review feedback, keep one Markdown record per character. In standalone projects, use `output/character_notes/$CHARACTER_NAME Character Feedback.md`.
+Use the running Character Notes file during character creation. For consolidated review feedback, keep one Markdown record per character. In standalone projects, use `output/character_notes/$CHARACTER_NAME Character Feedback.md`.
 In hosted chat sessions, use the same filename in the session’s `character_notes/` directory. Update the record as questions are answered so it reflects what is still open.
 
 When the player asks for a Word copy, convert the current record to `$CHARACTER_NAME Character Feedback.docx` and provide a download link. Keep the Markdown file as the source.
