@@ -11,7 +11,7 @@ For the **Extended** layout, reproduce each approved spell and character ability
 ## Choose the PDF layout
 
 - **Fancy Classic and Fancy Modern.** Use `Character Template Fancy.v3.pdf` and the [fillable appendix workflow](editable-appendix.md). Use the Classic or Modern base design selected through the [template selection workflow](../SKILL.md#template-selection).
-- **Extended PDF.** Use the base design resolved through the [template selection workflow](../SKILL.md#template-selection). Convert the complete current Character Abilities DOCX to PDF with LibreOffice, then append those pages to the finalized base sheet. Use `Appendix Template Extended.pdf` as the visual fallback if LibreOffice is unavailable: render the full approved content with PDF tools using its typography, spacing, and section layout, adding continuation pages as needed. The no-model export is a non-editable appendix. Produce an editable Extended appendix only after completing the model-assisted field JSON workflow; use `--editable --field-json FIELDS.json` with the appendix script.
+- **Extended PDF.** Use the base design resolved through the [template selection workflow](../SKILL.md#template-selection). Use `Appendix Template Extended.pdf` as the visual reference for typography, spacing, and section layout. Complete the model-assisted field JSON workflow first, then render the full approved content as an editable appendix with `--editable --field-json FIELDS.json`, adding continuation pages as needed. Append the pages to the finalized base sheet.
 - **Dynamic PDF.** Use the same base layout selection as Fancy PDF. Use `Appendix Template Dynamic.pdf` as the visual reference for the abilities and backstory pages. Insert the [Dynamic spell pages](dynamic-spells.md) between them when applicable. Preserve the base sheet and spell tracker form fields.
 - **Custom.** When the player attaches a PDF appendix template in chat or names one in the project’s `input/rules/templates/`, use its page dimensions and visual style. Preserve editable fields in fillable custom templates. For static templates, render fresh appendix pages from the Word source. Keep the supplied PDF intact.
 
@@ -21,9 +21,7 @@ If a requested Fancy or custom layout cannot be used, explain why and offer Exte
 
 ## Render, verify, and publish
 
-For a non-editable Extended PDF, run `python3 scripts/append_sheet_notes.py NOTES.md BASE.pdf FINAL.pdf [--word-source CHARACTER_ABILITIES.docx]` from the skill directory with the approved structured notes and filled base. This converts the complete Word source through LibreOffice before merging it with the base. If LibreOffice is unavailable, use `Appendix Template Extended.pdf` and PDF tools to render the full content and continuation pages.
-
-For an editable Extended PDF, first complete the model-assisted field JSON workflow and run `python3 scripts/append_sheet_notes.py NOTES.md BASE.pdf FINAL.pdf --editable --field-json FIELDS.json`. This produces editable appendix fields; do not use this option without the model-generated field draft. Keep existing base and slot tracker fields interactive.
+For an Extended PDF, first complete the model-assisted field JSON workflow and run `python3 scripts/append_sheet_notes.py NOTES.md BASE.pdf FINAL.pdf --editable --field-json FIELDS.json`. This produces editable appendix fields; do not use this option without the model-generated field draft. Keep existing base and slot tracker fields interactive.
 
 For Dynamic PDFs, run `python3 scripts/append_sheet_notes.py NOTES.md BASE.pdf FINAL.pdf`. Verify that appendix and tracker edits survive reopening and that saved field text remains visible.
 

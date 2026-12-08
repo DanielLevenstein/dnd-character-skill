@@ -86,6 +86,11 @@ def spell_entries(note):
             yield heading, spell_level, rules, source_lines
 
 
+def weapon_lines(note):
+    """Return (name, bonus) for each weapon bullet such as '- Dagger: +5 to hit, ...' in the notes."""
+    return re.findall(r"^\s*[-*]\s+([^:\n]+?):\s*([+-]\d+) to hit\b", note, re.MULTILINE)
+
+
 def template_path(base):
     return TEMPLATES / f"dnd-5e-{TEMPLATE_NAMES[base]}-character-sheet-fillable.pdf"
 
@@ -109,11 +114,32 @@ def values_from_notes(data, note):
         "pb": "proficiency_bonus", "init": "initiative", "passive": "passive_perception",
         "summary": "backstory", "gear": "equipment", "gp": "coins_gp", "sp": "coins_sp",
         "casting": "spellcasting_ability", "dc": "spell_save_dc", "attack": "spell_attack_bonus",
+        "temp_hp": "hit_points_temporary", "cp": "coins_cp", "ep": "coins_ep", "pp": "coins_pp",
+        "alignment": "alignment", "player": "player_name", "appearance": "appearance",
+        "traits": "personality_traits", "ideals": "ideals", "bonds": "bonds", "flaws": "flaws",
+        "allies": "allies_and_organizations", "treasure": "treasure", "age": "age", "height": "height",
+        "weight": "weight", "eyes": "eyes", "skin": "skin", "hair": "hair", "faction": "faction_name",
+        "extra_features": "additional_features_and_traits",
     }
     values = {target: data[key] for key, target in keys.items() if data.get(key) is not None}
     for key in ("initiative", "proficiency_bonus", "spell_attack_bonus"):
         if isinstance(values.get(key), int):
             values[key] = f"{values[key]:+d}"
+    if data.get("inspiration") is not None:
+        values["inspiration" if base == "Classic" else "heroic_inspiration"] = (
+            ("1" if data["inspiration"] else "0") if base == "Classic" else bool(data["inspiration"]))
+    if data.get("death_saves") is not None:
+        successes, failures = data["death_saves"]
+        for box in range(1, 4):
+            values[f"death_save_success_{box}"] = box <= successes
+            values[f"death_save_failure_{box}"] = box <= failures
+    if data.get("attuned") is not None:
+        items = list(data["attuned"])[:3]
+        for box in range(1, 4):
+            item, active = items[box - 1] if box <= len(items) else (None, False)
+            if item:
+                values[f"attuned_item_{box}"] = item
+            values[f"attuned_item_{box}_active"] = bool(active)
     if data.get("hp") is not None:
         current = data.get("current_hp")
         values["hit_points_current"] = data["hp"] if current is None else current
@@ -126,6 +152,11 @@ def values_from_notes(data, note):
             values.update(character_class=data["cls"], level=data["level"], subclass=data.get("sub"))
         if data.get("hd"):
             values["hit_dice_total"] = f'{data["level"]}{data["hd"]}'
+            if data.get("hd_spent") is not None:
+                if base == "Classic":
+                    values["hit_dice_remaining"] = f'{data["level"] - data["hd_spent"]}{data["hd"]}'
+                else:
+                    values["hit_dice_spent"] = data["hd_spent"]
     for label, key in (("score", "scores"), ("modifier", "mods"), ("save", "save_mods")):
         entries = data.get(key)
         if entries is None and label == "modifier" and data.get("scores"):
@@ -145,7 +176,10 @@ def values_from_notes(data, note):
     if base == "Classic":
         if data.get("summary"):
             values["background_character_name"] = data["name"]
-        if combined := "\n".join(str(data[k]) for k in ("arms", "tools", "langs") if data.get(k)):
+        armor = ", ".join(training for index, training in enumerate(("Shields", "Light", "Medium", "Heavy"), 12)
+                          if index in (data.get("armor") or []))
+        lines = [f"Armor: {armor}" if armor else None, *(str(data[k]) for k in ("arms", "tools", "langs") if data.get(k))]
+        if combined := "\n".join(line for line in lines if line):
             values["proficiencies_and_languages"] = combined
         if combined := "\n".join(data[k] for k in features if data.get(k)):
             values["features_and_traits"] = combined
@@ -155,12 +189,22 @@ def values_from_notes(data, note):
                                "weapon_proficiencies", "tool_proficiencies", "languages"), strict=True):
             if data.get(key):
                 values[field] = data[key]
+        if data.get("shield") is not None:
+            values["shield_equipped"] = bool(data["shield"])
         if "armor" in data:
             values.update({f"armor_training_{training}": index in data["armor"]
                            for index, training in enumerate(("shields", "light", "medium", "heavy"), 12)})
-    for idx, row in enumerate((data.get("attacks") or [])[:3 if base == "Classic" else 6], 1):
+    attacks = data.get("attacks") or []
+    rows = 3 if base == "Classic" else 6
+    for idx, row in enumerate(attacks[:rows], 1):
         for field, value in zip(("name", "bonus", "damage", "notes"), row):
             values[f"attack_{idx}_{field}"] = value
+    if base == "Classic":
+        # The Classic attack rows have no notes column: keep notes and extra rows in the box below them.
+        lines = [f"{row[0]}: {row[3]}" for row in attacks[:rows] if len(row) > 3 and row[3]]
+        lines += [", ".join(str(part) for part in row if part) for row in attacks[rows:]]
+        if lines:
+            values["attacks_and_spellcasting"] = "\n".join(lines)
     if data.get("casting"):
         if base == "Classic" and data.get("cls"):
             values["spellcasting_class"] = data["cls"]
@@ -168,13 +212,21 @@ def values_from_notes(data, note):
             values["spellcasting_modifier"] = f'{data["attack"] - data["pb"]:+d}'
         for level, total in enumerate((data.get("slots") or []), 1):
             values[f"spell_slots_{level}_total"] = total
+        for level, used in enumerate((data.get("slots_used") or []), 1):
+            if base == "Classic":
+                values[f"spell_slots_{level}_expended"] = used
+            else:
+                values.update({f"spell_slots_{level}_expended_{box}": box <= used for box in range(1, 5)})
         rows = {}
+        prepared = data.get("prepared")
         for index, (name, level, text, _) in enumerate(spell_entries(note), 1):
             if base == "Classic":
                 if level is None:
                     continue
                 rows[level] = row = rows.get(level, 0) + 1
                 values[f"spell_level_{level}_{row:02}_name"] = name
+                if level and prepared is not None:
+                    values[f"spell_level_{level}_{row:02}_prepared"] = name in prepared
             else:
                 prefix = f"spell_{index:02}_"
                 metadata = [part.strip() for part in text.splitlines()[0].split("|")]
@@ -186,7 +238,12 @@ def values_from_notes(data, note):
                                    prefix + "range": metadata[2],
                                    prefix + "ritual": "ritual" in timing.casefold(),
                                    prefix + "material": bool(re.search(r"\bM\b", metadata[3])),
-                                   prefix + "concentration": "concentration" in metadata[4].casefold()})
+                                   prefix + "concentration": "concentration" in metadata[4].casefold(),
+                                   prefix + "notes": re.sub(r"^concentration,\s*", "", metadata[4], flags=re.I)})
+    # Retain approved widget-specific entries when rendering this layout again.
+    for key, value in data.get("reviewed_pdf_fields", {}).get(data["layout"], {}).items():
+        if values.get(key) is None:
+            values[key] = value
     names = field_names(base)
     return {key: value for key, value in values.items() if key in names and value is not None}
 
@@ -235,6 +292,9 @@ def missing_fields(data, note, values):
     story = section(note, "Full Backstory")
     if story and not story.casefold().startswith("no backstory"):
         required.add("backstory")
+    # Weapons recorded in the notes must reach the attack rows, not only the prose.
+    for index in range(1, min(len(weapon_lines(note)), 3 if base == "Classic" else 6) + 1):
+        required |= {f"attack_{index}_{part}" for part in ("name", "bonus", "damage")}
     return required - values.keys()
 
 
@@ -249,7 +309,7 @@ def fill(base, values, destination, *, casting=False):
         if base == "Classic":
             if not casting and not any(key.startswith(("spell_level_", "spell_slots_")) for key in values):
                 doc.delete_page(2)
-            if not any(values.get(key) for key in ("backstory", "age", "height", "weight", "eyes",
+            if not any(values.get(key) for key in ("backstory", "appearance", "age", "height", "weight", "eyes",
                                                   "skin", "hair", "allies_and_organizations", "faction_name",
                                                   "additional_features_and_traits", "treasure")):
                 doc.delete_page(1)

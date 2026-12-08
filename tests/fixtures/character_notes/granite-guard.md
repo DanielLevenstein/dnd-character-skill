@@ -24,7 +24,67 @@ Export one Default Modern PDF. Put a short backstory summary in the base sheet's
   "scores": [18, 10, 16, 8, 13, 10],
   "ac": 19,
   "hp": 52,
-  "backstory_marker": "Bell Stair"
+  "current_hp": 52,
+  "init": 0,
+  "passive": 13,
+  "xp": 2700,
+  "shield": true,
+  "langs": "Common, Dwarvish, Goblin",
+  "gear": "Chain mail, shield, longsword, handaxe, two javelins, dungeoneer's pack, dice set, traveler's clothes.",
+  "gp": 84,
+  "sp": 9,
+  "attacks": [
+    [
+      "Longsword",
+      "+6",
+      "1d8+4 slashing",
+      "Versatile (1d10+4); Sap"
+    ],
+    [
+      "Handaxe",
+      "+6",
+      "1d6+4 slashing",
+      "Thrown 20/60 ft.; Vex"
+    ],
+    [
+      "Javelin",
+      "+6",
+      "1d6+4 piercing",
+      "Thrown 30/120 ft.; Slow"
+    ]
+  ],
+  "traits": "Rests a palm on the wall to count footsteps. Runs a thumb over the shield's eleven notches on unfamiliar stairs.",
+  "ideals": "Nobody is left below the gate.",
+  "bonds": "The quarry workers who notched their replacement shield, and the Bell Stair watch.",
+  "flaws": "Loses at dice, and keeps playing anyway.",
+  "summary": "Granite learned to read the Bell Stair by touch. When its landing collapsed, they braced a rail with their shield and counted three quarry workers up to safety, earning a replacement shield with eleven notches. Granite now escorts parties through tunnels and old forts.",
+  "species_text": "Darkvision 120 ft. Dwarven Resilience. Dwarven Toughness. Stonecunning.",
+  "class_text": "Fighting Style: Defense. Second Wind (three uses, heal 1d10 + 4). Tactical Mind. Action Surge. Weapon Mastery: longsword (Sap), handaxe (Vex), javelin (Slow).",
+  "sub_text": "Improved Critical (19-20). Remarkable Athlete: Advantage on Initiative and Athletics checks; after a critical hit, move up to half Speed without provoking opportunity attacks.",
+  "feat": "Savage Attacker. Tough.",
+  "bg_text": "Soldier: Athletics, Intimidation, dice set, Savage Attacker.",
+  "backstory_marker": "Bell Stair",
+  "cp": 0,
+  "ep": 0,
+  "pp": 0,
+  "death_saves": [
+    0,
+    0
+  ],
+  "player": "Test Player",
+  "alignment": "Lawful Good",
+  "inspiration": false,
+  "age": "112",
+  "height": "4 ft. 5 in.",
+  "weight": "170 lb.",
+  "eyes": "Dark gray",
+  "skin": "Ruddy brown",
+  "hair": "Black, braided",
+  "allies": "The Bell Stair watch, and the three quarry workers Granite brought up the stair.",
+  "faction": "Bell Stair watch",
+  "extra_features": "Takes escort work through tunnels and old forts. Counts heads at every stop.",
+  "treasure": "Replacement shield with eleven notches cut inside the rim, a gift from the quarry workers.",
+  "appearance": "Stocky dwarf with ruddy brown skin and a braided black beard, in chain mail with a notched shield on one arm."
 }
 ```
 
@@ -45,6 +105,29 @@ Export one Default Modern PDF. Put a short backstory summary in the base sheet's
 - Darkvision 120 ft.; Dwarven Resilience, Dwarven Toughness, and Stonecunning.
 - Savage Attacker and Tough.
 - Chain mail, shield, longsword, handaxe, two javelins, dungeoneer's pack, dice set, traveler's clothes, 9 SP, and 84 GP.
+
+## Sheet details
+
+Table and tracker details for the remaining sheet fields. Keep these in sync with the JSON above.
+
+- Copper: 0
+- Electrum: 0
+- Platinum: 0
+- Death saves (successes, failures): 0, 0
+- Player: Test Player
+- Alignment: Lawful Good
+- Inspiration: no
+- Age: 112
+- Height: 4 ft. 5 in.
+- Weight: 170 lb.
+- Eyes: Dark gray
+- Skin: Ruddy brown
+- Hair: Black, braided
+- Appearance: Stocky dwarf with ruddy brown skin and a braided black beard, in chain mail with a notched shield on one arm.
+- Allies and organizations: The Bell Stair watch, and the three quarry workers Granite brought up the stair.
+- Faction: Bell Stair watch
+- Additional features and traits: Takes escort work through tunnels and old forts. Counts heads at every stop.
+- Treasure: Replacement shield with eleven notches cut inside the rim, a gift from the quarry workers.
 
 ## Spellcasting
 

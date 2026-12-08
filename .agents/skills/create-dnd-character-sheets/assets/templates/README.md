@@ -32,7 +32,7 @@ Use this editable Word layout when the player wants character notes in place of 
 
 ## `Appendix Template Extended.pdf`
 
-Use this PDF as the visual fallback when LibreOffice is unavailable for a fresh Extended appendix. Include every approved spell and ability entry in full, matching its typography and section layout; use continuation pages for overflow. Use the current Character Abilities document for the content and `Appendix Template Extended.docx` to create that source when needed. When LibreOffice is available, convert the complete Character Abilities DOCX to PDF instead of re-rendering its text.
+Use this PDF as the visual reference when rendering a fresh Extended appendix. Include every approved spell and ability entry in full, matching its typography and section layout; use continuation pages for overflow. Use the current Character Abilities document for the content and `Appendix Template Extended.docx` to create that source when needed.
 
 ## `Character Template Fancy.v3.pdf`
 

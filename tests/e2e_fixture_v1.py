@@ -25,6 +25,7 @@ sys.path.insert(0, str(ROOT / ".agents/skills/create-dnd-character-sheets/script
 from append_sheet_notes import append_appendix
 from fill_base_sheet import (
     base_for,
+    blank_fields,
     field_template,
     fill,
     load_notes,
@@ -33,7 +34,11 @@ from fill_base_sheet import (
     section,
     spell_entries,
     template_path,
+    weapon_lines,
 )
+
+# Rows the exporter fills from the notes' spell entries, and play-state trackers left for the player.
+UNREQUESTED = re.compile(r"spell_level_\d_\d+_\w+|spell_\d+_\w+|spell_slots_\d_expended.*|death_save_.*|appendix_.*")
 
 
 def normalized(text):
@@ -116,6 +121,9 @@ def ollama_endpoint(value):
 def requested_fields(data, note, template):
     seeded = {name: value for name, value in template["fields"].items() if value is not None}
     missing = missing_fields(data, note, seeded)
+    # Ask for every other blank field too, so details recorded only in the prose reach the PDF.
+    missing |= {name for name, value in template["fields"].items()
+                if value is None and not UNREQUESTED.fullmatch(name)}
     if data["layout"].startswith("Extended"):
         missing = {
             name for name in missing if not re.fullmatch(r"spell_\d+_level", name)
@@ -151,6 +159,9 @@ def _validate_model_fields(result, requested):
             validated[name] = value
         elif isinstance(value, bool) or not isinstance(value, (str, int, float)):
             raise ValueError(f"Ollama returned an invalid text value for {name}.")
+        elif isinstance(value, str) and value.strip().casefold() in {"text", "string", "number", "boolean", "null", "none", "n/a"}:
+            # The model echoed the field type or a placeholder instead of a value.
+            validated[name] = None
         else:
             validated[name] = value
     return validated
@@ -206,7 +217,7 @@ def run_ollama(url, model, timeout, num_ctx, note, requested, log_path):
         "messages": messages,
         "stream": False,
         "format": schema,
-        "options": {"temperature": 0, "num_ctx": num_ctx, "num_predict": 2048},
+        "options": {"temperature": 0, "num_ctx": num_ctx, "num_predict": 8192},
     }
     log_path.write_text(
         f"model: {model}\nendpoint: {endpoint}\n"
@@ -286,6 +297,11 @@ def validate_pdf(path, data, note):
         for page in pages:
             page.get_pixmap()
 
+        filled = normalized(" ".join(str(widget.field_value or "") for _, widget in widgets.values()))
+        for weapon, bonus in weapon_lines(note):
+            if normalized(weapon) not in filled:
+                raise ValueError(f"Weapon {weapon!r} from the notes is missing from the PDF fields.")
+
         if not data["layout"].startswith("Default"):
             story = section(note, "Full Backstory")
             if story and not story.casefold().startswith("no backstory"):
@@ -319,6 +335,37 @@ def validate_pdf(path, data, note):
                         )
 
 
+def unexplained_blanks(data, note, values, pdf_path):
+    """Blank fields on the exported base pages that the fixture notes give no data for."""
+    attacks = len(data.get("attacks") or [])
+    spells = list(spell_entries(note)) if data.get("casting") else []
+    per_level = {}
+    for _, level, _, _ in spells:
+        per_level[level] = per_level.get(level, 0) + 1
+    slots = data.get("slots") or []
+
+    def explained(name):
+        if match := re.fullmatch(r"attack_(\d)_\w+", name):
+            return int(match[1]) > attacks
+        if not data.get("casting") and re.match(r"spell", name):
+            return True  # The notes record no spellcasting.
+        if match := re.fullmatch(r"attuned_item_(\d)", name):
+            return "attuned" in data and int(match[1]) > len(data["attuned"])  # Unused attunement slot.
+        if not data.get("sub") and name.startswith("subclass"):
+            return True  # No subclass at this level.
+        if match := re.fullmatch(r"spell_(\d\d)_\w+", name):
+            return int(match[1]) > len(spells)
+        if match := re.fullmatch(r"spell_level_(\d)_(\d\d)_\w+", name):
+            return int(match[2]) > per_level.get(int(match[1]), 0)
+        if match := re.fullmatch(r"spell_slots_(\d)_(?:total|expended)(?:_(\d))?", name):
+            total = slots[int(match[1]) - 1] if int(match[1]) <= len(slots) else 0
+            return total == 0 or (match[2] is not None and int(match[2]) > total)
+        return False
+
+    return [name for name in blank_fields(pdf_path, values) if not explained(name)]
+
+
+
 def run_fixture(args, fixture, workspace, log_path):
     data, note = load_notes(fixture)
     template = field_template(data, note)
@@ -343,6 +390,8 @@ def run_fixture(args, fixture, workspace, log_path):
     base = workspace / "base.pdf"
     candidate = workspace / "character-sheet.pdf"
     fill(base_for(data), values, base, casting=bool(data.get("casting")))
+    if blanks := unexplained_blanks(data, note, values, base):
+        raise ValueError(f"PDF fields without fixture data: {', '.join(blanks)}")
     append_appendix(
         base,
         candidate,
