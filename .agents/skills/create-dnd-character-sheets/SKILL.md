@@ -98,7 +98,9 @@ If the template reveals an overlooked decision, leave the affected field blank a
 
 Save a **Character Sheet Format** section in the Character Notes Markdown. Record the chosen layout (Default, Extended, Fancy, Dynamic, or Custom), output type (PDF or Word), and base design (Classic, Modern, or custom) when applicable. Set the JSON `layout` to one of the exact names listed under [Generated files](#generated-files), with the layout first and the base second (`Fancy Classic`, never `Classic Fancy`). The scripts reject any other value. For a custom export, also record the template filename or reference. If the choice is still open, mark it pending. Update and save the versioned Markdown before rendering once the format is resolved, including when it was supplied at the start or resolved by a default. If the player requests multiple formats, record each one separately.
 
-For a later export, use the saved format associated with the sheet being regenerated, or the single recorded format for an unqualified export. Apply any explicit format override for the current request and record the resulting choice in the new notes revision. For older notes, recover the existing sheet’s layout when possible.
+For a later export, use the saved format associated with the sheet being regenerated, or the single recorded format for an unqualified export. Apply any explicit format override for the current request and record the resulting choice in the new notes revision.
+
+When the player changes layout, update the **Character Sheet Format** section and the JSON `layout` together in the new notes revision before rendering; the scripts reject notes where the two disagree. Seed a fresh field JSON for the new layout and name the PDF after the new layout. Never reuse the previous layout's field JSON, appendix spec, or draft PDF, even though the character keeps the same name. For older notes, recover the existing sheet’s layout when possible.
 
 Keep confirmed prose in the Markdown, including spell text and full backstory. Save each numbered JSON companion in the drafts folder's `.json` subfolder. Keep layout and rules edition separate.
 

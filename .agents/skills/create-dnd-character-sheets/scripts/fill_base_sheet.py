@@ -60,7 +60,33 @@ def load_notes(path):
     if not isinstance(data, dict) or not {"name", "layout", "ac"} <= data.keys():
         raise ValueError("Character data must include name, layout, and ac.")
     check_layout(data["layout"])
+    check_recorded_format(data["layout"], note)
     return data, note
+
+
+def check_recorded_format(layout, note):
+    """The notes' Character Sheet Format section and the JSON layout must name the same export.
+
+    A changed layout must be updated in both places, so a stale value can't render under the
+    other one's filename. Notes recording several formats, or none, are not checked.
+    """
+    match = re.search(r"^## Character Sheet Format[ \t]*\n(.*?)(?=^## |\Z)", note, re.MULTILINE | re.DOTALL)
+    if not match:
+        return
+    recorded = {key.casefold(): value.strip() for key, value in
+                re.findall(r"^\s*[-*]\s*(Layout|Base):\s*(.+)$", match[1], re.MULTILINE)}
+    if len(re.findall(r"^\s*[-*]\s*Layout:", match[1], re.MULTILINE)) != 1:
+        return
+    style, _, base = layout.partition(" ")
+    wanted = recorded["layout"].split()[0].casefold()
+    if wanted == "pending":
+        return
+    if style.casefold() != wanted or (base and recorded.get("base", base).casefold() != base.casefold()):
+        raise ValueError(
+            f'The notes record Layout {recorded["layout"]!r}'
+            + (f', Base {recorded["base"]!r}' if "base" in recorded else "")
+            + f" but the JSON layout is {layout!r}. Update both to the player's current choice."
+        )
 
 
 def check_layout(layout):
