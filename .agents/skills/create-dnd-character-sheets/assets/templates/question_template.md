@@ -10,9 +10,9 @@ Start with the player's request, existing sheet, and campaign notes. Ask only th
 - If multiclassing, which class did you start in and in what order did you take later levels?
 - Which campaign ruling applies to [specific choice]? Ask about conflicting editions, allowed sources or homebrew, score generation, HP, or starting gear rules when they affect the next choice. Use the skill's edition default when no edition is specified.
 - Which species and background fit the concept?
-- How do you want to assign the agreed rolls, array, or point-buy scores?
+- For a new character or a requested ability-score rebuild, how do you want to assign the agreed rolls, array, or point-buy scores? For an imported character, carry forward confirmed final scores and ask for their breakdown only when the requested change or audit depends on it.
 
-Ask which rulebooks and sources the campaign allows before offering options outside the edition's free rules, including backgrounds, feats, and subclasses. Resolve campaign prerequisites and the class and level before asking about dependent choices.
+Apply the skill’s [default sources](../../SKILL.md#references). Ask about additional source permissions only when they affect a choice and the campaign’s approval is unclear. Resolve campaign prerequisites and the class and level before asking about dependent choices.
 
 ## Stage 2 Spells and character abilities
 
@@ -35,6 +35,7 @@ If the player wants to develop a backstory, build on their confirmed background.
 ## Stage 4 Starting equipment and sheet format
 
 - Which starting equipment or purchases do you want, and what will you equip? Ask about magic items and attunement when applicable.
+- For weapons with different one- and two-handed damage, list both confirmed modes as separate attacks when useful. If space or the equipped grip is unclear, ask: “Do you use the [weapon] one-handed, two-handed, or should I list both?”
 - Check that every weapon with a chosen Weapon Mastery is owned or affordable. If not, say so and offer to adjust the gear or the mastery.
 
 - Which format do you want for the sheet? Show the skill's template selection table and explain briefly what each layout adds. Use Default Modern if the player has no preference. For a custom PDF, ask the player to upload the template.

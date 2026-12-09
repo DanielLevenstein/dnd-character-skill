@@ -7,6 +7,10 @@
   "level": null,
   "bg": null,
   "scores": null,
+  "ability_score_history": {
+    "base_scores": null,
+    "increases": null
+  },
   "save_mods": null,
   "skill_mods": null,
   "saves": null,
@@ -31,5 +35,18 @@
   "casting": null,
   "dc": null,
   "attack": null,
-  "slots": null
+  "slots": null,
+  "calculation_inputs": {
+    "class_levels": null,
+    "saving_throws": null,
+    "skill_checks": null,
+    "initiative": null,
+    "passive_perception": null,
+    "armor_class": null,
+    "hit_points": null,
+    "spellcasting": null,
+    "attack_profiles": null,
+    "spell_slots": null,
+    "walking_speed": null
+  }
 }

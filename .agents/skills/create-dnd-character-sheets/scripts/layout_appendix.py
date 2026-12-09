@@ -12,7 +12,7 @@ Spec JSON:
   "name": "Character Name",
   "template": "dynamic" | "extended",
   "base": "modern" | "classic",            # Dynamic spell pages follow the base design
-  "auto_paginate": false,                  # fallback for tests: split full-width sections by paragraph
+  "auto_paginate": false,                  # also paginate sections without named spells
   "pages": [
     {"kind": "abilities" | "spells" | "text",
      "title": "Character Abilities",
@@ -22,7 +22,8 @@ Spec JSON:
         "column": "left" | "right" | "full",    # dynamic only; default full
         "style": "band" | "subheading",          # extended only; default band
         "size": 9.5,                             # optional body font size (min 7)
-        "slots": {"total": 1, "expended": 0}}    # optional editable slot pair
+        "slots": {"total": 1, "expended": 0},    # optional editable slot pair
+        "spell_names": ["Fire Bolt"]}           # spell heading lines in this text
      ]}
   ]
 }
@@ -31,10 +32,12 @@ Spec JSON:
 import argparse
 import json
 from pathlib import Path
+import re
 
 import pymupdf as pdf
 
 from normalize_classic_fields import register_widgets
+from pdf_spell_names import bold_spell_lines, is_spell_name_field
 
 TEMPLATES = Path(__file__).resolve().parents[1] / "assets/templates"
 DYNAMIC = TEMPLATES / "Appendix Template Dynamic.pdf"
@@ -68,11 +71,36 @@ def text_height(text, size, width):
     return lines * size * LEADING + 4
 
 
+def appendix_height(text, size, width):
+    # Reserve one blank line when an editor redraws the editable body.
+    return text_height(text, size, width - 6) + size * LEADING
+
+
+def pagination_blocks(section, width, room):
+    text = section["text"]
+    spell_names = section.get("spell_names")
+    if spell_names:
+        # A spell can contain multiple blank-line-separated paragraphs.
+        text = text.strip()
+        heading = "|".join(re.escape(name) for name in spell_names)
+        matches = list(re.finditer(rf"^(?:{heading})$", text, re.MULTILINE))
+        if {match[0] for match in matches} != set(spell_names) or matches[0].start() != 0:
+            raise ValueError("List each spell name on its own line at the start of its entry.")
+        boundaries = [match.start() for match in matches] + [len(text)]
+        return [text[start:end].strip("\n") for start, end in zip(boundaries, boundaries[1:])]
+
+    blocks = []
+    for paragraph in text.split("\n\n"):
+        blocks.extend(paragraph.split("\n") if appendix_height(paragraph, 9.5, width) > room else [paragraph])
+    return blocks
+
+
 class Writer:
     def __init__(self, document, spec):
         self.doc, self.spec, self.count = document, spec, 0
 
-    def field(self, page, rect, value, size, bold=False, multiline=True, align=0, color=INK):
+    def field(self, page, rect, value, size, bold=False, multiline=True, align=0, color=INK,
+              label=None, spell_names=()):
         self.count += 1
         widget = pdf.Widget()
         widget.field_type = pdf.PDF_WIDGET_TYPE_TEXT
@@ -87,17 +115,33 @@ class Writer:
         widget.text_format = align
         if multiline:
             widget.field_flags = pdf.PDF_TX_FIELD_IS_MULTILINE
-        page.add_widget(widget)
+        annotation = page.add_widget(widget)
+        if label and widget.field_value:
+            widget = page.load_widget(annotation.xref)
+            expected = "".join(widget.field_value.split())
+            while "".join(page.get_textbox(rect).split()) != expected:
+                if widget.text_fontsize <= MIN_SIZE:
+                    raise Overflow(
+                        f"{label!r} on page {page.number + 1} does not render in full. "
+                        "Split the section or move it to a larger field."
+                    )
+                widget.text_fontsize = max(MIN_SIZE, widget.text_fontsize - 0.5)
+                widget.update()
+            if spell_names:
+                bold_spell_lines(page, widget, (name.translate(PLAIN) for name in spell_names))
 
     def fit(self, section, width, room):
         """Return (size, height) for the body text, shrinking toward MIN_SIZE if needed."""
         size = float(section.get("size", 9.5))
         while True:
-            height = text_height(section["text"], size, width)
+            height = appendix_height(section["text"], size, width)
             if height <= room or size <= MIN_SIZE:
                 break
             size -= 0.5
         if height > room:
+            first_line = section["text"].split("\n", 1)[0]
+            if first_line in section.get("spell_names", ()):
+                raise Overflow(f"Spell {first_line!r} cannot fit on one page at {MIN_SIZE} pt.")
             raise Overflow(f"Section {section.get('heading') or section['text'][:30]!r} on page "
                            f"{section['_page']} needs {height - room:.0f} pt more. Split it or move it to a new page.")
         return size, height
@@ -166,7 +210,8 @@ class Writer:
             expended = slots.get("expended")
             self.field(page, pdf.Rect(x1 - 50, y + 10, x1 - 19, y + 24),
                        "" if expended is None else str(expended), 10, multiline=False, align=1)
-        self.field(page, pdf.Rect(x0 + 8, y + head_h, x1 - 8, y + head_h + height), section["text"], size)
+        self.field(page, pdf.Rect(x0 + 8, y + head_h, x1 - 8, y + head_h + height), section["text"], size,
+                   label=section.get("heading") or "Appendix text", spell_names=section.get("spell_names", ()))
         return rect.y1 + 12
 
     def dynamic_page(self, spec_page):
@@ -216,48 +261,47 @@ class Writer:
                            bold=style == "band", multiline=False)
                 y += 24
             size, height = self.fit(section, 480, 740 - y)
-            self.field(page, pdf.Rect(66, y, 546, y + height), section["text"], size)
+            self.field(page, pdf.Rect(66, y, 546, y + height), section["text"], size,
+                       label=section.get("heading") or "Appendix text", spell_names=section.get("spell_names", ()))
             y += height + 10
 
     def paginate(self):
-        """Optional fallback: split full-width sections across pages by paragraph so nothing overflows."""
+        """Keep complete spells together and paginate other content when requested."""
         dynamic = self.spec["template"] == "dynamic"
         width, room, extra = (524, 615, 46) if dynamic else (480, 620, 34)
         pages = []
         for spec_page in self.spec["pages"]:
+            if not self.spec.get("auto_paginate") and not any(
+                section.get("spell_names") for section in spec_page["sections"]
+            ):
+                pages.append(spec_page)
+                continue
             current = {**spec_page, "sections": []}
             used = 0
             for section in spec_page["sections"]:
-                # Split between blank-line-separated entries (whole spells), and only split
-                # inside an entry when it is taller than a page.
-                paragraphs = []
-                for block in section["text"].split("\n\n"):
-                    if text_height(block, 9.5, width) + extra > room:
-                        paragraphs += block.split("\n")
-                    else:
-                        paragraphs.append(block)
+                blocks = pagination_blocks(section, width, room - extra)
                 heading = section.get("heading", "")
-                while paragraphs:
+                while blocks:
                     chunk = []
-                    while paragraphs:
-                        trial = chunk + [paragraphs[0]]
-                        if chunk and used + extra + text_height("\n\n".join(trial), 9.5, width) > room:
+                    while blocks:
+                        trial = chunk + [blocks[0]]
+                        if chunk and used + extra + appendix_height("\n\n".join(trial), 9.5, width) > room:
                             break
                         chunk = trial
-                        paragraphs.pop(0)
-                    if used + extra + text_height("\n\n".join(chunk), 9.5, width) > room and current["sections"]:
+                        blocks.pop(0)
+                    if used + extra + appendix_height("\n\n".join(chunk), 9.5, width) > room and current["sections"]:
                         pages.append(current)
                         current = {**spec_page, "title": f'{spec_page.get("title", "")} (continued)', "sections": []}
                         used = 0
-                        paragraphs = chunk + paragraphs
+                        blocks = chunk + blocks
                         continue
                     current["sections"].append({**section, "heading": heading, "text": "\n\n".join(chunk),
                                                 "column": "full", "size": 9.5})
-                    used += extra + text_height("\n\n".join(chunk), 9.5, width)
+                    used += extra + appendix_height("\n\n".join(chunk), 9.5, width)
                     if section.get("slots"):
                         section = {**section, "slots": None}
                     heading = f"{section.get('heading')} (continued)" if section.get("heading") else ""
-                    if paragraphs:
+                    if blocks:
                         pages.append(current)
                         current = {**spec_page, "title": f'{spec_page.get("title", "")} (continued)', "sections": []}
                         used = 0
@@ -266,8 +310,7 @@ class Writer:
         self.spec["pages"] = pages
 
     def render(self):
-        if self.spec.get("auto_paginate"):
-            self.paginate()
+        self.paginate()
         for index, spec_page in enumerate(self.spec["pages"], 1):
             for section in spec_page["sections"]:
                 section["_page"] = index
@@ -279,7 +322,24 @@ class Writer:
 
 def render(spec, base_pdf, output):
     """Append the model-formatted pages in spec to base_pdf and save output."""
+    if spec.get("template") not in ("dynamic", "extended"):
+        raise ValueError(f'Unknown appendix template {spec.get("template")!r}: use "dynamic" or "extended". '
+                         "Fancy layouts use the Fancy v4 fillable appendix, not this script.")
+    if spec.get("base", "modern") not in ("classic", "modern"):
+        raise ValueError(f'Unknown base {spec.get("base")!r}: use "classic" or "modern".')
     with pdf.open(base_pdf) as document:
+        base_spells = {
+            widget.field_value for page in document for widget in page.widgets()
+            if is_spell_name_field(widget.field_name) and widget.field_value
+        }
+        for page_spec in spec["pages"]:
+            if page_spec.get("kind") == "spells":
+                for section in page_spec["sections"]:
+                    if "spell_names" not in section:
+                        # Older specs already use standalone spell headings in their text.
+                        section["spell_names"] = [
+                            line for line in section["text"].splitlines() if line.translate(PLAIN) in base_spells
+                        ]
         Writer(document, spec).render()
         register_widgets(document)
         document.need_appearances(False)

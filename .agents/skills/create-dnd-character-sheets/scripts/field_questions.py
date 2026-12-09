@@ -13,6 +13,7 @@ PROMPTS = {
     "flaws": "What tends to get this character into trouble?",
     "attacks_and_spellcasting": "What attack or spellcasting reminders would you like at the table?",
     "allies_and_organizations": "Which allies or organizations should the sheet mention?",
+    "faction_notes": "What notes would you like to keep about this organization?",
     "treasure": "Which treasures or keepsakes should be listed?",
     "backstory": "Which parts of the character's history would you like on the sheet?",
 }

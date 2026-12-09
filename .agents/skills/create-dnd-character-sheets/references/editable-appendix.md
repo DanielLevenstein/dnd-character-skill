@@ -1,6 +1,6 @@
 # Fill the Fancy appendix
 
-Use Fancy v4 as the default template for extended PDFs. Use the finalized character sheet and latest Character Abilities document as the sources for confirmed content. Read the [template README](../assets/templates/README.md) for shared appendix instructions and use the [extended character sheet workflow](extended-character-sheet.md#version-export) for draft numbering and publishing.
+Use Fancy v4 only for the Fancy Classic and Fancy Modern layouts. Extended and Dynamic PDFs use `scripts/layout_appendix.py` instead. Use the finalized character sheet and latest Character Abilities document as the sources for confirmed content. Read the [template README](../assets/templates/README.md) for shared appendix instructions and use the [extended character sheet workflow](extended-character-sheet.md#version-export) for draft numbering and publishing.
 
 ## Select the PDF
 
@@ -21,7 +21,7 @@ Follow the skill’s [template preservation instructions](../SKILL.md#preserve-t
 - Use Fancy v4 template page 4 for **Full Backstory**, after the spell sections. If it overflows, continue at a paragraph boundary in a full-width editable field on a **Full Backstory (continued)** page. Keep the Sources field at the bottom of the last page only. If only sources apply, use a **References** page and remove the empty backstory box. Omit this page when both sections are empty. Keep background features with Character Abilities.
 - Use the full-width **Sources** field below the final backstory text for rulebooks and relevant pages, campaign rulings, and approved homebrew references. Move each spell’s Markdown `Source:` citation here when populating the sheet. List repeated references once and keep the spell text in the detailed spell fields.
 
-Keep the **Detailed Spells** and **Full Backstory** page headings in separate, prefilled single-line text fields. Preserve their typography and placement, and give each continuation heading its own field name. When removing an unused Full Backstory section, remove its heading field as well.
+Keep the **Detailed Spells** and **Full Backstory** page headings in separate, prefilled single-line text fields. Preserve their typography and placement, and give each continuation heading its own field name. When removing an unused Full Backstory section, remove its heading field as well. In Fancy spell fields with PyMuPDF-generated appearances, use `bold_spell_lines(page, widget, spell_names)` from `scripts/pdf_spell_names.py` after updating the field value. Give each spell name its own line and verify the saved appearance shows the names in bold.
 
 Keep each section independently editable with one multiline AcroForm field per section box. Match the widget rectangle to the box interior and regenerate its visible appearance whenever its dimensions or content change. Keep the base sheet and appendix fields interactive in the saved copy.
 
@@ -31,7 +31,7 @@ Include the full rules description for every spell listed on the character sheet
 
 1. Group spells by their printed spell level. Label the first group **Cantrips**, then label each populated level in ascending order (**Level 1 Spells**, **Level 2 Spells**, and so on). Skip empty levels. Give each group its own labeled box and multiline field.
 2. Replace the starting spell boxes with boxes sized to the wrapped content. See [Bera’s Fancy v3 example](../assets/examples/Bera-Stonewick-Character-Sheet-Fancy.pdf) for a page that carries 1st-level overflow in the left column and 2nd-level spells in the right. Account for the heading, field padding, and spacing between boxes. Place the next box after the preceding box within the template’s column grid. Keep the visual reading order and form tab order aligned with the level order.
-3. When a spell level fills the first column, continue it at the top of the second column in its own box labeled with the same level and **(continued)**. Start the next level in the next available space, including the right column beside a lower-level continuation. Use both columns for spells and add another spell page only when the next entry cannot fit in the available space. Place Full Backstory in its own full-width section after the spells. Use unique field names for every box, including continuations. Break between spells where possible. If one spell needs to continue, break at a paragraph or list boundary and repeat its name with **(continued)**. Place all spell pages before **Full Backstory**.
+3. When a spell level fills the first column, continue it at the top of the second column in its own box labeled with the same level and **(continued)**. Start the next level in the next available space, including the right column beside a lower-level continuation. Move the entire spell entry to the next column or page when it will not fit. If a spell is too tall for an empty column, use a full-width spell page. Use unique field names for every box, including continuations. Place all spell pages before **Full Backstory**.
 
 ## Handle overflow on the Character Abilities page
 

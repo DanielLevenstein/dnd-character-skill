@@ -6,7 +6,7 @@ from pathlib import Path
 
 import pymupdf as pdf
 
-from checkbox_appearances import apply_circle_checkboxes
+from checkbox_appearances import apply_checkbox_appearances
 
 TEMPLATE = Path(__file__).resolve().parents[1] / "assets/templates/dnd-5e-2014-character-sheet-fillable.pdf"
 
@@ -67,7 +67,7 @@ def normalize(document, template):
         # Some form editors add a one-point border when setting a field value.
         document.xref_set_key(widget.xref, "BS", "<</S/S/W 0>>")
         document.xref_set_key(widget.xref, "Border", "[0 0 0]")
-    apply_circle_checkboxes(document, classic=True)
+    apply_checkbox_appearances(document, classic=True)
     register_widgets(document)
     document.need_appearances(False)
 

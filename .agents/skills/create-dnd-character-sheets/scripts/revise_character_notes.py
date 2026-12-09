@@ -10,7 +10,11 @@ from tempfile import NamedTemporaryFile
 import pymupdf as pdf
 
 from review_inventory import inventory, large_text_review
-from fill_base_sheet import TEMPLATES, base_for, field_names, load_notes, missing_fields, notes_companion, values_from_notes
+from calculate_character_data import CALCULATED_KEYS, calculate, calculate_ability_scores
+from fill_base_sheet import (
+    ABILITY_SCORE_WIDGETS, TEMPLATES, base_for, field_names, is_calculated_widget, load_notes,
+    missing_fields, notes_companion, values_from_notes,
+)
 
 
 def review_prompt(source, sheet=None, answers=None):
@@ -27,6 +31,11 @@ and save modifiers STR, DEX, CON, INT, WIS, CHA, and use zero-based ability indi
 for `saves` (for example, "02" means Strength and Constitution). Order skill
 modifiers from Acrobatics through Survival as on the Classic sheet. Preserve
 existing choices.
+When calculation_inputs is present, return confirmed rule inputs in updates.
+The calculator owns derived totals, including blank calculated PDF widgets.
+When ability_score_history is present, return confirmed base scores and individual
+increases with their named sources and exact references. When adding increases
+in a review, preserve the prior entries in the list. The calculator owns scores.
 A blank PDF field already supported by the notes needs a rendering correction.
 Ask only about applicable unresolved choices or conflicting facts. Never assume
 current HP equals maximum HP. Ignore unused rows and unchecked controls that
@@ -111,15 +120,58 @@ def apply_review(source, destination, review, answers=None, sheet=None):
         raise ValueError("Invalid updates or review questions.")
     if {"reviewed_pdf_fields", "declined_pdf_fields"} & updates.keys():
         raise ValueError("Use fields for widget-specific additions.")
+    managed = "calculation_inputs" in data or "calculation_inputs" in updates
+    sourced_scores = "ability_score_history" in data or "ability_score_history" in updates
+    if sourced_scores and "scores" in updates:
+        raise ValueError("Record base scores and cited increases instead of final ability scores.")
+    if managed and (derived := CALCULATED_KEYS & updates.keys()):
+        raise ValueError(f"Supply calculation inputs instead of derived totals: {', '.join(sorted(derived))}.")
     for key, value in updates.items():
+        if key == "ability_score_history":
+            if not isinstance(value, dict):
+                raise ValueError("Expected an ability score history object.")
+            existing = data.get(key, {})
+            history = existing | value
+            scores = calculate_ability_scores(history)
+            old_base, new_base = existing.get("base_scores"), history.get("base_scores")
+            if old_base is not None and (new_base is None or any(
+                old is not None and old != new for old, new in zip(old_base, new_base, strict=True)
+            )):
+                raise ValueError("Review would replace a confirmed base ability score. Resolve the conflict first.")
+            if any(entry not in (history.get("increases") or []) for entry in (existing.get("increases") or [])):
+                raise ValueError("Review would remove a cited ability score increase. Resolve the conflict first.")
+            if key not in data and data.get("scores") is not None and any(
+                recorded is not None and calculated != recorded
+                for recorded, calculated in zip(data["scores"], scores, strict=True)
+            ):
+                raise ValueError("Cited ability score history does not match the recorded scores. Resolve the conflict first.")
+            data[key] = history
+            continue
+        if key == "calculation_inputs":
+            if not isinstance(value, dict):
+                raise ValueError("Expected confirmed calculation inputs as an object.")
+            existing = data.get(key, {})
+            for group, rule in value.items():
+                if existing.get(group) is not None and existing[group] != rule:
+                    raise ValueError(f"Review would replace existing calculation input {group}. Resolve the conflict first.")
+            data[key] = existing | value
+            continue
         if data.get(key) not in (None, "") and data[key] != value:
             raise ValueError(f"Review would replace existing {key}. Resolve the conflict first.")
         if value is None or value == "":
             raise ValueError(f"Omit unsupported update {key}.")
         data[key] = value
+    if managed:
+        data = calculate(data)
+    elif sourced_scores:
+        data["scores"] = calculate_ability_scores(data["ability_score_history"])
     fields = review.get("fields", {})
     if not isinstance(fields, dict):
         raise ValueError("Expected a fields object.")
+    if managed and any(is_calculated_widget(name) for name in fields):
+        raise ValueError("Supply calculation inputs instead of calculated PDF field values.")
+    if sourced_scores and fields.keys() & ABILITY_SCORE_WIDGETS:
+        raise ValueError("Supply cited increases and base scores instead of PDF ability score values.")
     if fields and sheet is None:
         raise ValueError("Supply the reviewed PDF with --sheet to apply field selections.")
     if sheet is not None:

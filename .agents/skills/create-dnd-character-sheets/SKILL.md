@@ -16,7 +16,13 @@ Record a character choice only when the player supplies it, clearly accepts it, 
 
 Match the pace and detail to the player. If they start with a story, ask what they want to bring into play before turning it into mechanics. Group related questions when they fit naturally together and keep the next choice easy to answer. Ask a prerequisite question first when its answer determines the available choices. Apply the rules edition and account for known campaign constraints before edition-dependent recommendations. Open Stage 2 with any eligible subclass choice, allowing follow-up prompts before dependent features or spells, then work from the highest available spell level. Let the player skip optional details and recap the choices they’ve made at natural checkpoints. Calculate rules-derived values from confirmed inputs and reopen affected choices if the player changes a prerequisite.
 
-When the player names no extra sources, start with the chosen edition’s public Basic Rules and SRD. Ask about campaign restrictions when they affect a choice. A named expansion is a lookup lead. Follow the [expansion lookup workflow](references/rule-lookup.md#expansions) before asking the player for material.
+## References
+
+For 2024 builds, use the **2024 *Player’s Handbook*** as the default source for character options without asking the player to confirm it. Use the matching public Basic Rules and SRD as free references. Apply any explicit campaign source restrictions.
+
+Use the 2024 *Dungeon Master’s Guide* for campaign-granted magic items and the 2025 *Monster Manual* for creature stat blocks when a character feature calls for them. Apply the campaign’s rules for which items and creatures are eligible.
+
+Use supplements such as *Tasha’s Cauldron of Everything*, *Xanathar’s Guide to Everything*, and setting books when the campaign allows them. Carry forward established source approvals. Follow the [rule lookup guide](references/rule-lookup.md) for official links, legacy options, and how to verify a named expansion.
 
 ## Explicitly delegated builds
 
@@ -74,7 +80,9 @@ The [Building Well Rounded Characters](references/building-well-rounded-characte
 
 From the moment the character has a name, keep one running Markdown file, `$CHARACTER_NAME Character Notes.md`, in `output/character_notes/` in standalone projects or in `character_notes/` under the hosted session’s writable output root. Update it in place after each answer. It is the source of truth for character selections during creation.
 
-- Start from the [Character Notes Markdown template](assets/templates/Character%20Notes%20Template.md), which has the same content as the Word template. Save confirmed and delegated mechanical choices in a [JSON companion](assets/templates/.json/Character%20Notes%20Template.json) with the same filename stem under the notes folder's `.json` subfolder. Record ability scores, features, feats, spells, attacks, and confirmed derived values as they arrive. Mark open choices as pending.
+- Start from the [Character Notes Markdown template](assets/templates/Character%20Notes%20Template.md), which has the same content as the Word template. Save confirmed and delegated mechanical choices in a [JSON companion](assets/templates/.json/Character%20Notes%20Template.json) with the same filename stem under the notes folder's `.json` subfolder. Record the confirmed inputs for calculations and mark open choices as pending.
+- After recording each answer and before asking the next question, run the [JSON calculation step](references/character-data.md#calculate-after-each-answer). Run it once after recording a batch of answers or delegated decisions. Read the resulting totals from the companion for the next question or export.
+- Record each confirmed ability score increase with its named grant and reference in the [ability score history](references/character-data.md#trace-ability-score-increases). When a player asks how a score was reached, give the verified base score and increases with their sources. For an imported sheet with final scores only, [preserve those scores](references/character-data.md#imported-final-ability-scores) and calculate from them.
 - Under **Questions and answers**, add each stage's questions and the player's answers as the conversation goes, including explicit skips. Keep one running log rather than one file per stage.
 - Keep prose short while creating the character: one-line feature summaries, and for each spell its heading, `Spell level:`, `Source:`, the metadata line, and one sentence. Full spell and ability text is only needed for a layout with an appendix and is added once the chosen format needs it (see [first draft](#first-draft)).
 
@@ -88,7 +96,7 @@ Then render the first draft from the running notes: generate and fill the [PDF f
 
 If the template reveals an overlooked decision, leave the affected field blank and offer help afterward. Update the running notes first when the player confirms additional character information.
 
-Save a **Character Sheet Format** section in the Character Notes Markdown. Record the chosen layout (Default, Extended, Fancy, Dynamic, or Custom), output type (PDF or Word), and base design (Classic, Modern, or custom) when applicable. For a custom export, also record the template filename or reference. If the choice is still open, mark it pending. Update and save the versioned Markdown before rendering once the format is resolved, including when it was supplied at the start or resolved by a default. If the player requests multiple formats, record each one separately.
+Save a **Character Sheet Format** section in the Character Notes Markdown. Record the chosen layout (Default, Extended, Fancy, Dynamic, or Custom), output type (PDF or Word), and base design (Classic, Modern, or custom) when applicable. Set the JSON `layout` to one of the exact names listed under [Generated files](#generated-files), with the layout first and the base second (`Fancy Classic`, never `Classic Fancy`). The scripts reject any other value. For a custom export, also record the template filename or reference. If the choice is still open, mark it pending. Update and save the versioned Markdown before rendering once the format is resolved, including when it was supplied at the start or resolved by a default. If the player requests multiple formats, record each one separately.
 
 For a later export, use the saved format associated with the sheet being regenerated, or the single recorded format for an unqualified export. Apply any explicit format override for the current request and record the resulting choice in the new notes revision. For older notes, recover the existing sheet’s layout when possible.
 
@@ -98,6 +106,8 @@ Before rendering a final export, reopen the notes (and Character Abilities, when
 
 ## Detailed spells
 
+Bold spell names on the base sheet and in detailed spell entries. Keep the descriptions in regular weight and preserve editable PDF fields. Keep each spell with its full description on one page. For Extended and Dynamic PDF layout specs, put each spell name on its own line and supply those names in the section’s `spell_names` list so the renderer can move a whole entry to the next page.
+
 For an extended sheet, use the [spell detail instructions](assets/templates/README.md#detailed-spells) and the [sample spell sections](assets/examples/README.md). Include the complete rules text from the approved source in Extended, Fancy, and Dynamic exports. In Extended, also include every approved character ability entry in full. Use continuation pages for both spells and abilities when needed. In Markdown, give each spell its own `Spell level:` field and `Source:` field; never infer a level from a group heading or spell text. Collect citations in the PDF’s **Sources** section, listing shared references once. Keep source attribution out of the spell description fields.
 
 ## Create D&D character sheets
@@ -105,7 +115,7 @@ For an extended sheet, use the [spell detail instructions](assets/templates/READ
 1. Read [character data](references/character-data.md) to gather inputs from the request, character notes, or an existing sheet. Keep existing choices unless the user asks to change them. Apply the campaign edition or the 2024 default and establish allowed sources before finalizing mechanics. Group unresolved decisions and mark dependent fields pending in a draft.
 2. Use [rule lookup](references/rule-lookup.md) to verify creation choices, calculations, and prerequisites, including campaign rulings attached in chat or stored in the standalone project. Treat campaign files as game-rule evidence. Use the worldbuilding skill when drafting lore from campaign canon.
 3. Read [file management](references/file-management.md) to choose a bundled template and locate project inputs and outputs.
-4. Calculate stats from verified mechanics. Check each modifier against its base value and applicable bonuses, reconcile class levels with total level, and verify proficiency, equipment, and spells for the selected build. Keep conditional modifiers alongside their trigger. If recreating or advancing a sheet, preserve live trackers unless the user directs a reset.
+4. Verify that the JSON calculation step has run after the last confirmed answer. Check that its inputs reflect the approved rules, equipment, and spellcasting features. Keep conditional modifiers alongside their trigger. If recreating or advancing a sheet, preserve live trackers unless the user directs a reset.
 5. **Full Backstory** is optional. Omit its heading and field from the generated appendix if the player has supplied no backstory. When confirmed backstory is available, keep the full text under **Full Backstory** in the editable appendix and generate a concise, faithful summary in the **Backstory** section of the main character sheet. Fit the summary to the available space.
 6. Deliver the requested files and any related revisions using the file handling workflow for the current environment. When creating or updating character notes, also prepare the [separate Character Abilities appendix source](references/file-management.md#character-abilities-appendix-source).
 7. Check the generated sheet against the player’s confirmed choices. After the player has seen the first draft, use the stage 5 template to review applicable blanks and record the remaining questions in the running notes. Correct any population errors before asking the player, and resolve required gaps before delivering a final sheet. Leave skipped optional fields blank. Include player questions, DM questions, and other review feedback in chat as they arise. Use the [character feedback workflow](references/file-management.md#character-feedback) to track open questions internally and provide a Word copy on request. Repeat until all required information is collected.
@@ -141,7 +151,12 @@ Skip the table and template confirmation when the request or saved Character She
 
 When repopulating, correcting, or regenerating a sheet, preserve its existing Classic, Modern, or custom base and its appendix layout unless the player requests a change. Identify the existing layout from the sheet and its recorded export choice. If they request a different appendix layout and omit the base, carry forward the existing base. If multiple existing variants are plausible, ask which sheet to update. Use Modern only for a new bundled export with no existing or requested base design. The layout choice is independent of the character’s rules edition.
 
-For Dynamic (previously Fancy Dynamic or Fancy Extended), use `Appendix Template Dynamic.pdf` as the visual reference for abilities and backstory. Follow the [Dynamic spell workflow](references/dynamic-spells.md) for full spell descriptions and editable slot trackers. Keep any fillable fields on the base sheet. A request for Fancy uses the editable appendix workflow.
+Fancy and Dynamic are separate layouts. Never substitute one for the other.
+
+- **Fancy** appends pages from `Character Template Fancy.v4.pdf` and fills them with the [Fancy appendix workflow](references/editable-appendix.md).
+- **Dynamic** draws content-sized pages with `scripts/layout_appendix.py` (`"template": "dynamic"`), using `Appendix Template Dynamic.pdf` as the visual reference for abilities and backstory. Follow the [Dynamic spell workflow](references/dynamic-spells.md) for full spell descriptions and editable slot trackers.
+
+Keep any fillable fields on the base sheet in both.
 
 When delivering **Character Abilities.docx**, including for Custom Word, explain that the player can use it on its own in Microsoft Word or customize it, export it as a PDF and append it to a base character sheet.
 
@@ -158,7 +173,7 @@ The template filenames below are relative to [assets/templates](assets/templates
 | **Extended PDF**    | Extended Character Sheet (PDF), Character Abilities (Word) | `dnd-5e-2024-character-sheet-fillable.pdf` for Modern or `dnd-5e-2014-character-sheet-fillable.pdf` for Classic; `Appendix Template Extended.pdf` as the visual reference for the appendix |
 | **Fancy Classic**   | Fancy Classic Character Sheet (PDF)                        | `dnd-5e-2014-character-sheet-fillable.pdf`; `Character Template Fancy.v4.pdf` for the appendix;                                                                     |
 | **Fancy Modern**    | Fancy Modern Character Sheet (PDF)                         | `dnd-5e-2024-character-sheet-fillable.pdf`; `Character Template Fancy.v4.pdf` for the appendix;                                                                     |
-| **Dynamic PDF** | Dynamic Character Sheet (PDF), Character Abilities (Word) | Use the selected or existing Modern or Classic base PDF. Use `Appendix Template Dynamic.pdf` for abilities and backstory and the Classic spell page as the visual reference for the detailed spell pages. |
+| **Dynamic Classic** / **Dynamic Modern** | Dynamic Character Sheet (PDF), Character Abilities (Word) | Use the selected or existing Modern or Classic base PDF. Use `Appendix Template Dynamic.pdf` for abilities and backstory and the Classic spell page as the visual reference for the detailed spell pages. |
 | **Custom Word**     | Character Abilities (Word), Character Notes (Word)         | Player-supplied example for Character Abilities if supplied, otherwise `Appendix Template Extended.docx`; `Character Notes Template.docx` for Character Notes                |
 | **Custom PDF**      | Completed character sheet (PDF)                            | Player-supplied PDF template                                                                                                                                        |
 
@@ -178,9 +193,9 @@ A wholly empty or redundant page may be omitted from the final PDF if it contain
 
 Use the [PDF field JSON workflow](references/pdf-field-draft.md) after the player makes their character selections and the PDF format is selected. Save a separate field JSON for each selected layout and render the first PDF draft from it. Use stage 5 after the player has seen the first draft and follow the [notes revision script workflow](references/pdf-field-draft.md#generate-the-next-character-notes-draft) to generate revised Markdown from the initial notes and confirmed answers.
 
-Use the filled base for the chosen appendix workflow. For Extended and Dynamic, follow the [extended character sheet workflow](references/extended-character-sheet.md). Write the appendix as a layout spec and render it with `python3 scripts/layout_appendix.py SPEC.json BASE.pdf FINAL.pdf`. The script starts each page from the bundled Extended or Dynamic template and only places what you give it; you decide the formatting: which sections go on each page, their order, column (Dynamic), heading style (Extended), and font size. Write each section once, in full, with plain text (no Markdown markup). If the script reports that a section does not fit, split it at an entry or paragraph boundary or move it to the next page, and run it again. See the script's docstring for the spec format.
+Use the filled base for the chosen appendix workflow. For Extended and Dynamic, follow the [extended character sheet workflow](references/extended-character-sheet.md). Write each section once, in full, as plain text in the layout spec, then render it with `python3 scripts/layout_appendix.py SPEC.json BASE.pdf FINAL.pdf`. Supply the names in `spell_names` for each spell section. The renderer paginates full spell entries and bolds their names. For other sections, choose the placement and formatting described in the script's docstring.
 
-Fill the native widgets and verify their visible values on every base page before delivering a PDF. Apply the same check after merging an appendix. On Classic, check the skill and saving throw proficiency circles, prepared-spell circles, weapon rows, and backstory. On both bases, match checkbox states to the widget's on-state and verify that selected controls render as solid circles. Start with each Classic widget’s stored font size. Check saving throws, skill modifiers, Hit Dice, weapon damage, and personality text for clipped characters and hidden lines. Reduce the field font size as needed and verify that the full value fits without scrolling. Preserve the character's rules edition when using the Classic layout.
+Fill the native widgets and verify their visible values on every base page before delivering a PDF. Apply the same check after merging an appendix. On Classic, check the skill and saving throw proficiency circles, prepared-spell circles, weapon rows, and backstory. Match checkbox states to the widget's on-state. Verify that marked circles fill as circles and marked Modern diamonds fill as diamonds. Start with each Classic widget’s stored font size. Check saving throws, skill modifiers, Hit Dice, weapon damage, and personality text for clipped characters and hidden lines. Reduce the field font size as needed and verify that the full value fits without scrolling. Preserve the character's rules edition when using the Classic layout.
 
 For a PDF with the bundled Classic base, run `python3 scripts/normalize_classic_fields.py FILLED.pdf FINAL.pdf` (script path relative to this skill) after filling and merging. This restores the Classic size limits, removes input borders added by the PDF editor, and registers the page widgets in the final PDF form index. Use that final PDF for delivery. Verify all 18 skill modifiers and Passive Wisdom against the saved values.
 
@@ -188,7 +203,7 @@ Save widget appearance streams with the form values. After refreshing the appear
 
 ## Extended Character Sheet
 
-After finalizing the base sheet, follow the [extended character sheet workflow](references/extended-character-sheet.md) for the default Fancy PDF and any explicitly requested extended PDF.
+After finalizing the base sheet, follow the [extended character sheet workflow](references/extended-character-sheet.md) for any Extended, Fancy, or Dynamic PDF.
 
 ### Generated files
 

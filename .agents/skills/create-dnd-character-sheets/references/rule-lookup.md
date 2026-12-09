@@ -1,11 +1,12 @@
 # Rule lookup
 
-Use the campaign’s chosen ruleset. If the ruleset is unclear, ask the player which edition their table uses before applying edition-dependent mechanics. Treat allowed rulebooks and DM rulings as sources for eligibility, grants, and calculations. Offer choices from those sources in chat and record selections once the player confirms or delegates them.
-
-Consult the Basic Rules for the campaign’s ruleset. If an option is missing from the Basic Rules and matching SRD, check the campaign-approved book or homebrew and record the source on the character sheet.
+Use the edition and source defaults in [References](../SKILL.md#references). Ask about the campaign’s edition or source restrictions when a conflict affects a choice. Check eligible options against the relevant rulebook or DM ruling and record selections once the player confirms or delegates them.
 
 ### 2024 rules
 
+- [2024 *Player’s Handbook*](https://www.dndbeyond.com/sources/dnd/phb-2024) for character creation, including options beyond the public Basic Rules.
+- [2024 *Dungeon Master’s Guide*](https://www.dndbeyond.com/sources/dnd/dmg-2024) for magic item lookup when the campaign grants access.
+- [2025 *Monster Manual*](https://www.dndbeyond.com/sources/dnd/mm-2024) for creature stat blocks when the character needs them.
 - [2024 D&D Basic Rules — Creating a Character](https://www.dndbeyond.com/sources/dnd/br-2024/creating-a-character)
 - [2024 D&D Basic Rules — Character Classes](https://www.dndbeyond.com/sources/dnd/br-2024/character-classes)
 - [2024 D&D Basic Rules — Character Origins](https://www.dndbeyond.com/sources/dnd/br-2024/character-origins) for species traits, backgrounds, ability score increases, and proficiencies.
@@ -26,7 +27,7 @@ In chat, use DM rulings the player supplies in the conversation or attaches as f
 
 ### Expansions
 
-When a player names an expansion book or option, use the name and edition to identify the specific rule you need. Check relevant materials already in the conversation or in `input/rules/rulebooks/`, then look for the exact option in accessible publisher sources, official previews, or errata. Verify the mechanics and source location where available. For legacy options used with revised rules, verify edition compatibility and campaign approval.
+When a player names an expansion book or option, use the name and edition to identify the specific rule you need. Check relevant materials already in the conversation or in `input/rules/rulebooks/`, then look for the exact option in accessible publisher sources, official previews, or errata. Verify the mechanics and source location where available. For legacy options used with revised rules, verify edition compatibility and campaign approval. Use the revised version of an option when one exists unless the campaign specifies otherwise.
 
 Use remembered details as search leads. If the needed mechanic is still unverified, ask only for the relevant rule detail, a short excerpt, or a DM ruling. Keep only the affected choices or values pending and continue with the rest of the character. Offer a verified alternative if it helps the player move forward, and use it only if they accept or delegate that choice.
 

@@ -1,5 +1,7 @@
 # PDF field JSON
 
+After the latest answer, refresh the Character Notes companion with the [JSON calculation step](character-data.md#calculate-after-each-answer). The field draft uses those totals.
+
 For new notes, copy the [JSON companion template](../assets/templates/.json/Character%20Notes%20Template.json) into the notes folder's `.json` subfolder, using the same filename stem as the Markdown. The renderer also reads older companions alongside the Markdown and embedded JSON in older notes. Record the ability scores and saves in Strength, Dexterity, Constitution, Intelligence, Wisdom, Charisma order. Use the Classic sheet's Acrobatics-to-Survival order for skill modifiers. The `saves` string lists zero-based indices of proficient saving throws, such as `"02"` for Strength and Constitution. Store each attack as a row with its name, attack bonus or DC, damage, and notes. For spellcasters, record `casting`, `dc`, `attack`, and `slots` in order from first level upward. Use numeric values for numeric stats and leave unconfirmed values blank.
 
 1. Save Character Notes and Character Abilities in Markdown as usual. Once the character selections and PDF layout are known, save a second, layout-specific draft named `$CHARACTER_NAME Character Sheet - $LAYOUT Fields_N.json` in the hidden `output/character_sheets/drafts/.fields/` directory or in the session’s hidden `character_sheets/drafts/.fields/` directory. Create the directory if needed. Match N to its PDF draft. Preserve existing revisions.

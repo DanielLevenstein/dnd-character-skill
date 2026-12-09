@@ -8,17 +8,34 @@ from tempfile import TemporaryDirectory
 
 import pymupdf as pdf
 
-from checkbox_appearances import apply_circle_checkboxes
+from calculate_character_data import ABILITIES, GRIP_LABELS, SKILL_ABILITIES, attack_name
+from checkbox_appearances import apply_checkbox_appearances
 from normalize_classic_fields import normalize, register_widgets
+from pdf_spell_names import bold_spell_lines, is_spell_name_field
 
 TEMPLATES = Path(__file__).resolve().parents[1] / "assets/templates"
 TEMPLATE_NAMES = {"Classic": "2014", "Modern": "2024"}
-ABILITIES = "strength dexterity constitution intelligence wisdom charisma".split()
-SKILLS = "acrobatics animal_handling arcana athletics deception history insight intimidation investigation medicine nature perception performance persuasion religion sleight_of_hand stealth survival".split()
+# Exact JSON `layout` values: appendix style first, then base design. Fancy (Fancy v4 appendix)
+# and Dynamic (layout_appendix.py on the Dynamic template) are different layouts.
+LAYOUTS = ("Default Classic", "Default Modern", "Extended", "Extended Classic", "Extended Modern",
+           "Fancy Classic", "Fancy Modern", "Dynamic Classic", "Dynamic Modern", "Custom")
+SKILLS = tuple(SKILL_ABILITIES)
 CORE = {"character_name", "species", "background", "armor_class", "hit_points_max", "hit_points_current",
         "speed", "initiative", "proficiency_bonus", "passive_perception",
         *(f"{ability}_{suffix}" for ability in ABILITIES for suffix in ("score", "modifier", "save")),
         *(f"{skill}_modifier" for skill in SKILLS)}
+CALCULATED_WIDGETS = {
+    "armor_class", "hit_points_max", "initiative", "passive_perception", "proficiency_bonus",
+    "speed", "spellcasting_modifier", "spell_save_dc", "spell_attack_bonus",
+    "hit_dice_total", "hit_dice_remaining",
+    *(f"{ability}_{kind}" for ability in ABILITIES for kind in ("modifier", "save")),
+    *(f"{skill}_modifier" for skill in SKILLS),
+}
+ABILITY_SCORE_WIDGETS = {f"{ability}_score" for ability in ABILITIES}
+
+
+def is_calculated_widget(name):
+    return name in CALCULATED_WIDGETS or re.fullmatch(r"attack_\d+_(?:bonus|damage)|spell_slots_\d+_total", name) is not None
 
 
 def notes_companion(path, *, allow_legacy=False):
@@ -42,7 +59,18 @@ def load_notes(path):
         data = json.loads(match[1])
     if not isinstance(data, dict) or not {"name", "layout", "ac"} <= data.keys():
         raise ValueError("Character data must include name, layout, and ac.")
+    check_layout(data["layout"])
     return data, note
+
+
+def check_layout(layout):
+    """Reject layout names the renderers would misread, such as "Classic Fancy"."""
+    if layout in LAYOUTS:
+        return
+    hint = ""
+    if isinstance(layout, str) and " ".join(reversed(layout.split())) in LAYOUTS:
+        hint = f' Did you mean "{" ".join(reversed(layout.split()))}"? Put the style first.'
+    raise ValueError(f"Unknown layout {layout!r}. Use one of: {', '.join(LAYOUTS)}.{hint}")
 
 
 def section(note, heading):
@@ -125,6 +153,51 @@ def base_for(data):
     return "Classic" if data["layout"].endswith("Classic") else "Modern"
 
 
+WEAPON_DICE = r"\d+d\d+(?:\s*[+\-−]\s*\d+)?"
+WEAPON_DAMAGE = re.compile(rf"({WEAPON_DICE})\s+([a-z]+\.?)(?:\s+\(?one[- ]handed\)?)?", re.IGNORECASE)
+TWO_HANDED_DAMAGE = re.compile(rf"({WEAPON_DICE})(?:\s+([a-z]+\.?))?\s+\(?two[- ]handed\)?", re.IGNORECASE)
+VERSATILE_NOTE = re.compile(rf"versatile\s+(?:\(({WEAPON_DICE})\)|({WEAPON_DICE}))", re.IGNORECASE)
+
+
+def weapon_attack_rows(attacks):
+    """Expand explicit one- and two-handed values from older attack rows."""
+    for row in attacks:
+        if len(row) < 3 or not isinstance(row[2], str):
+            yield row
+            continue
+        name, bonus, damage = row[:3]
+        notes = (row[3] or "") if len(row) > 3 else ""
+        alternatives = re.split(r"\s+or\s+", damage, flags=re.IGNORECASE)
+        if len(alternatives) == 1 and isinstance(name, str) and name.endswith(tuple(GRIP_LABELS.values())):
+            yield row
+            continue
+        primary = WEAPON_DAMAGE.fullmatch(alternatives[0])
+        if len(alternatives) == 2 and primary and (alternate := TWO_HANDED_DAMAGE.fullmatch(alternatives[1])):
+            two_handed = f"{alternate[1]} {alternate[2] or primary[2]}"
+        elif len(alternatives) == 1 and primary:
+            parts = [part.strip() for part in notes.split(";")]
+            versatile = next((part for part in parts if VERSATILE_NOTE.fullmatch(part)), None)
+            if versatile is None:
+                yield row
+                continue
+            alternate = VERSATILE_NOTE.fullmatch(versatile)
+            two_handed = f"{alternate[1] or alternate[2]} {primary[2]}"
+            notes = "; ".join(part for part in parts if part != versatile)
+        elif len(alternatives) > 1 and sum(len(re.findall(WEAPON_DICE, part, re.IGNORECASE)) for part in alternatives) > 1:
+            raise ValueError(f"Confirm the damage modes for {name}, then record one damage value per attack row.")
+        else:
+            yield row
+            continue
+        one_handed = f"{primary[1]} {primary[2]}"
+        if name.endswith(GRIP_LABELS["one_handed"]):
+            yield [name, bonus, one_handed, notes]
+        elif name.endswith(GRIP_LABELS["two_handed"]):
+            yield [name, bonus, two_handed, notes]
+        else:
+            yield [attack_name(name, "one_handed"), bonus, one_handed, notes]
+            yield [attack_name(name, "two_handed"), bonus, two_handed, notes]
+
+
 def values_from_notes(data, note):
     """Project known values. Keys absent from the result stay available for enrichment."""
     base = base_for(data)
@@ -134,11 +207,13 @@ def values_from_notes(data, note):
         "pb": "proficiency_bonus", "init": "initiative", "passive": "passive_perception",
         "summary": "backstory", "gear": "equipment", "gp": "coins_gp", "sp": "coins_sp",
         "casting": "spellcasting_ability", "dc": "spell_save_dc", "attack": "spell_attack_bonus",
-        "temp_hp": "hit_points_temporary", "cp": "coins_cp", "ep": "coins_ep", "pp": "coins_pp",
+        "current_hp": "hit_points_current", "temp_hp": "hit_points_temporary",
+        "cp": "coins_cp", "ep": "coins_ep", "pp": "coins_pp",
         "alignment": "alignment", "player": "player_name", "appearance": "appearance",
         "traits": "personality_traits", "ideals": "ideals", "bonds": "bonds", "flaws": "flaws",
         "allies": "allies_and_organizations", "treasure": "treasure", "age": "age", "height": "height",
         "weight": "weight", "eyes": "eyes", "skin": "skin", "hair": "hair", "faction": "faction_name",
+        "faction_notes": "faction_notes",
         "extra_features": "additional_features_and_traits",
     }
     values = {target: data[key] for key, target in keys.items() if data.get(key) is not None}
@@ -160,9 +235,6 @@ def values_from_notes(data, note):
             if item:
                 values[f"attuned_item_{box}"] = item
             values[f"attuned_item_{box}_active"] = bool(active)
-    if data.get("hp") is not None:
-        current = data.get("current_hp")
-        values["hit_points_current"] = data["hp"] if current is None else current
     if data.get("cls") and data.get("level") is not None:
         if base == "Classic":
             values["class_and_level"] = f'{data["cls"]} {data["level"]}'
@@ -171,19 +243,19 @@ def values_from_notes(data, note):
         else:
             values.update(character_class=data["cls"], level=data["level"], subclass=data.get("sub"))
         if data.get("hd"):
-            values["hit_dice_total"] = f'{data["level"]}{data["hd"]}'
+            values["hit_dice_total"] = data.get("hit_dice_total", f'{data["level"]}{data["hd"]}')
             if data.get("hd_spent") is not None:
                 if base == "Classic":
-                    values["hit_dice_remaining"] = f'{data["level"] - data["hd_spent"]}{data["hd"]}'
+                    values["hit_dice_remaining"] = data.get("hit_dice_remaining", f'{data["level"] - data["hd_spent"]}{data["hd"]}')
                 else:
                     values["hit_dice_spent"] = data["hd_spent"]
     for label, key in (("score", "scores"), ("modifier", "mods"), ("save", "save_mods")):
         entries = data.get(key)
         if entries is None and label == "modifier" and data.get("scores"):
-            entries = [(score - 10) // 2 for score in data["scores"]]
+            entries = [(score - 10) // 2 if score is not None else None for score in data["scores"]]
         if entries is not None:
             values.update({f"{ability}_{label}": f"{entry:+d}" if label != "score" else entry
-                           for ability, entry in zip(ABILITIES, entries, strict=True)})
+                           for ability, entry in zip(ABILITIES, entries, strict=True) if entry is not None})
     if data.get("saves") is not None:
         for i, ability in enumerate(ABILITIES):
             values[f"{ability}_save_proficient"] = str(i) in str(data["saves"])
@@ -191,7 +263,8 @@ def values_from_notes(data, note):
         trained = {re.sub(r"[^a-z]+", "_", skill.lower()) for skill in data["skills"]}
         values.update({f"{skill}_proficient": skill in trained for skill in SKILLS})
     if data.get("skill_mods") is not None:
-        values.update({f"{skill}_modifier": f"{entry:+d}" for skill, entry in zip(SKILLS, data["skill_mods"], strict=True)})
+        values.update({f"{skill}_modifier": f"{entry:+d}"
+                       for skill, entry in zip(SKILLS, data["skill_mods"], strict=True) if entry is not None})
     features = ("species_text", "class_text", "sub_text", "feat", "bg_text")
     if base == "Classic":
         if data.get("summary"):
@@ -214,8 +287,12 @@ def values_from_notes(data, note):
         if "armor" in data:
             values.update({f"armor_training_{training}": index in data["armor"]
                            for index, training in enumerate(("shields", "light", "medium", "heavy"), 12)})
-    attacks = data.get("attacks") or []
+    attacks = list(weapon_attack_rows(data.get("attacks") or []))
     rows = 3 if base == "Classic" else 6
+    if base == "Modern" and len(attacks) > rows and any(
+        row and isinstance(row[0], str) and row[0].endswith(tuple(GRIP_LABELS.values())) for row in attacks
+    ):
+        raise ValueError("Which attacks or weapon grips should appear in the six Modern weapon rows?")
     for idx, row in enumerate(attacks[:rows], 1):
         for field, value in zip(("name", "bonus", "damage", "notes"), row):
             values[f"attack_{idx}_{field}"] = value
@@ -228,7 +305,9 @@ def values_from_notes(data, note):
     if data.get("casting"):
         if base == "Classic" and data.get("cls"):
             values["spellcasting_class"] = data["cls"]
-        elif data.get("attack") is not None and data.get("pb") is not None:
+        elif (modifier := data.get("spellcasting_modifier")) is not None:
+            values["spellcasting_modifier"] = f"{modifier:+d}"
+        elif "calculation_inputs" not in data and data.get("attack") is not None and data.get("pb") is not None:
             values["spellcasting_modifier"] = f'{data["attack"] - data["pb"]:+d}'
         for level, total in enumerate((data.get("slots") or []), 1):
             values[f"spell_slots_{level}_total"] = total
@@ -263,7 +342,10 @@ def values_from_notes(data, note):
                                    prefix + "notes": re.sub(r"^concentration,\s*", "", metadata[4], flags=re.I)})
     # Retain approved widget-specific entries when rendering this layout again.
     for key, value in data.get("reviewed_pdf_fields", {}).get(data["layout"], {}).items():
-        if values.get(key) is None:
+        guarded = ("calculation_inputs" in data and is_calculated_widget(key)) or (
+            "ability_score_history" in data and key in ABILITY_SCORE_WIDGETS
+        )
+        if values.get(key) is None and not guarded:
             values[key] = value
     names = field_names(base)
     return {key: value for key, value in values.items() if key in names and value is not None}
@@ -273,23 +355,27 @@ def values_from_notes(data, note):
 def field_template(data, note):
     """Seed a layout-specific JSON draft from the confirmed notes."""
     values = values_from_notes(data, note)
-    if data.get("current_hp") is None:
-        values.pop("hit_points_current", None)
     return {"layout": data["layout"],
             "fields": {name: values.get(name) for name in sorted(field_names(base_for(data)))}}
 
 
-def read_field_draft(path, template):
+def read_field_draft(path, template, *, managed=False, sourced_scores=False):
     """Read the filled JSON while preserving confirmed deterministic values."""
     draft = json.loads(path.read_text(encoding="utf-8"))
     if not isinstance(draft, dict) or draft.get("layout") != template["layout"]:
         raise ValueError("The JSON layout must match the selected layout in Character Notes.")
     fields = draft.get("fields")
+    if isinstance(fields, dict) and "faction_notes" not in fields and "faction_notes" in template["fields"]:
+        # Older Classic drafts predate the editable organization notes box.
+        fields["faction_notes"] = template["fields"]["faction_notes"]
     if not isinstance(fields, dict) or fields.keys() != template["fields"].keys():
         raise ValueError("Keep the PDF field keys from the generated JSON template.")
     for name, seeded in template["fields"].items():
         if seeded is not None and (type(fields[name]) is not type(seeded) or fields[name] != seeded):
             raise ValueError(f"Update Character Notes before changing confirmed field {name}.")
+        guarded = (managed and is_calculated_widget(name)) or (sourced_scores and name in ABILITY_SCORE_WIDGETS)
+        if guarded and seeded is None and fields[name] is not None:
+            raise ValueError(f"Confirm the calculation inputs for {name} before filling it.")
     return {name: value for name, value in fields.items()
             if value is not None and (not isinstance(value, str) or value.strip())}
 
@@ -331,7 +417,7 @@ def fill(base, values, destination, *, casting=False):
             if not casting and not any(key.startswith(("spell_level_", "spell_slots_")) for key in values):
                 doc.delete_page(2)
             if not any(values.get(key) for key in ("backstory", "appearance", "age", "height", "weight", "eyes",
-                                                  "skin", "hair", "allies_and_organizations", "faction_name",
+                                                  "skin", "hair", "allies_and_organizations", "faction_name", "faction_notes",
                                                   "additional_features_and_traits", "treasure")):
                 doc.delete_page(1)
             elif values.get("character_name"):
@@ -342,6 +428,7 @@ def fill(base, values, destination, *, casting=False):
                 if name not in values:
                     continue
                 value = values[name]
+                spell_name = is_spell_name_field(name)
                 if widget.field_type == pdf.PDF_WIDGET_TYPE_CHECKBOX:
                     if not isinstance(value, bool):
                         raise ValueError(f"{name} requires a boolean.")
@@ -352,8 +439,9 @@ def fill(base, values, destination, *, casting=False):
                     widget.field_value = str(value).translate(str.maketrans({"−": "-", "’": "'", "“": '"', "”": '"'}))
                     size = widget.text_fontsize or 10
                     width = max(1, widget.rect.width - 5)
-                    if not widget.field_flags & pdf.PDF_TX_FIELD_IS_MULTILINE:
-                        length = pdf.get_text_length(widget.field_value, fontsize=size)
+                    if spell_name or not widget.field_flags & pdf.PDF_TX_FIELD_IS_MULTILINE:
+                        font = "hebo" if spell_name else "helv"
+                        length = pdf.get_text_length(widget.field_value, fontname=font, fontsize=size)
                         widget.text_fontsize = min(size, size * width / max(length, 1))
                     else:
                         font = pdf.Font("helv")
@@ -362,11 +450,13 @@ def fill(base, values, destination, *, casting=False):
                             size -= 0.5
                         widget.text_fontsize = size
                 widget.update()
+                if spell_name and widget.field_value:
+                    bold_spell_lines(page, widget, (widget.field_value,))
         if base == "Classic":
             with pdf.open(template) as source:
                 normalize(doc, source)
         else:
-            apply_circle_checkboxes(doc)
+            apply_checkbox_appearances(doc)
             register_widgets(doc)
             doc.need_appearances(False)
         candidate = Path(tmp) / destination.name
@@ -399,7 +489,10 @@ def main():
         if args.output.exists():
             parser.error("Choose a new PDF draft path.")
         try:
-            values = read_field_draft(args.fields, field_template(data, note))
+            values = read_field_draft(
+                args.fields, field_template(data, note), managed="calculation_inputs" in data,
+                sourced_scores="ability_score_history" in data,
+            )
             fill(base_for(data), values, args.output, casting=bool(data.get("casting")))
         except ValueError as error:
             parser.error(str(error))
@@ -410,6 +503,8 @@ def main():
     if args.blank_json:
         parser.error("--blank-json requires --fields.")
     values = values_from_notes(data, note)
+    if "calculation_inputs" not in data and data.get("hp") is not None:
+        values.setdefault("hit_points_current", data["hp"])
     missing = missing_fields(data, note, values)
     if args.missing_json:
         args.missing_json.write_text(json.dumps({"values": values, "missing": sorted(missing)}, indent=2) + "\n")
@@ -421,6 +516,10 @@ def main():
         extra = json.loads(args.supplement.read_text())
         if not isinstance(extra, dict) or extra.keys() & values.keys():
             parser.error("Supplement must be an object containing only previously unfilled fields.")
+        if "calculation_inputs" in data and any(is_calculated_widget(name) for name in extra):
+            parser.error("Confirm calculation inputs before filling calculated fields.")
+        if "ability_score_history" in data and extra.keys() & ABILITY_SCORE_WIDGETS:
+            parser.error("Confirm base scores and cited increases before filling ability scores.")
         values.update(extra)
     if missing - values.keys():
         parser.error(f"Required fields still missing: {', '.join(sorted(missing - values.keys()))}")
