@@ -38,7 +38,7 @@ In hosted chat sessions replace `output/` with the session’s writable output r
 | `output/character_notes/drafts/$FILE_STEM_$VERSION_NUMBER.$EXTENSION`                | Numbered character note and abilities drafts.          |
 | `output/character_notes/$CHARACTER_NAME Character Notes.docx`             | Latest editable character notes in `.docx` format                |
 | `output/character_notes/$CHARACTER_NAME Character Abilities.docx`         | Editable source for the extended sheet appendix in `docx` format |
-| `output/character_notes/$CHARACTER_NAME Character Notes.md` | Running Character Notes, updated in place during creation, with the questions and answers log for every stage. |
+| `output/character_notes/$CHARACTER_NAME Character Notes.md` | Running Character Notes, updated in place during creation, with a short questions and answers summary for every stage. |
 | `output/character_sheets/$CHARACTER_NAME Character Sheet - $LAYOUT.pdf` | Fillable PDF for a named layout. |
 | `output/character_sheets/*.docx` | Final Word character sheet exports, including a notes or abilities document when it is the requested sheet. |
 | `output/.logs/*.log` | Character creation and export logs. |

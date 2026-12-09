@@ -15,7 +15,7 @@ from urllib.request import ProxyHandler, Request, build_opener
 import pymupdf as pdf
 
 ROOT = Path(__file__).resolve().parents[1]
-FIXTURES = ROOT / "tests/fixtures/character_notes"
+FIXTURES = ROOT / "tests/fixtures/character_notes/v1"
 OUTPUT = ROOT / "output/test/character_sheets/v1"
 LOGS = ROOT / "output/test/logs/e2e_fixture_v1"
 OLLAMA_URL = "http://127.0.0.1:11434"
@@ -30,12 +30,16 @@ from fill_base_sheet import (
     load_notes,
     read_field_draft,
     section,
+    sources as note_sources,
+    sheet_spell_order,
     spell_entries,
     template_path,
+    weapon_attack_rows,
     weapon_lines,
 )
-from layout_appendix import render as render_appendix
+from layout_appendix import MIN_SIZE, appendix_height, render as render_appendix
 from normalize_classic_fields import register_widgets
+from pdf_spell_names import bold_spell_lines, bold_spell_lines_rich, is_spell_name_field
 
 # Only base PDF fields intended to hold a summary of a named notes section.
 SUMMARY_SECTIONS = {
@@ -74,6 +78,21 @@ def contains_complete_text(expected, actual):
         else:
             return True
     return False
+
+
+def shown_text(page, widget):
+    """Text shown inside a field's box in reading order, including the separate bold spell
+    name fields that Dynamic and Extended place over their description fields."""
+    return page.get_text("text", clip=widget.rect, sort=True)
+
+
+def displays_bold_spell(page, widget, name):
+    return any(
+        span["text"].strip() == name and span["flags"] & pdf.TEXT_FONT_BOLD
+        for block in page.get_text("dict", clip=widget.rect)["blocks"]
+        for line in block.get("lines", ())
+        for span in line["spans"]
+    )
 
 
 def safe_stem(value):
@@ -265,7 +284,6 @@ def validate_pdf(path, data, note):
                 expected = {widget.field_name for widget in blank.widgets()}
                 if page.rect != blank.rect or exported != expected:
                     raise ValueError(f"Page {index + 1} does not match the {base} base template.")
-        text = normalized(" ".join(page.get_text() for page in pages))
         widgets = {
             widget.field_name: (page, widget)
             for page in pages
@@ -296,13 +314,42 @@ def validate_pdf(path, data, note):
             if normalized(weapon) not in filled:
                 raise ValueError(f"Weapon {weapon!r} from the notes is missing from the PDF fields.")
 
+        for field, (page, widget) in widgets.items():
+            if is_spell_name_field(field) and widget.field_value:
+                if not displays_bold_spell(page, widget, widget.field_value):
+                    raise ValueError(f"Spell {widget.field_value!r} must display in bold on the base sheet.")
+
         if not data["layout"].startswith("Default"):
+            if data["layout"].startswith("Fancy"):
+                text = " ".join(page.get_text() for page in pages)
+                spell_fields = [
+                    (page, widget)
+                    for page in pages
+                    for widget in page.widgets()
+                    if re.fullmatch(r"Appendix_(?:DetailedSpells|SpellContinuation)_(?:Left|Right)",
+                                    widget.field_name)
+                ]
+            else:
+                spell_fields = [
+                    (page, widget) for page, widget in widgets.values()
+                    if widget.field_name.startswith("appendix_")
+                    and widget.field_flags & pdf.PDF_TX_FIELD_IS_MULTILINE
+                ]
+                text = " ".join(
+                    shown_text(page, widget) for page, widget in spell_fields
+                )
             story = section(note, "Full Backstory")
             if story and not story.casefold().startswith("no backstory") and not contains_complete_text(story, text):
                 raise ValueError("The complete confirmed backstory is missing from the PDF.")
             for name, _, spell_text, _ in spell_entries(note):
-                if not contains_complete_text(spell_text, text):
-                    raise ValueError(f"Spell {name!r} is missing or incomplete in the appendix.")
+                entry = f"{name}\n{spell_text}"
+                for page, widget in spell_fields:
+                    if contains_complete_text(entry, shown_text(page, widget)):
+                        if not displays_bold_spell(page, widget, name.translate(PLAIN)):
+                            raise ValueError(f"Spell {name!r} must display in bold in the appendix.")
+                        break
+                else:
+                    raise ValueError(f"Spell {name!r} must appear in full in one appendix field.")
         if data["layout"].startswith("Fancy") and (sources := fancy_sources(note, spell_entries(note))):
             entry = widgets.get("Appendix_Sources")
             if entry is None:
@@ -310,48 +357,37 @@ def validate_pdf(path, data, note):
             page, widget = entry
             if page.number != pages[-1].number or not contains_complete_text(sources, page.get_textbox(widget.rect)):
                 raise ValueError("Fancy Sources must be fully visible at the bottom of the last page.")
+        elif not data["layout"].startswith("Default") and (sources := fancy_sources(note, spell_entries(note))):
+            if not contains_complete_text(sources, text):
+                raise ValueError(f'{data["layout"]} Sources section is missing or incomplete.')
 
 
 FANCY = ROOT / ".agents/skills/create-dnd-character-sheets/assets/templates/Character Template Fancy.v4.pdf"
 
 
 def fancy_sources(note, spells):
-    citations = [line.strip().removeprefix("- ") for line in section(note, "Sources").splitlines() if line.strip()]
-    citations.extend(source for _, _, _, references in spells for source in references)
-    return "\n".join(dict.fromkeys(citations))
+    return "\n".join(note_sources(note, spells))
 
 
 def render_fancy(data, note, base, destination):
     """Fill the Fancy v4 appendix from fixture notes and append it to the base sheet (test only).
 
-    Spells flow through the spell columns in order (page 2 left/right, then continuation pages),
-    splitting only between spells unless one spell is taller than a whole column.
+    Complete spells flow through the spell columns in order, then onto continuation pages.
     """
-    from layout_appendix import text_height
-
     story = section(note, "Full Backstory")
     story = "" if not story or story.casefold().startswith("no backstory") else story
-    spells = list(spell_entries(note))
+    spells = sheet_spell_order(spell_entries(note), data.get("prepared"))
     sources = fancy_sources(note, spells)
     label = lambda level: "Cantrips" if level == 0 else f"Level {level}"
-    blocks = []
-    for name, level, text, _ in spells:
-        entry = f"{name}\n{text}"
-        if text_height(entry, 10, 240) > 530:  # longer than one column: split by paragraph
-            blocks += [(level, part) for part in entry.split("\n")]
-        else:
-            blocks.append((level, entry))
     columns = []  # (levels, text)
-    current, levels, height = [], [], 0
-    room = 530
-    for level, block in blocks:
-        h = text_height(block, 10, 240) + 10
-        if current and height + h > room:
+    current, levels = [], []
+    for name, level, text, _ in spells:
+        block = f"{name}\n{text}"
+        if current and appendix_height("\n\n".join([*current, block]), 10, 240) > 530:
             columns.append((levels, "\n\n".join(current)))
-            current, levels, height = [], [], 0
+            current, levels = [], []
         current.append(block)
         levels.append(level)
-        height += h
     if current:
         columns.append((levels, "\n\n".join(current)))
 
@@ -365,13 +401,21 @@ def render_fancy(data, note, base, destination):
             page = document[-1]
             for widget in page.widgets():
                 if widget.field_name in values:
-                    if widget.field_name in {"Appendix_FullBackstory", "Appendix_Sources"}:
+                    spells_column = re.fullmatch(
+                        r"Appendix_(?:DetailedSpells|SpellContinuation)_(?:Left|Right)", widget.field_name
+                    )
+                    if widget.field_flags & pdf.PDF_TX_FIELD_IS_MULTILINE and values[widget.field_name]:
                         size = widget.text_fontsize
-                        while size > 7 and text_height(values[widget.field_name], size, widget.rect.width - 6) > widget.rect.height:
+                        while size > MIN_SIZE and appendix_height(values[widget.field_name], size, widget.rect.width) > widget.rect.height:
                             size -= 0.5
+                        if spells_column and appendix_height(values[widget.field_name], size, widget.rect.width) > widget.rect.height:
+                            name = values[widget.field_name].splitlines()[0]
+                            raise ValueError(f"Spell {name!r} cannot fit in a full Fancy spell column.")
                         widget.text_fontsize = size
                     widget.field_value = str(values[widget.field_name]).translate(PLAIN)
                     widget.update()
+                    if spells_column:
+                        bold_spell_lines_rich(page, widget, (name.translate(PLAIN) for name, _, _, _ in spells))
                 elif number == 3 and not story and widget.field_name == "Appendix_FullBackstory":
                     page.delete_widget(widget)
                     page.draw_rect(pdf.Rect(31, 76, 572, 559), color=None, fill=(1, 1, 1), overlay=True)
@@ -419,6 +463,16 @@ def render_fancy(data, note, base, destination):
         document.save(destination, garbage=2, deflate=True)
 
 
+def ability_box(heading):
+    """The Fancy Character Abilities box for a notes Features subsection, or None."""
+    heading = heading.casefold()
+    for words, box in ((("species", "racial", "race", "lineage"), "racial"), (("background",), "background"),
+                       (("class", "subclass"), "class"), (("feat", "magic item"), "feats")):
+        if any(word in heading for word in words):
+            return box
+    return None
+
+
 def appendix_spec(data, note):
     """Build a layout_appendix spec straight from the fixture notes (no model), auto-paginated."""
     features = section(note, "Features")
@@ -428,22 +482,35 @@ def appendix_spec(data, note):
                   if body.strip()]
     for item in abilities:
         item["text"] = item["text"].replace("**", "")
-    levels = {}
-    for name, level, text, _ in spell_entries(note):
-        levels.setdefault(level, []).append(f"{name}\n{text}")
-    slots = data.get("slots") or []
     dynamic = data["layout"].startswith("Dynamic")
+    if dynamic:
+        # Dynamic borrows the Fancy Character Abilities boxes.
+        for item in abilities:
+            item["box"] = ability_box(item["heading"])
+            if item["box"] and item["box"] != "racial":
+                item["heading"] = ""
+            elif item["box"] == "racial":
+                item["heading"] = data.get("species") or ""
+        for item in abilities:
+            if not item["box"]:
+                item.pop("box")
+    levels = {}
+    for name, level, text, _ in sheet_spell_order(spell_entries(note), data.get("prepared")):
+        levels.setdefault(level, []).append((name, text))
+    slots = data.get("slots") or []
     spells = []
     for level in sorted(levels):
-        item = {"heading": "Cantrips" if level == 0 else f"Level {level} Spells", "text": "\n\n".join(levels[level])}
+        entries = levels[level]
+        item = {"heading": "Cantrips" if level == 0 else f"Level {level} Spells",
+                "text": "\n\n".join(f"{name}\n{text}" for name, text in entries),
+                "spell_names": [name for name, _ in entries]}
         if dynamic and 0 < level <= len(slots) and slots[level - 1]:
             item["slots"] = {"total": slots[level - 1], "expended": 0}
         spells.append(item)
     story = section(note, "Full Backstory")
     closing = [] if not story or story.casefold().startswith("no backstory") else [
         {"heading": "Full Backstory", "text": story}]
-    sources = section(note, "Sources").replace("- ", "").strip()
-    if sources:
+    if sources := "\n".join(note_sources(note)):
         closing.append({"heading": "Sources", "text": sources})
     pages = [{"kind": "abilities", "title": "Character Abilities", "sections": abilities},
              {"kind": "spells", "title": "Detailed Spells", "sections": spells,
@@ -482,7 +549,7 @@ def assert_populated_fields(path, template):
 def unexplained_blanks(data, note, values, pdf_path):
     # Not called in v1. Reuse this in the v2 verification test once it is written.
     """Blank fields on the exported base pages that the fixture notes give no data for."""
-    attacks = len(data.get("attacks") or [])
+    attacks = len(list(weapon_attack_rows(data.get("attacks") or [])))
     spells = list(spell_entries(note)) if data.get("casting") else []
     per_level = {}
     for _, level, _, _ in spells:
@@ -511,48 +578,88 @@ def unexplained_blanks(data, note, values, pdf_path):
 
 
 
-def run_fixture(args, fixture, workspace, log_path):
+def render_pdf(data, note, values, workspace):
+    base = workspace / "base.pdf"
+    candidate = workspace / "character-sheet.pdf"
+    fill(base_for(data), values, base, casting=bool(data.get("casting")))
+    if data["layout"].startswith("Default"):
+        return base
+    if data["layout"].startswith("Fancy"):
+        render_fancy(data, note, base, candidate)
+    else:
+        render_appendix(appendix_spec(data, note), base, candidate)
+    return candidate
+
+
+def save_numbered_pdf(candidate, output, stem):
+    while True:
+        destination = output / f"{stem}_{next_number(output, stem, '.pdf')}.pdf"
+        try:
+            os.link(candidate, destination)
+            return destination
+        except FileExistsError:
+            continue
+
+
+def save_failed_pdf(candidate, output, stem):
+    if candidate.is_file():
+        failed = output / "failed"
+        failed.mkdir(parents=True, exist_ok=True)
+        destination = save_numbered_pdf(candidate, failed, stem)
+        print(f"Saved PDF for troubleshooting: {destination}", file=sys.stderr, flush=True)
+
+
+def run_fixture(args, fixture, workspace, log_path, *, output=None, warn=None):
+    """Render one fixture. With a warn list, model and check failures are recorded there and the
+    sheet is still saved whenever a PDF could be rendered."""
     data, note = load_notes(fixture)
     template = field_template(data, note)
-    supplement = run_ollama(
-        args.ollama_url,
-        args.model,
-        args.timeout,
-        args.num_ctx,
-        summary_sources(note, template),
-        log_path,
-    )
+    try:
+        supplement = run_ollama(
+            args.ollama_url,
+            args.model,
+            args.timeout,
+            args.num_ctx,
+            summary_sources(note, template),
+            log_path,
+        )
+    except (OSError, RuntimeError, ValueError, KeyError, TypeError) as error:
+        if warn is None:
+            raise
+        warn.append(f"first draft model fill: {error}")
+        print(f"WARN first draft model fill: {error}", file=sys.stderr, flush=True)
+        supplement = {}
     draft = {"layout": template["layout"], "fields": template["fields"].copy()}
     draft["fields"].update(supplement)
     field_path = workspace / "fields.json"
     field_path.write_text(
         json.dumps(draft, indent=2, ensure_ascii=False) + "\n", encoding="utf-8"
     )
-    values = read_field_draft(field_path, template)
-
-    base = workspace / "base.pdf"
-    candidate = workspace / "character-sheet.pdf"
-    fill(base_for(data), values, base, casting=bool(data.get("casting")))
-    # The blank-field check (unexplained_blanks) moves to the v2 verification test.
-    if data["layout"].startswith("Default"):
-        candidate.write_bytes(base.read_bytes())
-    elif data["layout"].startswith("Fancy"):
-        render_fancy(data, note, base, candidate)
-    else:
-        render_appendix(appendix_spec(data, note), base, candidate)
-    validate_pdf(candidate, data, note)
-    assert_populated_fields(candidate, draft)
+    values = read_field_draft(
+        field_path, template, managed="calculation_inputs" in data,
+        sourced_scores="ability_score_history" in data,
+    )
 
     stem = safe_stem(
         f'{data["name"]}-Character-Sheet---{data["layout"]}'
     )
-    while True:
-        destination = OUTPUT / f"{stem}_{next_number(OUTPUT, stem, '.pdf')}.pdf"
-        try:
-            os.link(candidate, destination)
-            return destination
-        except FileExistsError:
-            continue
+    output = OUTPUT if output is None else output
+    candidate = workspace / "base.pdf"
+    try:
+        candidate = render_pdf(data, note, values, workspace)
+        for step, action in (("first draft validation", lambda: validate_pdf(candidate, data, note)),
+                             ("first draft populated fields", lambda: assert_populated_fields(candidate, draft))):
+            try:
+                action()
+            except (OSError, RuntimeError, ValueError) as error:
+                if warn is None:
+                    raise
+                warn.append(f"{step}: {error}")
+                print(f"WARN {step}: {error}", file=sys.stderr, flush=True)
+    except (OSError, RuntimeError, ValueError):
+        save_failed_pdf(candidate, output, stem)
+        raise
+    return save_numbered_pdf(candidate, output, stem)
 
 
 def main():

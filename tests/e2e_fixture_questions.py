@@ -1,4 +1,4 @@
-"""Generate and check Stage 5 questions without running the v2 population test."""
+"""Generate and check Stage 5 questions for the v0 fixture characters."""
 
 import argparse
 import json
@@ -13,17 +13,18 @@ from e2e_fixture_v1 import DEFAULT_MODEL, OLLAMA_URL, ollama_endpoint
 from field_questions import default_questions, model_prompt, question_targets, save_questions
 from fill_base_sheet import base_for, field_template, fill, load_notes
 
+FIXTURES = fixtures_v1.ROOT / "tests/fixtures/character_notes/v0"
 
-def run(args, fixture):
+
+def run(args, fixture, *, question_path=None):
     data, note = load_notes(fixture)
     root = fixtures_v1.ROOT / "output/test"
-    folder = root / "character_notes/v2"
-    folder.mkdir(parents=True, exist_ok=True)
+    folder = root / "character_notes/v0"
     stem = fixtures_v1.safe_stem(f'{data["name"]}-Character-Sheet---{data["layout"]}')
     with TemporaryDirectory() as temp:
         sheet = args.sheet
         if sheet is None:
-            candidates = (root / "character_sheets/v1").glob(f"{stem}_*.pdf")
+            candidates = (root / "character_sheets/v0").glob(f"{stem}_*.pdf")
             sheet = max((p for p in candidates if p.stem.split("_")[-1].isdigit()),
                         key=lambda p: int(p.stem.split("_")[-1]), default=None)
         fields_path = args.fields or (sheet.parent / ".fields" / (sheet.stem + ".json") if sheet else None)
@@ -39,8 +40,9 @@ def run(args, fixture):
                  sheet, casting=bool(data.get("casting")))
             print(f"{fixture.stem}: using a seed-based base preview.", flush=True)
         targets, repairs = question_targets(sheet, fields, data.get("declined_pdf_fields", {}).get(data["layout"], {}))
-        path = folder / f'{data["name"]} Stage 5 Field Questions.md'
-        save_questions(path, targets, default_questions(targets), repairs, sheet)
+        path = question_path or folder / f'{data["name"]} Stage 5 Field Questions.md'
+        questions = default_questions(targets)
+        save_questions(path, targets, questions, repairs, sheet)
         print(f"{len(targets)} questions, {len(repairs)} repairs: {path}", flush=True)
         if args.live and targets:
             context = re.sub(r"^```json.*?^```|^## Spellcasting\s*\n.*?(?=^## |\Z)", "", note, flags=re.S | re.M)
@@ -53,11 +55,12 @@ def run(args, fixture):
             with build_opener(ProxyHandler({})).open(request, timeout=args.timeout) as response:
                 questions = json.loads(json.load(response)["message"]["content"])
             save_questions(path.with_suffix(".model.md"), targets, questions, repairs, sheet)
+        return questions
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    fixtures = {p.stem: p for p in fixtures_v1.FIXTURES.glob("*.md") if p.name != "README.md"}
+    fixtures = {p.stem: p for p in FIXTURES.glob("*.md") if p.name != "README.md"}
     parser.add_argument("--fixture", choices=fixtures, action="append")
     parser.add_argument("--sheet", type=Path, help="Review this exported PDF, including appendix pages")
     parser.add_argument("--fields", type=Path, help="Use the matching saved field JSON")

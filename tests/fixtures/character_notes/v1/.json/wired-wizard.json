@@ -1,0 +1,149 @@
+{
+  "name": "Wired Wizard",
+  "layout": "Extended Modern",
+  "species": "Rock Gnome",
+  "cls": "Wizard",
+  "sub": "Evoker",
+  "level": 5,
+  "scores": [
+    8,
+    14,
+    14,
+    17,
+    12,
+    10
+  ],
+  "pb": 3,
+  "hp": 32,
+  "ac": 12,
+  "speed": "30 ft.",
+  "size": "Small",
+  "bg": "Sage",
+  "xp": 6500,
+  "saves": "34",
+  "skills": [
+    "Arcana",
+    "History",
+    "Investigation",
+    "Insight"
+  ],
+  "tools": "Calligrapher’s supplies",
+  "langs": "Common, Gnomish, Dwarvish",
+  "arms": "Simple weapons",
+  "armor": [],
+  "gp": 163,
+  "gear": "2 daggers, arcane focus (quarterstaff), 2 robes, spellbook (maintenance ledger), scholar’s pack, quarterstaff, history book, calligrapher’s supplies, 8 sheets of parchment.",
+  "attacks": [
+    [
+      "Quarterstaff",
+      "+2",
+      "1d6-1 bludgeon",
+      "Versatile 1d8-1"
+    ],
+    [
+      "Dagger",
+      "+5",
+      "1d4+2 piercing",
+      "Finesse, Light, Thrown 20/60"
+    ],
+    [
+      "Fire Bolt",
+      "+6",
+      "2d10 fire",
+      "120 ft."
+    ],
+    [
+      "Ray of Frost",
+      "+6",
+      "2d8 cold",
+      "60 ft.; slow 10 ft."
+    ]
+  ],
+  "hd": "d6",
+  "init": 5,
+  "summary": "An observatory mechanic, Wired helped bypass an interlock under pressure. His mentor Sella died keeping the emergency shutters open while he evacuated the crowd. He kept the signed work order and seeks other installations before the same failure happens again.",
+  "species_text": "Darkvision 60 ft. Gnomish Cunning: advantage on INT, WIS, CHA saves. Rock Gnome (INT): Mending and Prestidigitation. Spend 10 minutes casting Prestidigitation to make a Tiny clockwork device (AC 5, 1 HP) that performs one preset effect when touched and activated as a Bonus Action. Up to three; each lasts 8 hours or until dismantled with Utilize.",
+  "class_text": "Ritual Adept: cast ritual spells from the spellbook without preparing them, adding 10 minutes. Arcane Recovery once per Long Rest after a Short Rest: restore slots totaling up to three levels. Scholar: Arcana Expertise. Memorize Spell: at the end of a Short Rest swap one prepared Wizard spell for another from the book.",
+  "sub_text": "Evocation Savant: bonus book spells Burning Hands, Scorching Ray, and Lightning Bolt. Potent Cantrip: a creature that succeeds on a save against or is missed by your damaging cantrip takes half its damage and suffers no additional effect.",
+  "feat": "Magic Initiate (Wizard, INT): Light, Mage Hand, Shield; one free Shield per Long Rest, also castable with slots. Alert (level 4): add proficiency to Initiative; may swap Initiative with a willing ally in the same combat immediately after rolling if neither is Incapacitated.",
+  "bg_text": "Observatory apprentice. Arcana, History, calligrapher’s supplies and Magic Initiate (Wizard).",
+  "casting": "Intelligence",
+  "slots": [
+    4,
+    3,
+    2
+  ],
+  "expertise": [
+    "Arcana"
+  ],
+  "book": "Spellbook, in acquisition order: Mage Armor, Magic Missile, Thunderwave, Detect Magic, Feather Fall, Sleep; Alarm, Comprehend Languages; Misty Step, Invisibility; Shatter, Mirror Image; Fireball, Dispel Magic. Evocation Savant adds Burning Hands, Scorching Ray, and Lightning Bolt.",
+  "mods": [
+    -1,
+    2,
+    2,
+    3,
+    1,
+    0
+  ],
+  "save_mods": [
+    -1,
+    2,
+    2,
+    6,
+    4,
+    0
+  ],
+  "skill_mods": [
+    2,
+    1,
+    9,
+    -1,
+    0,
+    6,
+    4,
+    0,
+    6,
+    1,
+    3,
+    1,
+    0,
+    0,
+    3,
+    2,
+    2,
+    1
+  ],
+  "passive": 11,
+  "attack": 6,
+  "dc": 14,
+  "current_hp": 32,
+  "temp_hp": 0,
+  "hd_spent": 0,
+  "inspiration": false,
+  "death_saves": [
+    0,
+    0
+  ],
+  "attuned": [],
+  "cp": 0,
+  "sp": 0,
+  "ep": 0,
+  "pp": 0,
+  "slots_used": [
+    0,
+    0,
+    0
+  ],
+  "prepared": [
+    "Magic Missile",
+    "Thunderwave",
+    "Detect Magic",
+    "Shield",
+    "Misty Step",
+    "Shatter",
+    "Scorching Ray",
+    "Fireball",
+    "Lightning Bolt",
+    "Dispel Magic"
+  ]
+}

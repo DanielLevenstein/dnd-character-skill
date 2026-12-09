@@ -1,5 +1,7 @@
 # Character follow-up questions
 
+The stage names below organize your work. Never show them to the player: don't write "Stage 1", "Stage 5" or similar in chat, especially when editing an existing character.
+
 ## Stage 1 Concept and campaign rules
 
 Start with the player's request, existing sheet, and campaign notes. Ask only the next applicable questions that those sources leave open.
@@ -22,7 +24,7 @@ Continue with applicable character abilities, including for noncasters. Skip spe
 
 - Which eligible bonuses, feats, or advancement options do you want?
 - Which open proficiencies, expertise choices, tools, languages, weapon masteries, or other selectable features do you want?
-- Which eligible spells do you want for [source and spell level]? Start with the highest available spell level, then work down through cantrips. Distinguish prepared spells, known spells, always-granted spells, and spellbook entries as applicable.
+- Which eligible spells do you want for [source and spell level]? Start with the highest available spell level, then work down through cantrips. Distinguish prepared spells, known spells, always-granted spells, and spellbook entries as applicable. For a prepared caster, a Wizard included, get the number of prepared spells from `python3 scripts/dnd_api.py class-level CLASS LEVEL` and ask which spells to prepare, up to that number. Always-prepared spells from features don't count. A Wizard also picks spellbook spells, which can outnumber the prepared ones.
 - For a character already in play, what is the recorded value of [missing current tracker]? Ask only about relevant state that cannot be recovered, such as current HP, spent Hit Dice, or expended slots. Keep current state separate from calculated maximums.
 
 ## Stage 3 Backstory

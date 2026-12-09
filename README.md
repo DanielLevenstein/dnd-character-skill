@@ -153,8 +153,10 @@ From the repository root, run:
 
 ```sh
 python3 -m pip install -r requirements.txt
-python3 -m unittest discover -s tests -v
+tests/run_unit_tests.sh -v
 ```
+
+`tests/run_unit_tests.sh` runs `python3 -m unittest discover -s tests` with the project's virtual environment when it finds one (`.venv1` or `.venv`); set `PYTHON` to use another interpreter.
 
 The tests fill and reopen both base layouts, rebuild and check the Modern Fancy download, verify the two static appendix references can be merged with either fillable base, and compare the PDF templates in the Claude ZIP with their source files. The tests use fixed inputs and require no model or credentials. They test the static references and PDF merge, while live character generation and model-rendered appendix content require a separate run.
 
@@ -164,11 +166,13 @@ Install Ollama, start its local server, and download the default model:
 
 ```sh
 ollama pull qwen2.5:7b
-python3 tests/e2e_fixture_v1.py
+tests/run_e2e_tests.sh
 ```
+
+`tests/run_e2e_tests.sh` checks that Ollama is reachable (set `OLLAMA_URL` to change it), runs `tests/e2e_fixture_v1.py` with any options you pass, then runs `tests/e2e_fixture_questions.py` on the v0 fixtures. It exits non-zero if either fails.
 
 The runner uses `qwen2.5:7b` through the Ollama API on loopback only. It reads the v1 fixtures and accepts `--model`, `--ollama-url` (loopback URLs only), `--num-ctx`, `--timeout`, and repeatable `--fixture` options. Ollama summarizes existing sections for blank summary boxes. Fixtures with confirmed summaries or no source sections skip Ollama. First-draft PDFs are validated and saved under `output/test/character_sheets/v1/`. Both PDF fixture runners print the path to any sheet retained for troubleshooting. Failed exports go into the `failed/` folder under the corresponding version and still count as failures. If appendix rendering fails after the base sheet is filled, the runner retains the base PDF. The logs under `output/test/logs/e2e_fixture_v1/` include model timings and token counts when Ollama provides them. Extended exports include editable appendix fields.
 
-Run `python3 tests/e2e_fixture_v2.py` with local Ollama running. The runner calls `e2e_fixture_questions.py` on the latest matching fixture PDF and sends its questions to Ollama for simulated player answers. It saves the questions, answers, and numbered notes in `output/test/character_notes/v2/`. It renders the selected layout and verifies that accepted answers appear in the new numbered PDFs under `output/test/character_sheets/v2/`. Skipped decisions stay pending. Use repeatable `--fixture` options to select characters or `--output-root` to run into a separate test directory.
+`tests/e2e_fixture_questions.py` generates the Stage 5 field questions for the v0 fixture characters and saves them under `output/test/character_notes/v0/`. It reviews the latest matching sheet in `output/test/character_sheets/v0/`, or a seed-based preview when there is none. Add `--live` to also test the local model's question wording.
 
 For direct base filling, use the [Character Notes Markdown template](.agents/skills/create-dnd-character-sheets/assets/templates/Character%20Notes%20Template.md) with the [JSON companion](.agents/skills/create-dnd-character-sheets/assets/templates/.json/Character%20Notes%20Template.json). Save the companion under the notes folder's `.json` subfolder with the same filename stem. The fixtures use the same structure. Run `python3 .agents/skills/create-dnd-character-sheets/scripts/fill_base_sheet.py --help` for export options.

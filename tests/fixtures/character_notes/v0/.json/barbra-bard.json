@@ -12,6 +12,23 @@
   "bg": "Charlatan",
   "speed": "30 ft.",
   "scores": [8, 16, 13, 12, 10, 17],
+  "ability_score_history": {
+    "base_scores": [8, 15, 13, 12, 10, 15],
+    "increases": [
+      {
+        "ability": "charisma",
+        "amount": 2,
+        "source": "Charlatan background",
+        "reference": "tests/fixtures/character_notes/barbra-bard.md#final-ability-scores"
+      },
+      {
+        "ability": "dexterity",
+        "amount": 1,
+        "source": "Charlatan background",
+        "reference": "tests/fixtures/character_notes/barbra-bard.md#final-ability-scores"
+      }
+    ]
+  },
   "save_mods": [-1, 5, 1, 1, 0, 5],
   "saves": "15",
   "skills": ["Acrobatics", "Deception", "Insight", "Investigation", "Perception", "Performance", "Persuasion", "Sleight of Hand", "Stealth"],

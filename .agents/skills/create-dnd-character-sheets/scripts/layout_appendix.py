@@ -19,6 +19,7 @@ Spec JSON:
      "stats": {"ability": "Wisdom", "dc": "12", "attack": "+4"},   # spells pages only
      "sections": [
        {"heading": "Rogue 3", "text": "Full text...",
+        "box": "racial" | "background" | "class" | "feats",   # dynamic abilities pages only
         "column": "left" | "right" | "full",    # dynamic only; default full
         "style": "band" | "subheading",          # extended only; default band
         "size": 9.5,                             # optional body font size (min 7)
@@ -27,6 +28,12 @@ Spec JSON:
      ]}
   ]
 }
+
+Dynamic "abilities" pages whose sections name a "box" use the Fancy Character Abilities
+design in Dynamic's style: Racial Abilities (top left), Background (below it), Class
+Abilities (top right, full height of the two), and Feats & Magic Items (full width at the
+bottom). All four boxes are drawn, empty ones as editable blanks. The boxes grow toward the
+content that needs room. Sections without a box on that page go on a continuation page.
 """
 
 import argparse
@@ -37,7 +44,7 @@ import re
 import pymupdf as pdf
 
 from normalize_classic_fields import register_widgets
-from pdf_spell_names import bold_spell_lines, is_spell_name_field
+from pdf_spell_names import bold_spell_lines, is_spell_name_field, set_bold_field
 
 TEMPLATES = Path(__file__).resolve().parents[1] / "assets/templates"
 DYNAMIC = TEMPLATES / "Appendix Template Dynamic.pdf"
@@ -50,6 +57,12 @@ LEADING = 1.22
 MIN_SIZE = 7
 PLAIN = str.maketrans({"\u2019": "'", "\u2018": "'", "\u201c": '"', "\u201d": '"', "\u2014": "-",
                        "\u2013": "-", "\u2212": "-", "\u00a0": " ", "\u2026": "..."})
+
+
+# Fancy "Character Abilities" boxes, in the order they are drawn.
+ABILITY_BOXES = {"racial": "Racial Abilities", "background": "Background",
+                 "class": "Class Abilities", "feats": "Feats & Magic Items"}
+DYNAMIC_TOP, DYNAMIC_BOTTOM, GAP = 110, 745, 12
 
 
 class Overflow(ValueError):
@@ -129,6 +142,7 @@ class Writer:
                 widget.update()
             if spell_names:
                 bold_spell_lines(page, widget, (name.translate(PLAIN) for name in spell_names))
+        return page.load_widget(annotation.xref)
 
     def fit(self, section, width, room):
         """Return (size, height) for the body text, shrinking toward MIN_SIZE if needed."""
@@ -214,6 +228,56 @@ class Writer:
                    label=section.get("heading") or "Appendix text", spell_names=section.get("spell_names", ()))
         return rect.y1 + 12
 
+    def ability_box(self, page, rect, heading, text):
+        """One Fancy-style ability box in Dynamic's panel and heading style, with an editable body."""
+        self.panel(page, rect)
+        title = self.field(page, pdf.Rect(rect.x0 + 8, rect.y0 + 5, rect.x1 - 8, rect.y0 + 19), heading.upper(), 9,
+                           bold=True, multiline=False, align=1)
+        set_bold_field(page, title)
+        page.draw_line((rect.x0 + 8, rect.y0 + 21), (rect.x1 - 8, rect.y0 + 21), color=(.6, .6, .6), width=0.5)
+        body = pdf.Rect(rect.x0 + 8, rect.y0 + 24, rect.x1 - 8, rect.y1 - 6)
+        size = 9.5
+        while text and size > MIN_SIZE and appendix_height(text, size, body.width) > body.height:
+            size -= 0.5
+        if text and appendix_height(text, size, body.width) > body.height:
+            raise Overflow(f"{heading!r} does not fit in its box at {MIN_SIZE} pt. Move part of it to a "
+                           "section without a box, which goes on the continuation page.")
+        self.field(page, body, text, size, label=heading)
+
+    @staticmethod
+    def box_heights(needs, total, default_share):
+        """Split total between two stacked boxes: default_share for the first unless one needs more."""
+        first = total * default_share
+        if needs[0] > first:
+            first = min(needs[0], total - needs[1])
+        elif needs[1] > total - first:
+            first = max(needs[0], total - needs[1])
+        first = min(max(first, 60), total - 60)
+        return first, total - first
+
+    def dynamic_boxes(self, page, boxes):
+        """Draw the four Fancy Character Abilities boxes, sized toward the content that needs room."""
+        def need(key, width):
+            text = boxes.get(key, "")
+            return (appendix_height(text, 9.5, width - 16) if text else 40) + 30
+
+        left, right = (36, 300), (312, 576)
+        total = DYNAMIC_BOTTOM - DYNAMIC_TOP - GAP
+        racial, background = need("racial", 264), need("background", 264)
+        top_need = max(racial + background + GAP, need("class", 264))
+        top, _ = self.box_heights((top_need, need("feats", 540)), total, 0.63)
+        racial_h, _ = self.box_heights((racial, background), top - GAP, 0.66)
+        split = DYNAMIC_TOP + racial_h
+        top_end = DYNAMIC_TOP + top
+        self.ability_box(page, pdf.Rect(left[0], DYNAMIC_TOP, left[1], split), ABILITY_BOXES["racial"],
+                         boxes.get("racial", ""))
+        self.ability_box(page, pdf.Rect(left[0], split + GAP, left[1], top_end), ABILITY_BOXES["background"],
+                         boxes.get("background", ""))
+        self.ability_box(page, pdf.Rect(right[0], DYNAMIC_TOP, right[1], top_end), ABILITY_BOXES["class"],
+                         boxes.get("class", ""))
+        self.ability_box(page, pdf.Rect(36, top_end + GAP, 576, DYNAMIC_BOTTOM), ABILITY_BOXES["feats"],
+                         boxes.get("feats", ""))
+
     def dynamic_page(self, spec_page):
         spells = spec_page.get("kind") == "spells"
         number = (2 if self.spec.get("base") == "classic" else 1) if spells else 0
@@ -229,6 +293,9 @@ class Writer:
                 self.center(page, x0, x1, 82, label, bold=True, size=5.5)
         else:
             self.dynamic_frame(page, spec_page.get("title", "Character Abilities"))
+            if "boxes" in spec_page:
+                self.dynamic_boxes(page, spec_page["boxes"])
+                return
         y = {"left": 110, "right": 110, "full": 110}
         for section in spec_page["sections"]:
             column = section.get("column", "full")
@@ -265,12 +332,38 @@ class Writer:
                        label=section.get("heading") or "Appendix text", spell_names=section.get("spell_names", ()))
             y += height + 10
 
+    def box_pages(self):
+        """Turn Dynamic abilities pages with boxed sections into a box page plus a continuation."""
+        pages = []
+        for spec_page in self.spec["pages"]:
+            boxed = [section for section in spec_page["sections"] if section.get("box")]
+            if spec_page.get("kind", "abilities") != "abilities" or not boxed:
+                pages.append(spec_page)
+                continue
+            boxes = {}
+            for section in boxed:
+                if section["box"] not in ABILITY_BOXES:
+                    raise ValueError(f'Unknown box {section["box"]!r}: use one of {", ".join(ABILITY_BOXES)}.')
+                text = section["text"].strip()
+                if section.get("heading") and section["heading"] != ABILITY_BOXES[section["box"]]:
+                    text = f'{section["heading"]}\n{text}'
+                boxes[section["box"]] = "\n\n".join(filter(None, (boxes.get(section["box"]), text)))
+            pages.append({**spec_page, "boxes": boxes, "sections": boxed})
+            rest = [section for section in spec_page["sections"] if not section.get("box")]
+            if rest:
+                pages.append({**spec_page, "title": f'{spec_page.get("title", "Character Abilities")} (continued)',
+                              "sections": rest})
+        return pages
+
     def paginate(self):
         """Keep complete spells together and paginate other content when requested."""
         dynamic = self.spec["template"] == "dynamic"
         width, room, extra = (524, 615, 46) if dynamic else (480, 620, 34)
         pages = []
-        for spec_page in self.spec["pages"]:
+        for spec_page in self.box_pages() if dynamic else self.spec["pages"]:
+            if "boxes" in spec_page:
+                pages.append(spec_page)
+                continue
             if not self.spec.get("auto_paginate") and not any(
                 section.get("spell_names") for section in spec_page["sections"]
             ):

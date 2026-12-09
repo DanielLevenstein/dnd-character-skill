@@ -2,6 +2,10 @@
 
 Use the edition and source defaults in [References](../SKILL.md#references). Ask about the campaign’s edition or source restrictions when a conflict affects a choice. Check eligible options against the relevant rulebook or DM ruling and record selections once the player confirms or delegates them.
 
+### D&D 5e API (2024 and 2014 SRD)
+
+Look up spells and SRD catalog entries with `scripts/dnd_api.py`, which calls `https://www.dnd5eapi.co/api/2024`, or `https://www.dnd5eapi.co/api/2014` with `--edition 2014`. See [Spell text comes from a source](../SKILL.md#spell-text-comes-from-a-source-never-from-memory) for the commands and for what to do when the API lacks an entry or is blocked. The API covers the 2024 SRD 5.2.1 only: 339 spells, 9 species, 4 backgrounds (Acolyte, Criminal, Sage, Soldier), 12 classes with one subclass each, and the SRD feats, equipment and conditions. The 2014 API covers SRD 5.1 only: 319 spells, races and subraces (`list species` maps to them), one background (Acolyte) and one subclass per class, and it leaves out Reaction triggers. Check the Player's Handbook links below for everything else.
+
 ### 2024 rules
 
 - [2024 *Player’s Handbook*](https://www.dndbeyond.com/sources/dnd/phb-2024) for character creation, including options beyond the public Basic Rules.
@@ -23,7 +27,7 @@ Use the edition and source defaults in [References](../SKILL.md#references). Ask
 
 ### Homebrew Rules
 
-In chat, use DM rulings the player supplies in the conversation or attaches as files. In a standalone project, look in `input/rules/homebrew/`. Apply confirmed campaign overrides within their stated scope. If approval, edition, or precedence is unclear, ask before using the disputed mechanic.
+In chat, use DM rulings the player supplies in the conversation or attaches as files. In a standalone project, read `input/rules/house-rules.md` and look in `input/rules/homebrew/`. Apply confirmed campaign overrides within their stated scope. If approval, edition, or precedence is unclear, ask before using the disputed mechanic.
 
 ### Expansions
 

@@ -6,9 +6,9 @@
 
 - Layout: Default
 - Output: PDF
-- Base: Modern
+- Base: Classic
 
-Export the existing character as one Default PDF with both Modern base pages. Fred has no spellcasting.
+Export the existing character as one Default PDF with the Classic base. Fred has no spellcasting.
 
 ## Identity and statistics
 

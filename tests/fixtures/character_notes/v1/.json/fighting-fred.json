@@ -1,0 +1,230 @@
+{
+  "name": "Fighting Fred",
+  "layout": "Default Modern",
+  "species": "Orc",
+  "cls": "Fighter",
+  "level": 1,
+  "ac": 17,
+  "hp": 12,
+  "current_hp": 12,
+  "temp_hp": 0,
+  "bg": "Soldier",
+  "size": "Medium",
+  "speed": "30 ft.",
+  "xp": 0,
+  "scores": [
+    17,
+    13,
+    15,
+    8,
+    12,
+    10
+  ],
+  "saves": "02",
+  "skills": [
+    "Athletics",
+    "Intimidation",
+    "Perception",
+    "Survival"
+  ],
+  "pb": 2,
+  "init": 1,
+  "passive": 13,
+  "hd": "d10",
+  "hd_spent": 0,
+  "shield": false,
+  "armor": [
+    12,
+    13,
+    14,
+    15
+  ],
+  "arms": "Simple and martial weapons",
+  "tools": "Dice set",
+  "langs": "Common, Goblin, Dwarvish",
+  "class_text": "Second Wind: Bonus Action to heal 1d10 + 1 HP. Two uses. Recover one on a Short Rest or all on a Long Rest.\nWeapon Mastery: Greataxe, longsword, and javelin. Change one choice after a Long Rest.\nDefense: +1 AC while wearing armor.",
+  "species_text": "Darkvision 120 ft. Adrenaline Rush: Bonus Action Dash and gain 2 temporary HP, twice per Short or Long Rest. Relentless Endurance: drop to 1 HP instead when reduced to 0 HP without being killed outright, once per Long Rest.",
+  "feat": "Savage Attacker: once per turn on a weapon hit, roll the weapon damage dice twice and use either roll.",
+  "gear": "Chain mail (worn, Disadvantage on Stealth), greataxe, eight javelins, longsword, dungeoneer's pack, spear, shortbow, 20 arrows, quiver, dice set, healer's kit, traveler's clothes.",
+  "gp": 183,
+  "calculation_inputs": {
+    "level": 1,
+    "saving_throws": {},
+    "skill_checks": {},
+    "initiative": {},
+    "passive_perception": {},
+    "armor_class": {
+      "base": 16,
+      "bonus": 1,
+      "shield_bonus": 2,
+      "shield": false
+    },
+    "hit_points": {
+      "die_values": [
+        10
+      ],
+      "hd": "d10"
+    },
+    "walking_speed": {
+      "base": 30
+    },
+    "attack_profiles": [
+      {
+        "name": "Greataxe",
+        "ability": "strength",
+        "proficiency": "full",
+        "dice": "1d12",
+        "damage_type": "slashing",
+        "notes": "Cleave. Once per turn after a melee hit, attack a second creature within 5 feet of the first and within reach. On a hit, deal 1d12 slashing."
+      },
+      {
+        "name": "Longsword",
+        "ability": "strength",
+        "proficiency": "full",
+        "dice": "1d8",
+        "damage_type": "slashing",
+        "grip": "one_handed",
+        "notes": "Sap. On a hit, the target has Disadvantage on its next attack before Fred's next turn starts."
+      },
+      {
+        "name": "Longsword",
+        "ability": "strength",
+        "proficiency": "full",
+        "dice": "1d10",
+        "damage_type": "slashing",
+        "grip": "two_handed",
+        "notes": "Sap. On a hit, the target has Disadvantage on its next attack before Fred's next turn starts."
+      },
+      {
+        "name": "Javelin",
+        "ability": "strength",
+        "proficiency": "full",
+        "dice": "1d6",
+        "damage_type": "piercing",
+        "notes": "Range 30/120 ft. Slow. Once it deals damage, reduce the target's Speed by 10 ft. until Fred's next turn starts. This reduction does not stack."
+      },
+      {
+        "name": "Spear",
+        "ability": "strength",
+        "proficiency": "full",
+        "dice": "1d6",
+        "damage_type": "piercing",
+        "notes": "Versatile (1d8 + 3 two-handed). Thrown 20/60 ft."
+      },
+      {
+        "name": "Shortbow",
+        "ability": "dexterity",
+        "proficiency": "full",
+        "dice": "1d6",
+        "damage_type": "piercing",
+        "notes": "Range 80/320 ft. Ammunition, Two-Handed."
+      }
+    ]
+  },
+  "mods": [
+    3,
+    1,
+    2,
+    -1,
+    1,
+    0
+  ],
+  "hit_dice_total": "1d10",
+  "hit_dice_remaining": "1d10",
+  "save_mods": [
+    5,
+    1,
+    4,
+    -1,
+    1,
+    0
+  ],
+  "skill_mods": [
+    1,
+    1,
+    -1,
+    5,
+    0,
+    -1,
+    1,
+    2,
+    -1,
+    1,
+    -1,
+    3,
+    0,
+    0,
+    -1,
+    1,
+    1,
+    3
+  ],
+  "spellcasting_modifier": null,
+  "attack": null,
+  "dc": null,
+  "attacks": [
+    [
+      "Greataxe",
+      "+5",
+      "1d12+3 slashing",
+      "Cleave. Once per turn after a melee hit, attack a second creature within 5 feet of the first and within reach. On a hit, deal 1d12 slashing."
+    ],
+    [
+      "Longsword (1H)",
+      "+5",
+      "1d8+3 slashing",
+      "Sap. On a hit, the target has Disadvantage on its next attack before Fred's next turn starts."
+    ],
+    [
+      "Longsword (2H)",
+      "+5",
+      "1d10+3 slashing",
+      "Sap. On a hit, the target has Disadvantage on its next attack before Fred's next turn starts."
+    ],
+    [
+      "Javelin",
+      "+5",
+      "1d6+3 piercing",
+      "Range 30/120 ft. Slow. Once it deals damage, reduce the target's Speed by 10 ft. until Fred's next turn starts. This reduction does not stack."
+    ],
+    [
+      "Spear",
+      "+5",
+      "1d6+3 piercing",
+      "Versatile (1d8 + 3 two-handed). Thrown 20/60 ft."
+    ],
+    [
+      "Shortbow",
+      "+3",
+      "1d6+1 piercing",
+      "Range 80/320 ft. Ammunition, Two-Handed."
+    ]
+  ],
+  "slots": null,
+  "ability_score_history": {
+    "base_scores": [
+      15,
+      13,
+      14,
+      8,
+      12,
+      10
+    ],
+    "increases": [
+      {
+        "ability": "strength",
+        "amount": 2,
+        "source": "Soldier background",
+        "reference": "2024 Player's Handbook, Soldier",
+        "level": 1
+      },
+      {
+        "ability": "constitution",
+        "amount": 1,
+        "source": "Soldier background",
+        "reference": "2024 Player's Handbook, Soldier",
+        "level": 1
+      }
+    ]
+  }
+}

@@ -113,6 +113,29 @@ def section(note, heading):
     return ""
 
 
+# Headings whose lines are citations for the PDF's Sources section. Older notes used
+# "Spell text attribution" for the SRD notice; it is read as part of Sources.
+SOURCE_HEADINGS = ("Sources", "Spell text attribution", "References")
+
+
+def sources(note, spells=None):
+    """Citation lines for the Sources section: the notes' source headings, then each spell's
+    Source: field, with repeated references listed once."""
+    citations = []
+    for heading in SOURCE_HEADINGS:
+        for line in section(note, heading).splitlines():
+            line = re.sub(r"^\s*[-*]\s+", "", line).strip()
+            if line:
+                citations.append(line)
+    spells = spell_entries(note) if spells is None else spells
+    for source in (source for _, _, _, references in spells for source in references):
+        # "System Reference Document 5.2.1 (2024 rules)" is already covered by the SRD notice.
+        title = source.split("(")[0].split(",")[0].strip().casefold()
+        if not any(title in citation.casefold() for citation in citations):
+            citations.append(source)
+    return list(dict.fromkeys(citations))
+
+
 def spell_entries(note):
     """Yield spell names, levels, rules text, and their separate source fields."""
     source = section(note, "Spellcasting")
@@ -158,6 +181,18 @@ def spell_entries(note):
                     f"Spell {heading!r} needs an explicit 'Spell level:' field."
                 )
             yield heading, spell_level, check_casting_time(heading, rules), source_lines
+
+
+def sheet_spell_order(spells, prepared=None):
+    """Order spells for a sheet: cantrips, then prepared spells, then the unprepared rest.
+
+    Without a ``prepared`` list every leveled spell counts as prepared, so the notes order stands.
+    The sort is stable, so each group keeps the order of the notes (normally by spell level).
+    """
+    spells = list(spells)
+    if prepared is None:
+        return spells
+    return sorted(spells, key=lambda spell: 0 if spell[1] == 0 else 1 if spell[0] in prepared else 2)
 
 
 CASTING_TIMES = ("Action", "Bonus Action", "Reaction", "1 minute", "10 minutes", "1 hour",
@@ -375,7 +410,7 @@ def values_from_notes(data, note):
                 values.update({f"spell_slots_{level}_expended_{box}": box <= used for box in range(1, 5)})
         rows = {}
         prepared = data.get("prepared")
-        for index, (name, level, text, _) in enumerate(spell_entries(note), 1):
+        for index, (name, level, text, _) in enumerate(sheet_spell_order(spell_entries(note), prepared), 1):
             if base == "Classic":
                 if level is None:
                     continue
@@ -397,6 +432,9 @@ def values_from_notes(data, note):
                                    prefix + "material": bool(re.search(r"\bM\b", metadata[3])),
                                    prefix + "concentration": "concentration" in metadata[4].casefold(),
                                    prefix + "notes": re.sub(r"^concentration,\s*", "", metadata[4], flags=re.I)})
+                if level and prepared is not None and name not in prepared:
+                    # The Modern sheet has no prepared marker, so name unprepared spells in Notes.
+                    values[prefix + "notes"] = "Not prepared; " + values[prefix + "notes"]
     # Retain approved widget-specific entries when rendering this layout again.
     for key, value in data.get("reviewed_pdf_fields", {}).get(data["layout"], {}).items():
         guarded = ("calculation_inputs" in data and is_calculated_widget(key)) or (
@@ -450,7 +488,7 @@ def missing_fields(data, note, values):
     required = CORE | ({"class_and_level"} if base == "Classic" else {"character_class", "level"})
     if data.get("casting"):
         required |= {"spellcasting_ability", "spell_save_dc", "spell_attack_bonus", "spell_slots_1_total"}
-        for index, (_, rank, _, _) in enumerate(spell_entries(note), 1):
+        for index, (_, rank, _, _) in enumerate(sheet_spell_order(spell_entries(note), data.get("prepared")), 1):
             if base == "Modern" and rank is None:
                 required.add(f"spell_{index:02}_level")
     story = section(note, "Full Backstory")

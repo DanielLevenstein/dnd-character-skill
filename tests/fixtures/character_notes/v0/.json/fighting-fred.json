@@ -1,6 +1,6 @@
 {
   "name": "Fighting Fred",
-  "layout": "Default Modern",
+  "layout": "Default Classic",
   "species": "Orc",
   "cls": "Fighter",
   "level": 1,
@@ -27,7 +27,8 @@
   "langs": "Common, Goblin, Dwarvish",
   "attacks": [
     ["Greataxe", "+5", "1d12 + 3 slashing", "Cleave. Once per turn after a melee hit, attack a second creature within 5 feet of the first and within reach. On a hit, deal 1d12 slashing."],
-    ["Longsword", "+5", "1d8 + 3 slashing or 1d10 + 3 two-handed", "Sap. On a hit, the target has Disadvantage on its next attack before Fred's next turn starts."],
+    ["Longsword (1H)", "+5", "1d8 + 3 slashing", "Sap. On a hit, the target has Disadvantage on its next attack before Fred's next turn starts."],
+    ["Longsword (2H)", "+5", "1d10 + 3 slashing", "Sap. On a hit, the target has Disadvantage on its next attack before Fred's next turn starts."],
     ["Javelin", "+5", "1d6 + 3 piercing", "Range 30/120 ft. Slow. Once it deals damage, reduce the target's Speed by 10 ft. until Fred's next turn starts. This reduction does not stack."]
   ],
   "class_text": "Second Wind: Bonus Action to heal 1d10 + 1 HP. Two uses. Recover one on a Short Rest or all on a Long Rest.\nWeapon Mastery: Greataxe, longsword, and javelin. Change one choice after a Long Rest.\nDefense: +1 AC while wearing armor.",
