@@ -157,7 +157,38 @@ def spell_entries(note):
                 raise ValueError(
                     f"Spell {heading!r} needs an explicit 'Spell level:' field."
                 )
-            yield heading, spell_level, rules, source_lines
+            yield heading, spell_level, check_casting_time(heading, rules), source_lines
+
+
+CASTING_TIMES = ("Action", "Bonus Action", "Reaction", "1 minute", "10 minutes", "1 hour",
+                 "8 hours", "12 hours", "24 hours")
+RITUAL = " or Ritual"
+
+
+def check_casting_time(name, rules):
+    """Require one of CASTING_TIMES (optionally "or Ritual") in the spell header line.
+
+    Triggers never go in the header: a Reaction spell needs a "Trigger: ..." line straight after
+    it, and a Bonus Action spell may have one. Returns the rules with the canonical spelling.
+    """
+    header, _, body = rules.partition("\n")
+    parts = [part.strip() for part in header.split("|")]
+    timing = re.sub(r"\s+", " ", parts[1]) if len(parts) > 1 else ""
+    ritual = timing.casefold().endswith(RITUAL.casefold())
+    base = timing[:-len(RITUAL)] if ritual else timing
+    canonical = next((choice for choice in CASTING_TIMES if choice.casefold() == base.casefold()), None)
+    if canonical is None:
+        raise ValueError(
+            f"Spell {name!r} has casting time {timing!r}. Use one of: {', '.join(CASTING_TIMES)} "
+            f"(add '{RITUAL.strip()}' where allowed), and put any trigger on a 'Trigger:' line below the header."
+        )
+    trigger = body.splitlines()[0] if body else ""
+    if canonical == "Reaction" and not trigger.startswith("Trigger: "):
+        raise ValueError(f"Spell {name!r} is a Reaction and needs a 'Trigger: ...' line right after its header.")
+    if trigger.startswith("Trigger: ") and canonical not in ("Reaction", "Bonus Action"):
+        raise ValueError(f"Spell {name!r} has a trigger but casting time {canonical!r}.")
+    parts[1] = canonical + (RITUAL if ritual else "")
+    return "\n".join([" | ".join(parts), *([body] if body else [])])
 
 
 def weapon_lines(note):
