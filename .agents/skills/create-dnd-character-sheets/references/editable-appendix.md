@@ -15,7 +15,7 @@ Apply this check to bundled merged templates as well. Remove the omitted page an
 
 ## Arrange and populate the form fields
 
-Follow the skill’s [template preservation instructions](../SKILL.md#preserve-the-supplied-template) for the selected appendix. Measure wrapped content using the template’s typography and usable field widths. Adjust section heights and dividers together, and add continuation fields or pages when needed.
+Follow the skill’s [template preservation instructions](sheet-export.md#preserve-the-supplied-template) for the selected appendix. Measure wrapped content using the template’s typography and usable field widths. Adjust section heights and dividers together, and add continuation fields or pages when needed.
 
 - On **Character Abilities**, put race features in **Racial Abilities** and the background name and benefits in the separate **Background** field directly below it. Put class and subclass features in the right field. Use the full-width **Feats & Magic Items** field for feats (including origin feats) and magic items.
 - Use Fancy v4 template page 4 for **Full Backstory**, after the spell sections. If it overflows, continue at a paragraph boundary in a full-width editable field on a **Full Backstory (continued)** page. Keep the Sources field at the bottom of the last page only. If only sources apply, use a **References** page and remove the empty backstory box. Omit this page when both sections are empty. Keep background features with Character Abilities.

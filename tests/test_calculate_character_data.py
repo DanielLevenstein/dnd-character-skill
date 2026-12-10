@@ -44,6 +44,44 @@ class CalculationTests(unittest.TestCase):
             },
         }
 
+    def test_first_scores_from_blank_template(self):
+        template = SCRIPTS.parent / "assets/templates/Character Notes Template.json"
+        with TemporaryDirectory() as folder:
+            companion = Path(folder) / "new.json"
+            companion.write_bytes(template.read_bytes())
+            command = [sys.executable, str(SCRIPTS / "calculate_character_data.py"), str(companion)]
+            subprocess.run(command + ["--base-score", "strength", "15", "--base-score", "dexterity", "14"],
+                           check=True, capture_output=True)
+            saved = json.loads(companion.read_bytes())
+            self.assertEqual(saved["ability_score_history"],
+                             {"base_scores": [15, 14, None, None, None, None], "increases": None})
+            self.assertEqual(saved["scores"], [None] * 6)
+            self.assertEqual(saved["mods"], [None] * 6)
+
+    def test_batched_base_score_command(self):
+        fixture = Path(__file__).parent / "fixtures/character_notes/v1/.json/barbra-bard.json"
+        with TemporaryDirectory() as folder:
+            companion = Path(folder) / "draft.json"
+            companion.write_bytes(fixture.read_bytes())
+            command = [sys.executable, str(SCRIPTS / "calculate_character_data.py"), str(companion)]
+            result = subprocess.run(command + ["--base-score", "Dexterity", "14",
+                                               "--base-score", "wisdom", "12"],
+                                    check=True, capture_output=True, text=True)
+            expected = json.loads(fixture.read_bytes())
+            expected["ability_score_history"]["base_scores"][1] = 14
+            expected["ability_score_history"]["base_scores"][4] = 12
+            self.assertEqual(json.loads(companion.read_bytes()), calculate(expected))
+            self.assertEqual(json.loads(result.stdout)["changed"]["scores"], calculate(expected)["scores"])
+            before = companion.read_bytes()
+            failure = subprocess.run(command + ["--base-score", "wisdom", "11",
+                                                "--base-score", "unknown", "9"], capture_output=True)
+            self.assertNotEqual(failure.returncode, 0)
+            self.assertEqual(companion.read_bytes(), before)
+            companion.write_text(json.dumps(self.data))
+            failure = subprocess.run(command + ["--base-score", "wisdom", "11"], capture_output=True)
+            self.assertNotEqual(failure.returncode, 0)
+            self.assertEqual(json.loads(companion.read_bytes()), self.data)
+
     def test_all_configured_formulas_and_trackers(self):
         result = calculate(self.data)
         self.assertEqual(result["mods"], [3, 2, 2, 0, 1, 4])

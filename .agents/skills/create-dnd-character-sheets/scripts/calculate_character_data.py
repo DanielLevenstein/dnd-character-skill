@@ -239,11 +239,29 @@ def calculate(data):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("companion", type=Path, help="The companion JSON file to update.")
+    parser.add_argument("--base-score", nargs=2, action="append", metavar=("ABILITY", "VALUE"),
+                        help="Set a confirmed base score by name. Repeat to apply a batch.")
     args = parser.parse_args()
     path = args.companion
     try:
         data = json.loads(path.read_text(encoding="utf-8"))
-        result = calculate(data)
+        inputs = data
+        if args.base_score:
+            history = data.get("ability_score_history")
+            if not isinstance(history, dict):
+                raise ValueError("Base score edits require a recorded ability score history.")
+            base = history.get("base_scores")
+            if base is None:
+                base = [None] * len(ABILITIES)
+            if not isinstance(base, list) or len(base) != len(ABILITIES):
+                raise ValueError("Expected six recorded base scores.")
+            base = base.copy()
+            for name, value in args.base_score:
+                if name.lower() not in ABILITIES:
+                    raise ValueError(f"Unknown ability: {name}")
+                base[ABILITIES.index(name.lower())] = int(value)
+            inputs = {**data, "ability_score_history": {**history, "base_scores": base}}
+        result = calculate(inputs)
         if data != result:
             with NamedTemporaryFile(dir=path.parent, delete=False) as temporary:
                 candidate = Path(temporary.name)
@@ -253,6 +271,10 @@ def main():
                 candidate.replace(path)
             finally:
                 candidate.unlink(missing_ok=True)
+        if args.base_score:
+            changes = {key: value for key, value in result.items()
+                       if key != "ability_score_history" and value != data.get(key)}
+            print(json.dumps({"base_scores": base, "changed": changes}, ensure_ascii=False))
     except (OSError, ValueError, TypeError, KeyError, AttributeError) as error:
         parser.exit(1, f"Could not calculate character data: {error}\n")
 

@@ -46,7 +46,7 @@ In hosted chat sessions replace `output/` with the session’s writable output r
 | `output/character_sheets/drafts/.fields/$CHARACTER_NAME Character Sheet - $LAYOUT Fields_$VERSION_NUMBER.json` | Template-specific PDF field data paired with its numbered draft. |
 
 
-Use the [generated file names](../SKILL.md#generated-files) for new exports and `Custom` for a custom PDF. The unqualified base sheet uses `$CHARACTER_NAME Character Sheet.pdf`. Keep recognizing existing exports under their saved names when revising a character. Insert the draft version before the extension, for example `Mira Testwood Character Sheet - Default Classic_1.pdf`.
+PeUse the [generated file names](sheet-export.md#generated-files) for new exports and `Custom` for a custom PDF. The unqualified base sheet uses `$CHARACTER_NAME Character Sheet.pdf`. Keep recognizing existing exports under their saved names when revising a character. Insert the draft version before the extension, for example `Mira Testwood Character Sheet - Default Classic_1.pdf`.
 
 Before creating or revising a character sheet, read README.md in the template folder and follow the instructions for the selected template.
 
