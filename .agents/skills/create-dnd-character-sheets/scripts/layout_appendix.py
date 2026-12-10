@@ -29,6 +29,25 @@ Spec JSON:
   ]
 }
 
+Dynamic spell pages use the v2 flowing layout by default ("spell_layout": "flow"): each spell
+level starts with its full "DETAILED SPELLS - LEVEL N" header directly below the previous
+level's last spell, drawn from Appendix Template Dynamic v2.pdf, and a level that does not fit
+continues under a "(CONTINUED)" header on the next page. "spell_layout": "pages" fills the v1
+template below instead, one page per level.
+
+Dynamic is a fillable template, Appendix Template Dynamic v1.pdf: Character Abilities, Cantrips,
+Level 1, Level 2, Level 3, then Backstory and Sources. The spell pages serve both bases; their
+subtitle field names the base. The blank spell pages have one Spells field each; filling it splits the
+text into a bold name field and a description field per spell. "spells" pages give every spell
+level (one section per level, headed "Cantrips" or "Level N Spells") its own template page or
+pages, under the full header "DETAILED SPELLS - CANTRIPS" or "DETAILED SPELLS - LEVEL N" with
+the casting statistics, and "(CONTINUED)" on a level's later pages. Levels above 3 reuse the
+Level 3 page with their own titles. The first page of each leveled spell level has editable
+Slots Total and Slots Expended fields, left blank when the section gives no "slots". A spell
+that does not fit on the rest of a page moves whole to the next page. A "text" page holding
+only "Full Backstory" and "Sources" sections fills the Backstory and Sources page; a missing
+one's box is removed. Other sections are drawn in Dynamic's style.
+
 Dynamic "abilities" pages whose sections name a "box" use the Fancy Character Abilities
 design in Dynamic's style: Racial Abilities (top left), Background (below it), Class
 Abilities (top right, full height of the two), and Feats & Magic Items (full width at the
@@ -44,10 +63,11 @@ import re
 import pymupdf as pdf
 
 from normalize_classic_fields import register_widgets
-from pdf_spell_names import bold_spell_lines, is_spell_name_field, set_bold_field
+from pdf_spell_names import bold_spell_lines, is_spell_name_field, keep_border, set_bold_field
 
 TEMPLATES = Path(__file__).resolve().parents[1] / "assets/templates"
-DYNAMIC = TEMPLATES / "Appendix Template Dynamic.pdf"
+DYNAMIC = TEMPLATES / "Appendix Template Dynamic v1.pdf"
+DYNAMIC_FLOW = TEMPLATES / "Appendix Template Dynamic v2.pdf"
 EXTENDED = TEMPLATES / "Appendix Template Extended.pdf"
 INK = (0.14, 0.14, 0.14)
 BLUE = (0.0824, 0.376, 0.51)
@@ -63,6 +83,17 @@ PLAIN = str.maketrans({"\u2019": "'", "\u2018": "'", "\u201c": '"', "\u201d": '"
 ABILITY_BOXES = {"racial": "Racial Abilities", "background": "Background",
                  "class": "Class Abilities", "feats": "Feats & Magic Items"}
 DYNAMIC_TOP, DYNAMIC_BOTTOM, GAP = 110, 745, 12
+# Fillable pages of Appendix Template Dynamic v1.pdf: 0 Character Abilities, 1 Cantrips,
+# 2-4 Levels 1-3, 5 Backstory and Sources.
+DYNAMIC_CANTRIPS_PAGE = 1
+DYNAMIC_TEMPLATE_LEVELS = 3
+DYNAMIC_BACKSTORY_PAGE = 5
+# v2 (flowing) spell blocks: full header (62 pt) and a panel 70 pt below its top. The blocks on
+# page 2 of the v2 template are the artwork: Cantrips at y 29, Level 1 at y 208.
+FLOW_TOP, FLOW_BOTTOM, FLOW_GAP = 29, 745, 10
+FLOW_OVERHEAD = 70 + 36 + 8 + FLOW_GAP  # header, panel title bar, panel padding, gap to the next block
+FLOW_LABELS = {"SPELLCASTING ABILITY", "SPELL SAVE DC", "SPELL ATTACK BONUS", "Slots Total", "Slots Expended"}
+BACKSTORY_HEADINGS = {"full backstory": "Dynamic_FullBackstory", "sources": "Dynamic_Sources"}
 
 
 class Overflow(ValueError):
@@ -89,6 +120,22 @@ def appendix_height(text, size, width):
     return text_height(text, size, width - 6) + size * LEADING
 
 
+def spell_level(heading):
+    """The spell level a Dynamic spell section heading names: 0 for Cantrips, else N, else None."""
+    if re.match(r"\s*cantrips\b", heading or "", re.IGNORECASE):
+        return 0
+    match = re.match(r"\s*level\s+(\d+)\b", heading or "", re.IGNORECASE)
+    return int(match[1]) if match else None
+
+
+def spell_page_title(title, level, continued=False):
+    """Dynamic spell page title: the page title followed by the spell level."""
+    base = re.sub(r"\s*\(continued\)\s*$", "", title or "Detailed Spells", flags=re.IGNORECASE)
+    if level is not None:
+        base = f"{base} - {'Cantrips' if level == 0 else f'Level {level}'}"
+    return f"{base} (continued)" if continued else base
+
+
 def pagination_blocks(section, width, room):
     text = section["text"]
     spell_names = section.get("spell_names")
@@ -113,11 +160,11 @@ class Writer:
         self.doc, self.spec, self.count = document, spec, 0
 
     def field(self, page, rect, value, size, bold=False, multiline=True, align=0, color=INK,
-              label=None, spell_names=()):
+              label=None, spell_names=(), name=None):
         self.count += 1
         widget = pdf.Widget()
         widget.field_type = pdf.PDF_WIDGET_TYPE_TEXT
-        widget.field_name = f"appendix_{self.count:03d}"
+        widget.field_name = name or f"appendix_{self.count:03d}"
         widget.rect = rect
         # The built-in Helvetica field font has no curly quotes, dashes, or non-breaking spaces.
         widget.field_value = str(value).translate(PLAIN)
@@ -129,8 +176,13 @@ class Writer:
         if multiline:
             widget.field_flags = pdf.PDF_TX_FIELD_IS_MULTILINE
         annotation = page.add_widget(widget)
+        return self.fit_widget(page, annotation.xref, label, spell_names)
+
+    def fit_widget(self, page, xref, label=None, spell_names=()):
+        """Shrink a filled field's text until it all shows, then bold its spell name lines."""
+        widget = page.load_widget(xref)
+        rect = widget.rect
         if label and widget.field_value:
-            widget = page.load_widget(annotation.xref)
             expected = "".join(widget.field_value.split())
             while "".join(page.get_textbox(rect).split()) != expected:
                 if widget.text_fontsize <= MIN_SIZE:
@@ -139,10 +191,10 @@ class Writer:
                         "Split the section or move it to a larger field."
                     )
                 widget.text_fontsize = max(MIN_SIZE, widget.text_fontsize - 0.5)
-                widget.update()
+                keep_border(widget).update()
             if spell_names:
                 bold_spell_lines(page, widget, (name.translate(PLAIN) for name in spell_names))
-        return page.load_widget(annotation.xref)
+        return page.load_widget(xref)
 
     def fit(self, section, width, room):
         """Return (size, height) for the body text, shrinking toward MIN_SIZE if needed."""
@@ -173,6 +225,204 @@ class Writer:
                               text=pdf.PDF_REDACT_TEXT_REMOVE)
         return page
 
+    # ---------- Dynamic fillable template pages ----------
+    def fillable_page(self, number, rename):
+        """Append a fillable Dynamic template page, renaming its fields with rename(old_name)."""
+        with pdf.open(DYNAMIC) as template:
+            for widget in template[number].widgets():
+                template.xref_set_key(widget.xref, "T", pdf.get_pdf_str(rename(widget.field_name)))
+            self.doc.insert_pdf(template, from_page=number, to_page=number, widgets=True)
+        page = self.doc[-1]
+        page.insert_text((560, 766), str(len(self.doc)), fontname="helv", fontsize=9, color=INK)
+        return page, {widget.field_name: widget for widget in page.widgets()}
+
+    def set_field(self, page, widget, value, bold=False, center=None):
+        """Fill a single-line template field. center=(x0, x1) spans the field across that box and
+        centers its text (Q=1 for editors; MuPDF draws saved appearances left-aligned, so the
+        saved text is moved to the middle)."""
+        widget = keep_border(widget)
+        widget.field_value = str(value).translate(PLAIN)
+        if center:
+            widget.rect = pdf.Rect(center[0], widget.rect.y0, center[1], widget.rect.y1)
+        widget.update()
+        if bold:
+            set_bold_field(page, page.load_widget(widget.xref))
+        if center:
+            document = page.parent
+            document.xref_set_key(widget.xref, "Q", "1")
+            width = pdf.get_text_length(widget.field_value, fontname="hebo" if bold else "helv",
+                                        fontsize=widget.text_fontsize)
+            appearance = int(document.xref_get_key(widget.xref, "AP/N")[1].split()[0])
+            stream = re.sub(rb"(BT\n(?:[^\n]*\n)*?)[\d.]+ ([\d.]+ Td)",
+                            lambda m: m[1] + b"%.2f " % max(0, (widget.rect.width - width) / 2) + m[2],
+                            document.xref_stream(appearance), count=1)
+            document.update_stream(appearance, stream)
+
+    def dynamic_spell_page(self, spec_page, section):
+        """One spell level page (or a continuation) filled into the Dynamic template."""
+        level, start = section["_level"], section.get("_level_start", False)
+        base = self.spec.get("base", "modern")
+        number = DYNAMIC_CANTRIPS_PAGE + min(level, DYNAMIC_TEMPLATE_LEVELS)
+        key = "Cantrips" if level == 0 else f"Level{level}"
+        self.level_pages = getattr(self, "level_pages", {})
+        self.level_pages[key] = self.level_pages.get(key, 0) + 1
+        suffix = "" if self.level_pages[key] == 1 else f"_{self.level_pages[key]}"
+        page, fields = self.fillable_page(number, lambda name: f"Dynamic_{key}{suffix}_{name.rsplit('_', 1)[1]}")
+        field = lambda part: fields[f"Dynamic_{key}{suffix}_{part}"]
+        page.insert_text((42, 100), self.spec["name"], fontname="helv", fontsize=8, color=INK)
+        self.set_field(page, field("Heading"), spec_page.get("title", "Detailed Spells").upper(), bold=True,
+                       center=(36, 576))
+        self.set_field(page, field("Title"), section.get("heading") or "", bold=True)
+        self.set_field(page, field("Base"), f"{base.title()} base layout", center=(150, 462))
+        stats = spec_page.get("stats", {})
+        for part, stat, box in (("CastingAbility", "ability", (48, 212)), ("CastingDC", "dc", (224, 388)),
+                                ("CastingAttack", "attack", (400, 564))):
+            self.set_field(page, field(part), stats.get(stat, ""), center=box)
+        if level:
+            if start:
+                slots = section.get("slots") or {}
+                for part, value, box in (("SlotsTotal", slots.get("total"), (393, 424)),
+                                         ("SlotsExpended", slots.get("expended"), (526, 557))):
+                    self.set_field(page, field(part), "" if value is None else value, center=box)
+            else:
+                # A level's continuation page has no second slot pair.
+                for part in ("SlotsTotal", "SlotsExpended"):
+                    page.delete_widget(field(part))
+                bar = next((d.get("fill") for d in page.get_drawings()
+                            if d.get("fill") and round(d["rect"].y0) == 109 and d["rect"].width > 500), (1, 1, 1))
+                page.draw_rect(pdf.Rect(325, 113, 566, 132), color=None, fill=bar, overlay=True)
+        body = keep_border(field("Spells"))
+        body.field_value = section["text"].translate(PLAIN)
+        body.text_fontsize = float(section.get("size", 9.5))
+        body.update()
+        self.fit_widget(page, body.xref, label=section.get("heading") or "Spells",
+                        spell_names=section.get("spell_names", ()))
+
+    def flow_artwork(self):
+        """Drawings and labels of the Cantrips and leveled spell blocks on the v2 template."""
+        if not hasattr(self, "_flow_art"):
+            with pdf.open(DYNAMIC_FLOW) as template:
+                page = template[1]
+                drawings = page.get_drawings()
+                labels = [s for b in page.get_text("dict")["blocks"] for l in b.get("lines", ())
+                          for s in l["spans"] if s["text"].strip() in FLOW_LABELS]
+            art = {}
+            for kind, top in (("cantrips", 29), ("level", 208)):
+                art[kind] = (top, [d for d in drawings if top - 3 <= d["rect"].y0 and d["rect"].y1 <= top + 166],
+                             [s for s in labels if top <= s["bbox"][1] <= top + 166])
+            self._flow_art = art
+        return self._flow_art
+
+    @staticmethod
+    def replay(page, drawing, dy, stretch_from, stretch):
+        def move(point):
+            return pdf.Point(point.x, point.y + dy + (stretch if point.y > stretch_from else 0))
+        shape = page.new_shape()
+        for item in drawing["items"]:
+            if item[0] == "l":
+                shape.draw_line(move(item[1]), move(item[2]))
+            elif item[0] == "re":
+                shape.draw_rect(pdf.Rect(move(item[1].tl), move(item[1].br)))
+            elif item[0] == "c":
+                shape.draw_bezier(*(move(point) for point in item[1:5]))
+            elif item[0] == "qu":
+                quad = item[1]
+                shape.draw_quad(pdf.Quad(move(quad.ul), move(quad.ur), move(quad.ll), move(quad.lr)))
+        shape.finish(fill=drawing.get("fill"), color=drawing.get("color"), width=drawing.get("width") or 0,
+                     closePath=drawing.get("closePath", False), even_odd=drawing.get("even_odd", False),
+                     lineJoin=drawing.get("lineJoin") or 0, dashes=drawing.get("dashes"))
+        shape.commit()
+
+    def flow_spell_page(self, spec_page):
+        """One page of v2 flowing spell blocks: each section gets the full header, then its panel."""
+        self.doc.new_page(width=612, height=792)
+        page = self.doc[-1]
+        page.draw_line((36, 750), (576, 750), color=INK, width=0.45)
+        page.insert_text((36, 766), "CHARACTER SHEET / APPENDIX", fontname="helv", fontsize=8, color=INK)
+        page.insert_text((560, 766), str(len(self.doc)), fontname="helv", fontsize=9, color=INK)
+        page.insert_text((42, 22), self.spec["name"], fontname="helv", fontsize=8, color=INK)
+        base = self.spec.get("base", "modern")
+        stats = spec_page.get("stats", {})
+        top = FLOW_TOP
+        for section in spec_page["sections"]:
+            level, start = section["_level"], section.get("_level_start", False)
+            key = "Cantrips" if level == 0 else f"Level{level}"
+            self.level_pages = getattr(self, "level_pages", {})
+            self.level_pages[key] = self.level_pages.get(key, 0) + 1
+            prefix = f"Dynamic_{key}" + ("" if self.level_pages[key] == 1 else f"_{self.level_pages[key]}")
+            size, height = self.fit(section, 524, FLOW_BOTTOM - top - FLOW_OVERHEAD + FLOW_GAP)
+            source_top, drawings, labels = self.flow_artwork()["cantrips" if level == 0 else "level"]
+            stretch = height + 44 - 95  # the template panel is 95 pt tall
+            for drawing in drawings:
+                if not start and level and drawing["rect"].x0 > 380 and drawing["rect"].height < 20:
+                    continue  # a continuation has no second slot pair
+                self.replay(page, drawing, top - source_top, source_top + 110, stretch)
+            for span in labels:
+                if not start and span["text"].startswith("Slots"):
+                    continue
+                font = "hebo" if "Bold" in span["font"] else "helv"
+                page.insert_text((span["origin"][0], span["origin"][1] - source_top + top), span["text"],
+                                 fontname=font, fontsize=span["size"], color=INK)
+            title = "DETAILED SPELLS - " + ("CANTRIPS" if level == 0 else f"LEVEL {level}")
+            title += "" if start or (level == 0 and not section.get("heading", "").endswith("(continued)")) \
+                else " (CONTINUED)"
+
+            def add(part, rect, value, size=9, bold=False, center=None):
+                widget = self.field(page, pdf.Rect(rect), "", size, multiline=False, name=f"{prefix}_{part}")
+                self.set_field(page, widget, value, bold=bold, center=center)
+
+            add("Heading", (40, top + 4, 572, top + 20), title, 11, True, (40, 572))
+            add("Base", (150, top + 20, 462, top + 32), f"{base.title()} base layout", 9, center=(150, 462))
+            for part, stat, (x0, x1) in (("CastingAbility", "ability", (48, 212)), ("CastingDC", "dc", (224, 388)),
+                                         ("CastingAttack", "attack", (400, 564))):
+                add(part, (x0, top + 35, x1, top + 46), stats.get(stat, ""), center=(x0, x1))
+            add("Title", (48, top + 79, 320, top + 97), section.get("heading") or "", 11, True)
+            if start and level:
+                slots = section.get("slots") or {}
+                for part, value, (x0, x1) in (("SlotsTotal", slots.get("total"), (393, 424)),
+                                              ("SlotsExpended", slots.get("expended"), (526, 557))):
+                    add(part, (x0, top + 81, x1, top + 95), "" if value is None else value, 10, center=(x0, x1))
+            self.field(page, pdf.Rect(44, top + 106, 568, top + 106 + height), section["text"], size,
+                       label=section.get("heading") or "Spells", spell_names=section.get("spell_names", ()),
+                       name=f"{prefix}_Spells")
+            top += FLOW_OVERHEAD + height
+
+    def backstory_sections(self, spec_page):
+        """{field: text} when a Dynamic text page holds only Full Backstory and Sources that fit the
+        template's Backstory and Sources page; otherwise None."""
+        if self.spec["template"] != "dynamic" or spec_page.get("kind", "abilities") != "text":
+            return None
+        texts = {}
+        for section in spec_page["sections"]:
+            name = BACKSTORY_HEADINGS.get((section.get("heading") or "").strip().casefold())
+            if name is None or name in texts:
+                return None
+            texts[name] = section["text"]
+        with pdf.open(DYNAMIC) as template:
+            rects = {w.field_name: w.rect for w in template[DYNAMIC_BACKSTORY_PAGE].widgets()}
+        for name, text in texts.items():
+            if appendix_height(text, MIN_SIZE, rects[name].width) > rects[name].height:
+                return None
+        return texts
+
+    def dynamic_backstory_page(self, texts):
+        page, fields = self.fillable_page(DYNAMIC_BACKSTORY_PAGE, lambda name: name)
+        page.insert_text((42, 100), self.spec["name"], fontname="helv", fontsize=8, color=INK)
+        for name, area, heading in (("Dynamic_FullBackstory", pdf.Rect(30, 102, 582, 590), "Sources"),
+                                    ("Dynamic_Sources", pdf.Rect(30, 590, 582, 748), "Full Backstory")):
+            if name in texts:
+                widget = keep_border(fields[name])
+                widget.field_value = texts[name].translate(PLAIN)
+                widget.update()
+                self.fit_widget(page, widget.xref, label=name.split("_", 1)[1])
+            else:
+                # Like Fancy: drop an unused box, and name the page after what remains.
+                page.delete_widget(fields[name])
+                page.add_redact_annot(area, fill=(1, 1, 1))
+                page.apply_redactions(images=pdf.PDF_REDACT_IMAGE_NONE,
+                                      graphics=pdf.PDF_REDACT_LINE_ART_REMOVE_IF_COVERED)
+                self.set_field(page, fields["Dynamic_Backstory_Heading"], heading, bold=True, center=(36, 576))
+
     # ---------- Dynamic ----------
     def dynamic_frame(self, page, title, subtitle=None):
         self.panel(page, pdf.Rect(36, 29, 576, 91 if subtitle is None else 91))
@@ -183,7 +433,7 @@ class Writer:
             self.center(page, 36, 576, 58, subtitle, size=9)
         page.insert_text((36, 766), "CHARACTER SHEET / APPENDIX", fontname="helv", fontsize=8, color=INK)
         page.insert_text((560, 766), str(len(self.doc)), fontname="helv", fontsize=9, color=INK)
-        page.insert_text((42, 103), self.spec["name"], fontname="helv", fontsize=8, color=INK)
+        page.insert_text((42, 100), self.spec["name"], fontname="helv", fontsize=8, color=INK)
 
     @staticmethod
     def center(page, x0, x1, baseline, text, bold=False, size=9):
@@ -213,8 +463,8 @@ class Writer:
                            bold=True, multiline=False)
                 head_h = 30
                 rect.y1 += 6
-        if section.get("slots"):
-            slots = section["slots"]
+        if section.get("slots") or section.get("_level_start"):
+            slots = section.get("slots") or {}
             page.insert_text((x1 - 243, y + 19), "Slots Total", fontname="helv", fontsize=9, color=INK)
             page.draw_rect(pdf.Rect(x1 - 185, y + 9, x1 - 150, y + 25), color=INK, width=0.6, radius=0.2)
             self.field(page, pdf.Rect(x1 - 183, y + 10, x1 - 152, y + 24), str(slots.get("total", "")), 10,
@@ -280,7 +530,18 @@ class Writer:
 
     def dynamic_page(self, spec_page):
         spells = spec_page.get("kind") == "spells"
-        number = (2 if self.spec.get("base") == "classic" else 1) if spells else 0
+        sections = spec_page["sections"]
+        if spells and self.flow() and sections and all(s.get("_level") is not None for s in sections):
+            self.flow_spell_page(spec_page)
+            return
+        if spells and len(sections) == 1 and sections[0].get("_level") is not None:
+            self.dynamic_spell_page(spec_page, sections[0])
+            return
+        if (texts := self.backstory_sections(spec_page)) is not None:
+            self.dynamic_backstory_page(texts)
+            return
+        # Template pages: 0 abilities, 1-3 Modern spells, 4-6 Classic spells (Cantrips, Level 1, Level 2).
+        number = (4 if self.spec.get("base") == "classic" else 1) if spells else 0
         page = self.template_page(DYNAMIC, number, [])
         if spells:
             self.dynamic_frame(page, spec_page.get("title", "DETAILED SPELLS").upper(),
@@ -355,25 +616,44 @@ class Writer:
                               "sections": rest})
         return pages
 
+    def flow(self):
+        return self.spec.get("spell_layout", "flow") == "flow"
+
     def paginate(self):
         """Keep complete spells together and paginate other content when requested."""
         dynamic = self.spec["template"] == "dynamic"
         width, room, extra = (524, 615, 46) if dynamic else (480, 620, 34)
         pages = []
         for spec_page in self.box_pages() if dynamic else self.spec["pages"]:
-            if "boxes" in spec_page:
+            if "boxes" in spec_page or self.backstory_sections(spec_page) is not None:
                 pages.append(spec_page)
                 continue
-            if not self.spec.get("auto_paginate") and not any(
+            level_pages = dynamic and spec_page.get("kind") == "spells"
+            if not level_pages and not self.spec.get("auto_paginate") and not any(
                 section.get("spell_names") for section in spec_page["sections"]
             ):
                 pages.append(spec_page)
                 continue
+            flow = level_pages and self.flow()
+            if flow:
+                width, room, extra = 524, FLOW_BOTTOM - FLOW_TOP + FLOW_GAP, FLOW_OVERHEAD
             current = {**spec_page, "sections": []}
             used = 0
             for section in spec_page["sections"]:
                 blocks = pagination_blocks(section, width, room - extra)
                 heading = section.get("heading", "")
+                level = spell_level(heading) if level_pages else None
+                continued_title = (spell_page_title(spec_page.get("title"), level, continued=True) if level is not None
+                                   else f'{spec_page.get("title", "")} (continued)')
+                if level is not None:
+                    if not flow:
+                        # v1: every spell level starts on its own page under the full header.
+                        if current["sections"]:
+                            pages.append(current)
+                        current = {**spec_page, "title": spell_page_title(spec_page.get("title"), level),
+                                   "sections": []}
+                        used = 0
+                    section = {**section, "_level": level, "_level_start": level > 0}
                 while blocks:
                     chunk = []
                     while blocks:
@@ -384,19 +664,19 @@ class Writer:
                         blocks.pop(0)
                     if used + extra + appendix_height("\n\n".join(chunk), 9.5, width) > room and current["sections"]:
                         pages.append(current)
-                        current = {**spec_page, "title": f'{spec_page.get("title", "")} (continued)', "sections": []}
+                        current = {**spec_page, "title": continued_title, "sections": []}
                         used = 0
                         blocks = chunk + blocks
                         continue
                     current["sections"].append({**section, "heading": heading, "text": "\n\n".join(chunk),
                                                 "column": "full", "size": 9.5})
                     used += extra + appendix_height("\n\n".join(chunk), 9.5, width)
-                    if section.get("slots"):
-                        section = {**section, "slots": None}
+                    if section.get("slots") or section.get("_level_start"):
+                        section = {**section, "slots": None, "_level_start": False}
                     heading = f"{section.get('heading')} (continued)" if section.get("heading") else ""
                     if blocks:
                         pages.append(current)
-                        current = {**spec_page, "title": f'{spec_page.get("title", "")} (continued)', "sections": []}
+                        current = {**spec_page, "title": continued_title, "sections": []}
                         used = 0
             if current["sections"]:
                 pages.append(current)

@@ -17,7 +17,7 @@ FIXTURES = fixtures_v1.ROOT / "tests/fixtures/character_notes/v0"
 
 
 def run(args, fixture, *, question_path=None):
-    data, note = load_notes(fixture)
+    data, note = load_notes(fixture, legacy=True)  # v0 notes are historical and predate the template.
     root = fixtures_v1.ROOT / "output/test"
     folder = root / "character_notes/v0"
     stem = fixtures_v1.safe_stem(f'{data["name"]}-Character-Sheet---{data["layout"]}')

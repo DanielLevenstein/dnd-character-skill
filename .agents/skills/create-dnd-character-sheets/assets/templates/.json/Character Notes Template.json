@@ -36,6 +36,11 @@
   "dc": null,
   "attack": null,
   "slots": null,
+  "cantrips": [],
+  "prepared": [],
+  "always_prepared": [],
+  "unprepared": [],
+  "prepared_limit": null,
   "calculation_inputs": {
     "class_levels": null,
     "saving_throws": null,

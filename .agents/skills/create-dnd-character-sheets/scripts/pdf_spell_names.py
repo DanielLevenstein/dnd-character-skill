@@ -28,6 +28,15 @@ def _reload(page, xref):
     return next(w for w in page.widgets() if w.xref == xref)
 
 
+def keep_border(widget):
+    """Restore the saved border width before widget.update(). PyMuPDF reloads a widget whose
+    border is 0 as width 1, and the redrawn text then wraps 2 pt narrower than it was laid out."""
+    kind, width = widget.parent.parent.xref_get_key(widget.xref, "BS/W")
+    if kind != "null":
+        widget.border_width = float(width)
+    return widget
+
+
 def _resolve(document, xref, path):
     """Follow path (keys separated by /) from object xref, creating missing dictionaries.
 
@@ -142,11 +151,11 @@ def bold_spell_lines(page, widget, spell_names):
     if prefix:
         widget.field_value = "\n".join(lines[:starts[0]])
         widget.rect = pdf.Rect(rect.x0, rect.y0, rect.x1, tops[0])
-        widget.update()
+        keep_border(widget).update()
     for number, (heading, text, box, bbox) in enumerate(segments, 1):
         if number == 1 and not prefix:
             widget.field_value, widget.rect = text, box
-            widget.update()
+            keep_border(widget).update()
             description = _reload(page, widget.xref)
         else:
             description = _add_text_field(page, widget, f"{base}_spell_{number}_text", text, box, True)

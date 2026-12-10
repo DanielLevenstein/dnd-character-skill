@@ -134,6 +134,16 @@
     0,
     0
   ],
+  "cantrips": [
+    "Fire Bolt",
+    "Ray of Frost",
+    "Message",
+    "Minor Illusion",
+    "Light",
+    "Mage Hand",
+    "Mending",
+    "Prestidigitation"
+  ],
   "prepared": [
     "Magic Missile",
     "Thunderwave",
@@ -145,5 +155,19 @@
     "Fireball",
     "Lightning Bolt",
     "Dispel Magic"
-  ]
+  ],
+  "always_prepared": [
+    "Shield"
+  ],
+  "unprepared": [
+    "Mage Armor",
+    "Feather Fall",
+    "Sleep",
+    "Alarm",
+    "Comprehend Languages",
+    "Burning Hands",
+    "Invisibility",
+    "Mirror Image"
+  ],
+  "prepared_limit": 9
 }

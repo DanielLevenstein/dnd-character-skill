@@ -115,14 +115,22 @@
     "Hex",
     "Hellish Rebuke",
     "Charm Person",
+    "Disguise Self",
+    "Faerie Fire",
+    "Sleep",
     "Invisibility",
     "Mirror Image",
+    "Misty Step",
+    "Phantasmal Force",
+    "Calm Emotions"
+  ],
+  "always_prepared": [
+    "Disguise Self",
     "Faerie Fire",
     "Sleep",
     "Misty Step",
     "Phantasmal Force",
-    "Calm Emotions",
-    "Disguise Self"
+    "Calm Emotions"
   ],
   "current_hp": 31,
   "temp_hp": 0,
@@ -159,5 +167,12 @@
   "slots_used": [
     0,
     0
-  ]
+  ],
+  "cantrips": [
+    "Eldritch Blast",
+    "Minor Illusion",
+    "Mage Hand"
+  ],
+  "unprepared": [],
+  "prepared_limit": 5
 }

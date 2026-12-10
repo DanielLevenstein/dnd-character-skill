@@ -94,6 +94,10 @@
     0,
     0
   ],
+  "cantrips": [
+    "Minor Illusion",
+    "Vicious Mockery"
+  ],
   "pending": [],
   "calculation_inputs": {
     "saving_throws": {},
@@ -194,5 +198,16 @@
   "class_text": "Bardic Inspiration (d6, 3/Long Rest). Expertise: Deception, Persuasion. Jack of All Trades.",
   "feat": "Alert (proficiency to Initiative; swap Initiative with a willing ally). Skilled: Acrobatics, Investigation, Stealth.",
   "bg_text": "Charlatan: Deception, Sleight of Hand, forgery kit, Skilled feat.",
-  "summary": "Self-appointed family quartermaster turned logistics manager for a traveling theater, where she forged a receipt to win back the troupe's money and took up the lute. Now she runs the party's supplies, calls everyone \"dear\", and has a short fuse for plans that don't add up, though she has learned to ask before she lectures."
+  "summary": "Self-appointed family quartermaster turned logistics manager for a traveling theater, where she forged a receipt to win back the troupe's money and took up the lute. Now she runs the party's supplies, calls everyone \"dear\", and has a short fuse for plans that don't add up, though she has learned to ask before she lectures.",
+  "prepared": [
+    "Command",
+    "Dissonant Whispers",
+    "Faerie Fire",
+    "Silent Image",
+    "Tasha's Hideous Laughter",
+    "Phantasmal Force"
+  ],
+  "always_prepared": [],
+  "unprepared": [],
+  "prepared_limit": 6
 }

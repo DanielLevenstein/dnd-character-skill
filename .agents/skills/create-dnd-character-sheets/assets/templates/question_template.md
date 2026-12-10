@@ -42,7 +42,7 @@ If the player wants to develop a backstory, build on their confirmed background.
 
 - Which format do you want for the sheet? Show the skill's template selection table and explain briefly what each layout adds. Use Default Modern if the player has no preference. For a custom PDF, ask the player to upload the template.
 
-Record confirmed answers in the running notes, then render the first draft in the chosen format and show it to the player.
+Record confirmed answers in the running notes: update every section the answers affect, not only Questions and Answers. Then render the first draft in the chosen format and show it to the player.
 
 ## Stage 5 Review the first draft
 
@@ -71,4 +71,4 @@ Adapt these prompts to what remains:
 
 Offer specific values for applicable blank fields and ask which the player approves. Record the proposed values with the questions so a later “yes” refers to the same proposal. When the player approves a value or delegates that choice, populate its actual PDF field in the next revision. Reopen the PDF and verify the approved values even if other decisions remain pending.
 
-Record the review questions in the running notes, present the draft, and ask only the questions that remain. Apply confirmed answers in the notes first, then create a revised draft, and recheck it. Before final PDF delivery, apply the skill's whole-page review to any empty or redundant pages.
+Record the review questions in the running notes, present the draft, and ask only the questions that remain. Apply confirmed answers to every affected notes section first (not only Questions and Answers), then create a revised draft, and recheck it. Before final PDF delivery, apply the skill's whole-page review to any empty or redundant pages.

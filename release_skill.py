@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build the standalone skill ZIP and four blank template downloads.
+"""Build the standalone skill ZIP and seven blank template downloads.
 
 Install: python3 -m pip install -r requirements.txt
 Run:     python3 release_skill.py
@@ -49,9 +49,9 @@ def render_hash(page: fitz.Page, *, annotations: bool = True) -> str:
     return hashlib.sha256(page.get_pixmap(annots=annotations).samples).hexdigest()
 
 
-def rebuild(edition: str, appendix: Path, destination: Path) -> Path:
+def rebuild(edition: str, appendix: Path, destination: Path, filename: str) -> Path:
     base_path = TEMPLATES / f'dnd-5e-{edition}-character-sheet-fillable.pdf'
-    target = destination / 'Fancy-Fillable.pdf'
+    target = destination / filename
     with fitz.open(base_path) as base, fitz.open(appendix) as extra:
         before = [render_hash(page) for page in base]
         base_widgets = [[(w.field_name, w.field_value) for w in page.widgets()] for page in base]
@@ -94,10 +94,33 @@ def rebuild(edition: str, appendix: Path, destination: Path) -> Path:
                     assert render_hash(page, annotations=False) == expected_appendix[index], 'Appendix artwork changed'
                     assert [(w.field_name, w.field_value) for w in page.widgets()] == expected
                     assert all(not w.field_flags & 1 for w in page.widgets()), 'Read-only appendix field'
-                backstory = [w for w in result[-1].widgets() if w.field_name == 'Appendix_FullBackstory']
+                backstory = [w for w in result[-1].widgets()
+                             if w.field_name in ('Appendix_FullBackstory', 'Dynamic_FullBackstory')]
                 assert len(backstory) == 1, 'Template must end with a Full Backstory field'
                 assert backstory[0].rect.width > result[-1].rect.width * .7, 'Backstory must be full width'
             candidate.replace(target)
+    return target
+
+
+def dynamic_appendix(edition: str, destination: Path) -> Path:
+    """The Dynamic template, with its spell pages' subtitle naming the base."""
+    target = destination / f'dynamic-{edition}.pdf'
+    base = 'Classic' if edition == '2014' else 'Modern'
+    with fitz.open(TEMPLATES / 'Appendix Template Dynamic v1.pdf') as pages:
+        for page in pages:
+            for widget in page.widgets():
+                if widget.field_name.endswith('_Base'):
+                    widget.field_value = f'{base} base layout'
+                    widget.update()
+                    # Saved appearances are drawn left-aligned; move the text to the middle.
+                    width = fitz.get_text_length(widget.field_value, fontname='helv', fontsize=widget.text_fontsize)
+                    stream = int(pages.xref_get_key(widget.xref, 'AP/N')[1].split()[0])
+                    pages.update_stream(stream, re.sub(
+                        rb'(BT\n(?:[^\n]*\n)*?)[\d.]+ ([\d.]+ Td)',
+                        lambda m: m[1] + b'%.2f ' % ((widget.rect.width - width) / 2) + m[2],
+                        pages.xref_stream(stream), count=1))
+        repair_field_tree(pages)
+        pages.save(target, garbage=2, deflate=True)
     return target
 
 
@@ -130,11 +153,16 @@ def main() -> None:
     with tempfile.TemporaryDirectory(prefix=".release-", dir=destination) as temp:
         staging = Path(temp)
         templates_dir = staging / 'templates'
-        templates = [rebuild('2024', args.template.resolve(), templates_dir)]
+        templates = [
+            rebuild('2014', args.template.resolve(), templates_dir, 'Classic-Fancy-Sheet.pdf'),
+            rebuild('2024', args.template.resolve(), templates_dir, 'Modern-Fancy-Sheet.pdf'),
+            rebuild('2014', dynamic_appendix('2014', staging), templates_dir, 'Classic-Dynamic-Sheet.pdf'),
+            rebuild('2024', dynamic_appendix('2024', staging), templates_dir, 'Modern-Dynamic-Sheet.pdf'),
+        ]
         downloads = {
-            'dnd-5e-2014-character-sheet-fillable.pdf': 'Classic-Fillable.pdf',
-            'dnd-5e-2024-character-sheet-fillable.pdf': 'Modern-Fillable.pdf',
-            'Character Notes Template.docx': 'Character-Notes-Template.docx',
+            'dnd-5e-2014-character-sheet-fillable.pdf': 'Classic-Default-Sheet.pdf',
+            'dnd-5e-2024-character-sheet-fillable.pdf': 'Modern-Default-Sheet.pdf',
+            'Character Notes Template v1.docx': 'Character-Notes-Template.docx',
         }
         for source, filename in downloads.items():
             target = templates_dir / filename

@@ -1,4 +1,5 @@
 import json
+import re
 from pathlib import Path
 import subprocess
 import sys
@@ -139,7 +140,6 @@ class CalculationTests(unittest.TestCase):
     def test_revision_preserves_citations_and_applies_new_increase(self):
         with TemporaryDirectory() as root:
             source = Path(root) / "Character Notes.md"
-            source.write_text("# Test character\n", encoding="utf-8")
             companion = notes_companion(source)
             companion.parent.mkdir()
             first = {"ability": "strength", "amount": 2, "source": "Background", "reference": "Notes, background"}
@@ -148,6 +148,7 @@ class CalculationTests(unittest.TestCase):
                 name="Test", layout="Default Modern",
                 ability_score_history={"base_scores": [14, 14, 14, 10, 12, 18], "increases": [first]},
             )
+            source.write_text("# Test character\n", encoding="utf-8")
             companion.write_text(json.dumps(calculate(self.data)), encoding="utf-8")
             destination = source.with_name("Character Notes_2.md")
             review = {"updates": {"ability_score_history": {"increases": [new]}}, "questions": []}
@@ -169,13 +170,15 @@ class PreparedAndSourcesTests(unittest.TestCase):
         from fill_base_sheet import values_from_notes
         data, note = load_notes(Path(__file__).parent / "fixtures/character_notes/v1/wired-wizard.md")
         classic = values_from_notes({**data, "layout": "Default Classic"}, note)
+        names = {classic[key] for key in classic if re.fullmatch(r"spell_level_[1-9]_\d\d_name", key)}
         marked = {classic[key.replace("_prepared", "_name")] for key, value in classic.items()
                   if key.endswith("_prepared") and value}
         self.assertEqual(marked, set(data["prepared"]))
+        self.assertEqual(names, set(data["prepared"]) | set(data["unprepared"]))
         modern = values_from_notes(data, note)
-        notes = {modern[key.replace("notes", "name")]: modern[key] for key in modern if key.endswith("_notes")}
-        self.assertTrue(notes["Feather Fall"].startswith("Not prepared"))
-        self.assertFalse(notes["Fireball"].startswith("Not prepared"))
+        listed = {modern[key] for key in modern if re.fullmatch(r"spell_\d\d_name", key)}
+        self.assertEqual(listed, set(data["cantrips"]) | set(data["prepared"]))
+        self.assertNotIn("Feather Fall", listed)
 
     def test_spell_text_attribution_heading_counts_as_sources(self):
         from fill_base_sheet import sources

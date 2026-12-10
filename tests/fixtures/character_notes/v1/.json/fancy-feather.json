@@ -113,6 +113,9 @@
   "slots_used": [
     0
   ],
+  "cantrips": [
+    "Druidcraft"
+  ],
   "current_hp": 28,
   "hd_spent": 0,
   "ability_score_history": {
@@ -139,5 +142,23 @@
     ],
     "note": "The table applies species bonuses; the Sailor background gives no ability increase."
   },
-  "shield": true
+  "shield": true,
+  "prepared": [
+    "Faerie Fire",
+    "Bless",
+    "Command",
+    "Cure Wounds",
+    "Divine Favor",
+    "Divine Smite",
+    "Protection from Evil and Good",
+    "Shield of Faith"
+  ],
+  "always_prepared": [
+    "Faerie Fire",
+    "Divine Smite",
+    "Protection from Evil and Good",
+    "Shield of Faith"
+  ],
+  "unprepared": [],
+  "prepared_limit": 4
 }

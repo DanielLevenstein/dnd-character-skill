@@ -44,8 +44,11 @@ from pdf_spell_names import bold_spell_lines, bold_spell_lines_rich, is_spell_na
 # Only base PDF fields intended to hold a summary of a named notes section.
 SUMMARY_SECTIONS = {
     "backstory": "Full Backstory",
-    "features_and_traits": "Features",
+    "features_and_traits": "Class Features",
 }
+
+# Appendix sections that print as Character Abilities, in notes template order.
+ABILITY_SECTIONS = ("Racial Features", "Background Features", "Class Features", "Feats & Magic Items")
 
 
 def normalized(text):
@@ -314,6 +317,15 @@ def validate_pdf(path, data, note):
             if normalized(weapon) not in filled:
                 raise ValueError(f"Weapon {weapon!r} from the notes is missing from the PDF fields.")
 
+        if base_for(data) == "Modern" and data.get("prepared") is not None:
+            unprepared = {name for name, level, _, _ in spell_entries(note)
+                          if level and name not in data["prepared"]}
+            listed = {widget.field_value for field, (_, widget) in widgets.items()
+                      if re.fullmatch(r"spell_\d\d_name", field)}
+            if unprepared & listed:
+                raise ValueError("The Modern base page must list only cantrips and prepared spells, not "
+                                 + ", ".join(sorted(unprepared & listed)) + ".")
+
         for field, (page, widget) in widgets.items():
             if is_spell_name_field(field) and widget.field_value:
                 if not displays_bold_spell(page, widget, widget.field_value):
@@ -332,7 +344,7 @@ def validate_pdf(path, data, note):
             else:
                 spell_fields = [
                     (page, widget) for page, widget in widgets.values()
-                    if widget.field_name.startswith("appendix_")
+                    if widget.field_name.startswith(("appendix_", "Dynamic_"))
                     and widget.field_flags & pdf.PDF_TX_FIELD_IS_MULTILINE
                 ]
                 text = " ".join(
@@ -341,7 +353,14 @@ def validate_pdf(path, data, note):
             story = section(note, "Full Backstory")
             if story and not story.casefold().startswith("no backstory") and not contains_complete_text(story, text):
                 raise ValueError("The complete confirmed backstory is missing from the PDF.")
+            shown = appendix_spells(data, note)
             for name, _, spell_text, _ in spell_entries(note):
+                if name not in {spell[0] for spell in shown}:
+                    # Fancy prints only cantrips and prepared spells.
+                    if any(re.search(rf"(?m)^\s*{re.escape(name.translate(PLAIN))}\s*$", shown_text(page, widget))
+                           for page, widget in spell_fields):
+                        raise ValueError(f"Unprepared spell {name!r} must not appear in the {data['layout']} appendix.")
+                    continue
                 entry = f"{name}\n{spell_text}"
                 for page, widget in spell_fields:
                     if contains_complete_text(entry, shown_text(page, widget)):
@@ -365,6 +384,13 @@ def validate_pdf(path, data, note):
 FANCY = ROOT / ".agents/skills/create-dnd-character-sheets/assets/templates/Character Template Fancy.v4.pdf"
 
 
+def appendix_spells(data, note):
+    """Spells an appendix prints: Fancy shows cantrips and prepared spells only; Extended and
+    Dynamic show every spell, prepared before unprepared."""
+    return sheet_spell_order(spell_entries(note), data.get("prepared"),
+                             unprepared=not data["layout"].startswith("Fancy"))
+
+
 def fancy_sources(note, spells):
     return "\n".join(note_sources(note, spells))
 
@@ -376,8 +402,8 @@ def render_fancy(data, note, base, destination):
     """
     story = section(note, "Full Backstory")
     story = "" if not story or story.casefold().startswith("no backstory") else story
-    spells = sheet_spell_order(spell_entries(note), data.get("prepared"))
-    sources = fancy_sources(note, spells)
+    spells = appendix_spells(data, note)
+    sources = fancy_sources(note, list(spell_entries(note)))
     label = lambda level: "Cantrips" if level == 0 else f"Level {level}"
     columns = []  # (levels, text)
     current, levels = [], []
@@ -432,7 +458,7 @@ def render_fancy(data, note, base, destination):
         add(0, {
             "Appendix_RacialAbilities": f'{data.get("species", "")}\n{data.get("species_text", "")}'.strip(),
             "Appendix_ClassAbilities": "\n\n".join(data[k] for k in ("class_text", "sub_text") if data.get(k)),
-            "Appendix_Background": data.get("bg_text", ""),
+            "Appendix_Background": with_increases(data.get("bg_text", ""), note),
             "Appendix_MagicItemsOtherAbilities": data.get("feat", ""),
         })
         stats = {"CastingAbility": data.get("casting", ""), "CastingDC": data.get("dc", ""),
@@ -464,7 +490,7 @@ def render_fancy(data, note, base, destination):
 
 
 def ability_box(heading):
-    """The Fancy Character Abilities box for a notes Features subsection, or None."""
+    """The Fancy Character Abilities box for a notes abilities section, or None."""
     heading = heading.casefold()
     for words, box in ((("species", "racial", "race", "lineage"), "racial"), (("background",), "background"),
                        (("class", "subclass"), "class"), (("feat", "magic item"), "feats")):
@@ -473,13 +499,50 @@ def ability_box(heading):
     return None
 
 
+def increases_line(note):
+    """'Ability score increases: ...' from the Character Summary's class and background bonuses, or ''."""
+    values = []
+    for label in ("Background Bonuses", "Class Bonuses"):
+        match = re.search(rf"^{label}:[ \t]*(.+)$", note, re.MULTILINE | re.IGNORECASE)
+        value = match[1].strip() if match else ""
+        if value.casefold().rstrip(".") not in ("", "none", "pending"):
+            values.append(value)
+    return f"Ability score increases: {'; '.join(values)}" if values else ""
+
+
+def with_increases(text, note):
+    """The Background box text with the ability score increases line at its end."""
+    line = increases_line(note)
+    return "\n\n".join(part for part in (text.strip(), line) if part)
+
+
+# Notes from other sources may not use the template's sections; the JSON then supplies the box text.
+JSON_ABILITY_TEXT = {"Racial Features": ("species_text",), "Background Features": ("bg_text",),
+                     "Class Features": ("class_text", "sub_text"), "Feats & Magic Items": ("feat",)}
+
+
+def json_ability_text(data, note, heading):
+    text = "\n\n".join(data[key] for key in JSON_ABILITY_TEXT[heading] if data.get(key))
+    return with_increases(text, note) if heading == "Background Features" and text else text
+
+
+def ability_text(note, heading):
+    """A notes abilities section as printed in an appendix box."""
+    text = section(note, heading)
+    # Racial Abilities opens with Size / Race Bonuses bullets; size is a base-sheet field.
+    text = re.sub(r"^- Size:.*\n?", "", text, flags=re.MULTILINE)
+    text = re.sub(r"^- Race Bonuses:\s*(?:None\.?|Pending)?[ \t]*$\n?", "", text, flags=re.MULTILINE | re.IGNORECASE)
+    # A remaining Race Bonuses bullet prints as a plain line.
+    text = re.sub(r"^- ([^:\n]+:)", r"\1", text, flags=re.MULTILINE).strip()
+    text = "" if text.casefold().rstrip(".") == "none" else text
+    # The Background box ends with the increases (with sources); base scores stay internal.
+    return with_increases(text, note) if heading == "Background Features" else text
+
+
 def appendix_spec(data, note):
     """Build a layout_appendix spec straight from the fixture notes (no model), auto-paginated."""
-    features = section(note, "Features")
-    parts = re.split(r"^### +(.+)$", features, flags=re.MULTILINE)
-    abilities = [{"heading": "Features", "text": parts[0].strip()}] if parts[0].strip() else []
-    abilities += [{"heading": head.strip(), "text": body.strip()} for head, body in zip(parts[1::2], parts[2::2])
-                  if body.strip()]
+    abilities = [{"heading": heading, "text": text} for heading in ABILITY_SECTIONS
+                 if (text := ability_text(note, heading) or json_ability_text(data, note, heading))]
     for item in abilities:
         item["text"] = item["text"].replace("**", "")
     dynamic = data["layout"].startswith("Dynamic")
@@ -494,13 +557,23 @@ def appendix_spec(data, note):
         for item in abilities:
             if not item["box"]:
                 item.pop("box")
+    # Dynamic groups every spell by level, prepared first within a level. Extended prints the
+    # cantrips and prepared spells by level, then the unprepared spells in their own sections.
+    prepared = data.get("prepared")
     levels = {}
-    for name, level, text, _ in sheet_spell_order(spell_entries(note), data.get("prepared")):
-        levels.setdefault(level, []).append((name, text))
+    for name, level, text, _ in sheet_spell_order(spell_entries(note), prepared):
+        group = level if dynamic or not level or prepared is None or name in prepared else ("unprepared", level)
+        levels.setdefault(group, []).append((name, text))
     slots = data.get("slots") or []
     spells = []
-    for level in sorted(levels):
+    for level in sorted(levels, key=lambda group: (isinstance(group, tuple), group if isinstance(group, int) else group[1])):
         entries = levels[level]
+        if isinstance(level, tuple):
+            item = {"heading": f"Level {level[1]} Spells (Not Prepared)",
+                    "text": "\n\n".join(f"{name}\n{text}" for name, text in entries),
+                    "spell_names": [name for name, _ in entries]}
+            spells.append(item)
+            continue
         item = {"heading": "Cantrips" if level == 0 else f"Level {level} Spells",
                 "text": "\n\n".join(f"{name}\n{text}" for name, text in entries),
                 "spell_names": [name for name, _ in entries]}

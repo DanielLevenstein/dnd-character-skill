@@ -46,7 +46,9 @@ def notes_companion(path, *, allow_legacy=False):
     return companion
 
 
-def load_notes(path):
+def load_notes(path, *, legacy=False):
+    """Read notes and their JSON companion. The notes are never checked for structure.
+    ``legacy`` is accepted for older callers and has no effect."""
     path = Path(path)
     note = path.read_text(encoding="utf-8")
     companion = notes_companion(path, allow_legacy=True)
@@ -59,48 +61,36 @@ def load_notes(path):
         data = json.loads(match[1])
     if not isinstance(data, dict) or not {"name", "layout", "ac"} <= data.keys():
         raise ValueError("Character data must include name, layout, and ac.")
+    data["layout"] = normalize_layout(data["layout"])
     check_layout(data["layout"])
-    check_recorded_format(data["layout"], note)
     return data, note
 
 
-def check_recorded_format(layout, note):
-    """The notes' Character Sheet Format section and the JSON layout must name the same export.
+def normalize_layout(layout):
+    """Return the canonical style-first name, so "Classic Fancy" is read as "Fancy Classic".
 
-    A changed layout must be updated in both places, so a stale value can't render under the
-    other one's filename. Notes recording several formats, or none, are not checked.
+    Both orders are accepted to match the base-first names of the blank template downloads
+    (for example Classic-Fancy-Sheet.pdf). Anything else is returned unchanged.
     """
-    match = re.search(r"^## Character Sheet Format[ \t]*\n(.*?)(?=^## |\Z)", note, re.MULTILINE | re.DOTALL)
-    if not match:
-        return
-    recorded = {key.casefold(): value.strip() for key, value in
-                re.findall(r"^\s*[-*]\s*(Layout|Base):\s*(.+)$", match[1], re.MULTILINE)}
-    if len(re.findall(r"^\s*[-*]\s*Layout:", match[1], re.MULTILINE)) != 1:
-        return
-    style, _, base = layout.partition(" ")
-    wanted = recorded["layout"].split()[0].casefold()
-    if wanted == "pending":
-        return
-    if style.casefold() != wanted or (base and recorded.get("base", base).casefold() != base.casefold()):
-        raise ValueError(
-            f'The notes record Layout {recorded["layout"]!r}'
-            + (f', Base {recorded["base"]!r}' if "base" in recorded else "")
-            + f" but the JSON layout is {layout!r}. Update both to the player's current choice."
-        )
+    if isinstance(layout, str) and layout not in LAYOUTS:
+        swapped = " ".join(reversed(layout.split()))
+        if swapped in LAYOUTS:
+            return swapped
+    return layout
 
 
 def check_layout(layout):
-    """Reject layout names the renderers would misread, such as "Classic Fancy"."""
-    if layout in LAYOUTS:
+    """Reject layout names the renderers would misread. Base-first names such as "Classic Fancy"
+    are accepted; load_notes stores them in the canonical style-first order."""
+    if normalize_layout(layout) in LAYOUTS:
         return
-    hint = ""
-    if isinstance(layout, str) and " ".join(reversed(layout.split())) in LAYOUTS:
-        hint = f' Did you mean "{" ".join(reversed(layout.split()))}"? Put the style first.'
-    raise ValueError(f"Unknown layout {layout!r}. Use one of: {', '.join(LAYOUTS)}.{hint}")
+    raise ValueError(f"Unknown layout {layout!r}. Use one of: {', '.join(LAYOUTS)}.")
 
 
 def section(note, heading):
-    for match in re.finditer(r"^## ([^\n]+)\n(.*?)(?=^## |\Z)", note, re.MULTILINE | re.DOTALL):
+    # A section runs to the next level-1 or level-2 heading (the template groups sections under
+    # "# CHARACTER SUMMARY" and "# CHARACTER ABILITIES").
+    for match in re.finditer(r"^## ([^\n]+)\n(.*?)(?=^#{1,2} |\Z)", note, re.MULTILINE | re.DOTALL):
         if match[1].strip().casefold() == heading.casefold():
             return match[2].strip()
     if heading.casefold() == "full backstory":
@@ -138,21 +128,27 @@ def sources(note, spells=None):
 
 def spell_entries(note):
     """Yield spell names, levels, rules text, and their separate source fields."""
-    source = section(note, "Spellcasting")
+    # Template notes keep spells under "## Spells"; legacy (v0) notes used "## Spellcasting".
+    source = section(note, "Spells") or section(note, "Spellcasting")
     for heading, text in re.findall(
-        r"^#{3,4} ([^\n]+)\n(.*?)(?=^#{3,4} |\Z)",
+        r"^#{3,5} ([^\n]+)\n(.*?)(?=^#{3,5} |\Z)",
         source,
         re.MULTILINE | re.DOTALL,
     ):
-        if heading.casefold() == "cantrips" or re.fullmatch(
-            r"Level (\d+) spells", heading, re.I
+        if heading.casefold() in SPELL_GROUP_HEADINGS or re.fullmatch(
+            r"Level (\d+)(?: spells)?", heading, re.I
         ):
             continue
         if text.strip():
             source_lines = []
             rules_lines = []
             spell_level = None
+            granted = []
             for line in text.strip().splitlines():
+                granted_match = re.fullmatch(r"\s*(?:\*\*)?Granted by:\s*(?:\*\*)?\s*(.+)", line, re.I)
+                if granted_match:
+                    granted.append(granted_match[1].strip())
+                    continue
                 source_match = re.fullmatch(
                     r"\s*(?:[-*]\s+)?(?:\*\*)?Sources?:\s*(?:\*\*)?\s*(.+)",
                     line,
@@ -174,6 +170,9 @@ def spell_entries(note):
                 else:
                     rules_lines.append(line)
             rules = "\n".join(rules_lines).strip()
+            if granted:
+                # Shown at the end of the spell's appendix entry, so players see where it came from.
+                rules += "\n" + "\n".join(f"Granted by: {source}" for source in granted)
             if not rules or "|" not in rules.splitlines()[0]:
                 continue
             if spell_level is None:
@@ -183,16 +182,27 @@ def spell_entries(note):
             yield heading, spell_level, check_casting_time(heading, rules), source_lines
 
 
-def sheet_spell_order(spells, prepared=None):
+SPELL_GROUP_HEADINGS = ("cantrips", "prepared spells", "unprepared spells", "spellbook (not prepared)")
+
+
+def sheet_spell_order(spells, prepared=None, *, unprepared=True):
     """Order spells for a sheet: cantrips, then prepared spells, then the unprepared rest.
 
-    Without a ``prepared`` list every leveled spell counts as prepared, so the notes order stands.
-    The sort is stable, so each group keeps the order of the notes (normally by spell level).
+    With ``unprepared=False`` only cantrips and prepared spells are returned (Modern base page and
+    Fancy appendix). Without a ``prepared`` list every leveled spell counts as prepared. The sort is
+    stable, so each group keeps the order of the notes.
     """
     spells = list(spells)
     if prepared is None:
         return spells
-    return sorted(spells, key=lambda spell: 0 if spell[1] == 0 else 1 if spell[0] in prepared else 2)
+    ordered = sorted(spells, key=lambda spell: 0 if spell[1] == 0 else 1 if spell[0] in prepared else 2)
+    return [spell for spell in ordered if unprepared or spell[1] == 0 or spell[0] in prepared]
+
+
+def base_sheet_spells(data, note):
+    """The spells a base page prints: Classic lists every spell with its prepared circle,
+    Modern has no prepared marker and lists only cantrips and prepared spells."""
+    return sheet_spell_order(spell_entries(note), data.get("prepared"), unprepared=base_for(data) == "Classic")
 
 
 CASTING_TIMES = ("Action", "Bonus Action", "Reaction", "1 minute", "10 minutes", "1 hour",
@@ -410,7 +420,7 @@ def values_from_notes(data, note):
                 values.update({f"spell_slots_{level}_expended_{box}": box <= used for box in range(1, 5)})
         rows = {}
         prepared = data.get("prepared")
-        for index, (name, level, text, _) in enumerate(sheet_spell_order(spell_entries(note), prepared), 1):
+        for index, (name, level, text, _) in enumerate(base_sheet_spells(data, note), 1):
             if base == "Classic":
                 if level is None:
                     continue
@@ -432,9 +442,6 @@ def values_from_notes(data, note):
                                    prefix + "material": bool(re.search(r"\bM\b", metadata[3])),
                                    prefix + "concentration": "concentration" in metadata[4].casefold(),
                                    prefix + "notes": re.sub(r"^concentration,\s*", "", metadata[4], flags=re.I)})
-                if level and prepared is not None and name not in prepared:
-                    # The Modern sheet has no prepared marker, so name unprepared spells in Notes.
-                    values[prefix + "notes"] = "Not prepared; " + values[prefix + "notes"]
     # Retain approved widget-specific entries when rendering this layout again.
     for key, value in data.get("reviewed_pdf_fields", {}).get(data["layout"], {}).items():
         guarded = ("calculation_inputs" in data and is_calculated_widget(key)) or (
@@ -488,7 +495,7 @@ def missing_fields(data, note, values):
     required = CORE | ({"class_and_level"} if base == "Classic" else {"character_class", "level"})
     if data.get("casting"):
         required |= {"spellcasting_ability", "spell_save_dc", "spell_attack_bonus", "spell_slots_1_total"}
-        for index, (_, rank, _, _) in enumerate(sheet_spell_order(spell_entries(note), data.get("prepared")), 1):
+        for index, (_, rank, _, _) in enumerate(base_sheet_spells(data, note), 1):
             if base == "Modern" and rank is None:
                 required.add(f"spell_{index:02}_level")
     story = section(note, "Full Backstory")

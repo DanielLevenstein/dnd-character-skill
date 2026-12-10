@@ -1,6 +1,7 @@
 """Regression coverage for saved fixture PDFs without a model server."""
 
 from pathlib import Path
+import re
 from tempfile import TemporaryDirectory
 from types import SimpleNamespace
 import unittest
@@ -54,9 +55,10 @@ class FixturePDFExports(unittest.TestCase):
         path, _, _ = self.render("wired-wizard")
         with v1.pdf.open(path) as document:
             page = document[2]
-            background = next(w for w in page.widgets() if str(w.field_value).startswith("Observatory apprentice"))
+            background = next(w for w in page.widgets() if "Observatory apprentice" in str(w.field_value))
             self.assertGreaterEqual(background.rect.height, 2 * background.text_fontsize * 1.22)
-            self.assertEqual(background.field_value, page.get_textbox(background.rect))
+            # get_textbox drops blank lines between paragraphs; every printed line must still fit.
+            self.assertEqual(re.sub(r"\n\s*\n", "\n", background.field_value), page.get_textbox(background.rect))
             for page_number in (1, 3):
                 self.assertTrue(any(
                     span["text"].strip() == "Fire Bolt" and span["flags"] & v1.pdf.TEXT_FONT_BOLD
@@ -135,14 +137,38 @@ class FixturePDFExports(unittest.TestCase):
         with v1.pdf.open(output / "failed" / valid.name) as document:
             self.assertTrue(any(w.field_name == "character_name" for w in document[0].widgets()))
 
-    def test_wizard_lists_prepared_spells_before_unprepared(self):
+    def test_modern_and_fancy_show_only_prepared_spells(self):
+        for slug in ("wired-wizard", "fancy-feather"):
+            data, note = v1.load_notes(v1.FIXTURES / f"{slug}.md")
+            fields = v1.field_template({**data, "layout": "Default Modern"}, note)["fields"]
+            names = [value for key, value in sorted(fields.items())
+                     if re.fullmatch(r"spell_\d\d_name", key) and value]
+            self.assertEqual(names, data["cantrips"] + data["prepared"], slug)
+            self.assertFalse(any(str(value).startswith("Not prepared") for value in fields.values() if value))
         data, note = v1.load_notes(v1.FIXTURES / "wired-wizard.md")
-        fields = v1.field_template(data, note)["fields"]
-        rows = sorted((key, value) for key, value in fields.items()
-                      if key.startswith("spell_") and key.endswith("_name") and value)
-        names = [value for _, value in rows]
-        notes = [fields.get(key[:-len("name")] + "notes") or "" for key, _ in rows]
-        unprepared = [i for i, note_text in enumerate(notes) if note_text.startswith("Not prepared")]
-        prepared = [i for i, name in enumerate(names) if name in data["prepared"]]
-        self.assertTrue(unprepared and prepared)
-        self.assertLess(max(prepared), min(unprepared))
+        prepared = [name for name, level, _, _ in v1.appendix_spells({**data, "layout": "Fancy Modern"}, note) if level]
+        self.assertEqual(prepared, data["prepared"])
+        self.assertEqual(len(set(prepared) - set(data["always_prepared"])), data["prepared_limit"])
+
+    def test_extended_shows_prepared_then_unprepared_sections(self):
+        data, note = v1.load_notes(v1.FIXTURES / "wired-wizard.md")
+        spec = v1.appendix_spec(data, note)
+        sections = next(page for page in spec["pages"] if page["kind"] == "spells")["sections"]
+        headings = [section["heading"] for section in sections]
+        self.assertEqual(headings, ["Cantrips", "Level 1 Spells", "Level 2 Spells", "Level 3 Spells",
+                                    "Level 1 Spells (Not Prepared)", "Level 2 Spells (Not Prepared)"])
+        listed = [name for section in sections[1:4] for name in section["spell_names"]]
+        unlisted = [name for section in sections[4:] for name in section["spell_names"]]
+        self.assertEqual(sorted(listed), sorted(data["prepared"]))
+        self.assertEqual(sorted(unlisted), sorted(data["unprepared"]))
+
+    def test_wired_extended_modern_render_keeps_unprepared_off_the_base_page(self):
+        path, data, note = self.render("wired-wizard")
+        v1.validate_pdf(path, data, note)
+        with v1.pdf.open(path) as document:
+            base = {w.field_value for page in range(2) for w in document[page].widgets()
+                    if re.fullmatch(r"spell_\d\d_name", w.field_name) and w.field_value}
+            appendix = " ".join(page.get_text() for page in document.pages(2))
+        self.assertEqual(base, set(data["cantrips"]) | set(data["prepared"]))
+        for name in data["unprepared"]:
+            self.assertIn(name, appendix)

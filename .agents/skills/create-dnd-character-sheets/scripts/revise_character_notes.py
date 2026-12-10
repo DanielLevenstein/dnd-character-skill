@@ -50,7 +50,8 @@ even if a different question remains open. Account for EVERY listed field. Inclu
 its exact widget name in the question (group related names in one question).
 For a player-declined field return an optional "skipped" object mapping its name
 to a verbatim quote of the player answer. For image buttons ask about artwork or skipping. Leave declined or unanswered fields blank.""",
-        "Character data template:\n" + notes_companion(TEMPLATES / "Character Notes Template.md").read_text(encoding="utf-8"),
+        "Character notes template (blank sections):\n" + (TEMPLATES / "Character Notes Template.md").read_text(encoding="utf-8"),
+        "Character notes rules and JSON keys:\n" + (TEMPLATES.parent / "references/character-notes.md").read_text(encoding="utf-8"),
         "Prioritize these large empty text boxes, including those on appendix pages: " +
         json.dumps(large_text_review(sheet, {"fields": values}) if sheet else []),
         f"Required fields missing from the projection: {json.dumps(required)}",
@@ -232,14 +233,28 @@ def apply_review(source, destination, review, answers=None, sheet=None):
         revised = re.sub(r"(^```json[ \t]*\n).*?(^```[ \t]*$)",
                          lambda m: m[1] + json.dumps(data, ensure_ascii=False, indent=2) + "\n" + m[2],
                          note, count=1, flags=re.M | re.S)
-    revised = re.sub(r"^## Pending review questions[ \t]*\n.*?(?=^## |\Z)", "", revised,
-                     flags=re.M | re.S)
+    # Base-sheet fields live only in the JSON. The answers and open questions go into the
+    # Questions and Answers log; no other sections are added.
+    revised = re.sub(r"^### Open review questions[ \t]*\n.*?(?=^#{2,3} |\Z)", "", revised, flags=re.M | re.S)
+    log = []
     if answers and answers.strip() not in revised:
-        revised = revised.rstrip() + "\n\n## Confirmed follow-up answers\n\n" + answers.strip() + "\n"
+        log += ["### Confirmed follow-up answers", "", answers.strip(), ""]
     if questions:
-        revised = revised.rstrip() + "\n\n## Pending review questions\n\n" + "\n".join("- " + q for q in questions) + "\n"
+        log += ["### Open review questions", "", *("- **Question** " + q for q in questions), ""]
+    if log:
+        revised = add_to_answers_log(revised, "\n".join(log))
     save_notes_draft(destination, revised, data if has_companion else None)
     return questions
+
+
+def add_to_answers_log(note, text):
+    """Append text to the end of the Questions and Answers section (the last section)."""
+    match = re.search(r"^## Questions and answers[ \t]*\n(.*?)(?=^## |\Z)", note, re.M | re.S | re.I)
+    if match is None:
+        raise ValueError("The notes need a '## Questions and Answers' section.")
+    body = match[1].strip()
+    body = "" if body == "None." else body + "\n\n"
+    return note[:match.start(1)] + "\n" + body + text.strip() + "\n" + ("\n" if note[match.end(1):] else "") + note[match.end(1):]
 
 
 def main():

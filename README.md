@@ -14,13 +14,16 @@ Download and fill these templates directly.
 
 | Download | Template |
 | --- | --- |
-| [Classic PDF](dist/templates/Classic-Fillable.pdf) | 2014 fillable base sheet |
-| [Modern PDF](dist/templates/Modern-Fillable.pdf) | 2024 fillable base sheet |
-| [Fancy PDF](dist/templates/Fancy-Fillable.pdf) | Modern sheet with a fillable Fancy appendix |
+| [Classic Default Sheet](dist/templates/Classic-Default-Sheet.pdf) | 2014 fillable base sheet |
+| [Modern Default Sheet](dist/templates/Modern-Default-Sheet.pdf) | 2024 fillable base sheet |
+| [Classic Fancy Sheet](dist/templates/Classic-Fancy-Sheet.pdf) | Classic sheet with a fillable Fancy appendix |
+| [Modern Fancy Sheet](dist/templates/Modern-Fancy-Sheet.pdf) | Modern sheet with a fillable Fancy appendix |
+| [Classic Dynamic Sheet](dist/templates/Classic-Dynamic-Sheet.pdf) | Classic sheet with a fillable Dynamic appendix: one page per spell level (Cantrips to Level 3) and a Backstory and Sources page |
+| [Modern Dynamic Sheet](dist/templates/Modern-Dynamic-Sheet.pdf) | Modern sheet with a fillable Dynamic appendix: one page per spell level (Cantrips to Level 3) and a Backstory and Sources page |
 | [Word](dist/templates/Character-Notes-Template.docx?raw=true) | Editable Character Notes template |
 
-Template Preview:
-![Extended Template](docs/screenshots/detailed_spells.png)
+Fancy Template Preview:
+![Fancy Template](docs/screenshots/fancy_dist.png)
 
 ### Skill-Generated Character Sheets
 
@@ -30,17 +33,20 @@ Choose an option when you want the skill to generate files filled in for your ch
 
 Classic uses the 2014 sheet design and Modern uses the 2024 sheet design. Either can be used with your character’s confirmed rules edition.
 
-| Layout                 | Downloads                            | Description                                                                                                                                                       |
-|------------------------|--------------------------------------|-------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| **Default Classic**    | Classic Character Sheet (PDF)        | A fillable sheet using the official 2014 design.                                                                                                                  |
-| **Default Modern**     | Modern Character Sheet (PDF)         | A fillable sheet using the official 2024 design.                                                                                                                  |
-| **Extended Word**      | Character Notes (Word)               | Editable character sheet in Word format which can be used instead of the traditional PDF files.                                                                   |
-| **Extended PDF**       | Extended Character Sheet (PDF)       | Fillable base with an editable appendix filled from model-assisted field generation.                                                                 |
-| **Fancy Classic**      | Fancy Classic Character Sheet (PDF)  | The Classic base sheet with an editable appendix for abilities, detailed spells when applicable, and full backstory when supplied.                                         |
-| **Fancy Modern**       | Fancy Modern Character Sheet (PDF)   | The Modern base sheet with an editable appendix for detailed spells and full backstory when applicable. The abilities page appears when the base sheet needs more space for those details. |
-| **Dynamic PDF** | Dynamic Character Sheet (PDF) | Fillable Classic or Modern base, styled editable appendix with full spell descriptions, backstory, and editable slot trackers when applicable.                                                                                                    |
-| **Custom Word**        | Character Abilities (Word)           | Editable abilities appendix which can used to make your own layout changes.                                                                                       |
-| **Custom PDF**         | Completed character sheet (PDF)      | Upload a third-party PDF character sheet for the skill to populate.                                                                                               |
+| Layout | Description |
+| --- | --- |
+| **Default Classic** | A fillable sheet using the official 2014 design. |
+| **Default Modern** | A fillable sheet using the official 2024 design. |
+| **Extended Word** | Editable character sheet in Word format which can be used instead of the traditional PDF files. |
+| **Extended PDF** | Fillable base with an editable appendix filled from model-assisted field generation. |
+| **Fancy Classic** | The Classic base sheet with an editable appendix for abilities, detailed spells when applicable, and full backstory when supplied. |
+| **Fancy Modern** | The Modern base sheet with an editable appendix for detailed spells and full backstory when applicable. The abilities page appears when the base sheet needs more space for those details. |
+| **Dynamic PDF** | Fillable Classic or Modern base, styled editable appendix with full spell descriptions, backstory, and editable slot trackers when applicable. |
+| **Custom Word** | Editable abilities appendix which can used to make your own layout changes. |
+| **Custom PDF** | Upload a third-party PDF character sheet for the skill to populate. |
+
+Dynamic Template Preview:
+![Dynamic Template](docs/screenshots/dynamic_model_output.png)
 
 Classic exports include background and spellcasting pages when the character has applicable content or the player requests them. The blank Classic download includes all pages.
 
@@ -55,7 +61,7 @@ For Custom word templates you can either upload an example character sheet from 
 2. In Claude, open **Plugins → Add → Upload plugin** and upload the ZIP as-is. The upload screen accepts skill ZIPs. If your sidebar still shows **Customize**, use **Customize → Skills → + → Create skill → Upload a skill**. Make sure the skill is enabled and that code execution and file creation are available.
 3. Start a new chat and try “Use Create D&D Character Sheets to help me create a level 1 fighter using the 2024 rules.” Once your choices are ready, ask for a fillable PDF or editable Word notes. Attach your latest exports when revising a character in a new chat.
 
-To rebuild the upload ZIP and all four blank templates from this checkout, install the dependencies with `python3 -m pip install -r requirements.txt`, then run `python3 release_skill.py`. The ZIP goes in `dist/` and the templates go in `dist/templates/`.
+To rebuild the upload ZIP and all seven blank templates from this checkout, install the dependencies with `python3 -m pip install -r requirements.txt`, then run `python3 release_skill.py`. The ZIP goes in `dist/` and the templates go in `dist/templates/`.
 
 ### Claude Code
 
@@ -175,4 +181,4 @@ The runner uses `qwen2.5:7b` through the Ollama API on loopback only. It reads t
 
 `tests/e2e_fixture_questions.py` generates the Stage 5 field questions for the v0 fixture characters and saves them under `output/test/character_notes/v0/`. It reviews the latest matching sheet in `output/test/character_sheets/v0/`, or a seed-based preview when there is none. Add `--live` to also test the local model's question wording.
 
-For direct base filling, use the [Character Notes Markdown template](.agents/skills/create-dnd-character-sheets/assets/templates/Character%20Notes%20Template.md) with the [JSON companion](.agents/skills/create-dnd-character-sheets/assets/templates/.json/Character%20Notes%20Template.json). Save the companion under the notes folder's `.json` subfolder with the same filename stem. The fixtures use the same structure. Run `python3 .agents/skills/create-dnd-character-sheets/scripts/fill_base_sheet.py --help` for export options.
+For direct base filling, start from the blank [character notes template](.agents/skills/create-dnd-character-sheets/assets/templates/Character%20Notes%20Template.md) (the field order of the Word Extended template) and follow the [character notes rules](.agents/skills/create-dnd-character-sheets/references/character-notes.md), which also fix the [JSON companion](.agents/skills/create-dnd-character-sheets/assets/templates/.json/Character%20Notes%20Template.json) keys. Save the companion under the notes folder's `.json` subfolder with the same filename stem. The notes themselves are never checked by code. Run `python3 .agents/skills/create-dnd-character-sheets/scripts/fill_base_sheet.py --help` for export options.
