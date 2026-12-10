@@ -137,7 +137,7 @@ def main() -> None:
         downloads = {
             'dnd-5e-2014-character-sheet-fillable.pdf': 'Classic-Default-Sheet.pdf',
             'dnd-5e-2024-character-sheet-fillable.pdf': 'Modern-Default-Sheet.pdf',
-            'Character Notes Template v1.docx': 'Character-Notes-Template.docx',
+            'Character Notes Template v1.docx': 'Extended-Character-Notes.docx',
         }
         for source, filename in downloads.items():
             target = templates_dir / filename
