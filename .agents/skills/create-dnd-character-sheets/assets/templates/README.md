@@ -14,7 +14,7 @@ All template files in this folder and what each one is for. The repository relea
 | Extended appendix (PDF)    | `Appendix Template Extended.pdf`           | Visual reference for Extended PDF appendices                            | None                                                    |
 | Extended appendix (Word)   | `Appendix Template Extended.docx`          | Section structure for the Character Abilities document                  | None                                                    |
 | Character Notes (Word) v2  | `Character Notes Template v2.docx`         | Extended Word and Custom Word notes made by the skill                   | None                                                    |
-| Character Notes (Word) v1  | `Character Notes Template v1.docx`         | Blank notes for players to fill in                                      | `Character-Notes-Template.docx`                         |
+| Character Notes (Word) v1  | `Character Notes Template v1.docx`         | Blank notes for players to fill in                                      | `Extended-Character-Notes.docx`                         |
 | Character Notes (Word) v0  | `Character Notes Template v0.docx`         | Original character notes template, on request only                      | None                                                    |
 | Character Notes (Markdown) | `Character Notes Template.md`              | Blank skeleton the model fills for running notes                        | None                                                    |
 | Character Notes (JSON)     | `Character Notes Template.json`      | Keys of the JSON companion, the source of truth for sheet fields        | None                                                    |
@@ -58,7 +58,7 @@ Character Notes v1 is the Word layout prepared for players to fill in.
 | `Modern-Fancy-Sheet.pdf`        | `dnd-5e-2024-character-sheet-fillable.pdf` | `Character Template Fancy.v4.pdf`  |
 | `Classic-Dynamic-Sheet.pdf`     | `dnd-5e-2014-character-sheet-fillable.pdf` | `Appendix Template Dynamic v1.pdf` |
 | `Modern-Dynamic-Sheet.pdf`      | `dnd-5e-2024-character-sheet-fillable.pdf` | `Appendix Template Dynamic v1.pdf` |
-| `Character-Notes-Template.docx` | `Character Notes Template v1.docx`         | None                               |
+| `Extended-Character-Notes.docx` | `Character Notes Template v1.docx`         | None                               |
 
 ### Assemble a blank sheet without the script
 
@@ -98,7 +98,7 @@ Show the character’s current damage dice, attack bonus or save DC where used, 
 
 ## `Character Notes Template v0.docx`, `v1.docx` and `v2.docx`
 
-Versions of the Word notes template: v0 is the last committed version, kept for reference; v1 is the blank download that the release copies to `dist/templates/Character-Notes-Template.docx`; v2 is the latest, which the skill uses. Edit v2, and copy it to v1 when it is ready to publish.
+Versions of the Word notes template: v0 is the last committed version, kept for reference; v1 is the blank download that the release copies to `dist/templates/Extended-Character-Notes.docx`; v2 is the latest, which the skill uses. Edit v2, and copy it to v1 when it is ready to publish.
 
 ## `Character Notes Template v2.docx`
 
