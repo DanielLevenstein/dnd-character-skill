@@ -55,13 +55,13 @@ At the end of Stage 4, before the [first draft](#first-draft), show the five lay
 
 Skip the table and template confirmation when the request or the saved JSON `layout` already identifies the requested layout and variant.
 
-| Layout             | Variants          | Appendix                | What you get                                                                                                        |
-|--------------------|-------------------|-------------------------|---------------------------------------------------------------------------------------------------------------------|
-| **Default**        | Classic or Modern | None                    | A fillable base PDF.                                                                                                |
-| **Extended**       | Word, PDF         | Standard layout with an editable appendix | Editable notes in Word, or a PDF whose appendix is filled from the model-assisted field JSON. |
-| **Fancy**          | Classic or Modern | Fancy layout, editable  | A fillable base sheet with an editable appendix for abilities, detailed spells, and full backstory when applicable. |
-| **Dynamic**  | Classic or Modern | Fillable template, one field per spell | A fillable base sheet with a styled, editable appendix with full spell descriptions and editable spell slot trackers when applicable.                                                               |
-| **Custom**         | Word or PDF       | Added on request        | Editable Character Notes and Character Abilities in Word, or a completed PDF based on your uploaded sheet.          |
+| Layout       | Variants          | Appendix                                  | What you get                                                        |
+|--------------|-------------------|-------------------------------------------|---------------------------------------------------------------------|
+| **Default**  | Classic or Modern | None                                      | Fillable official 2014 or 2024 sheet                                |
+| **Extended** | Word, PDF         | Standard layout with an editable appendix | Editable Word sheet, or a PDF with an editable appendix             |
+| **Fancy**    | Classic or Modern | Fancy layout, editable                    | Base sheet with an editable Fancy appendix                          |
+| **Dynamic**  | Classic or Modern | Fillable template, one field per spell    | Base sheet with an editable appendix and a separate field per spell |
+| **Custom**   | Word or PDF       | Added on request                          | Your own Word layout, or your uploaded PDF filled in                |
 
 > Which layout would you like me to use?
 > If you select a custom PDF template, you have to upload the template you would like me to populate.
