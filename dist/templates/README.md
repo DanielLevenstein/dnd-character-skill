@@ -1,0 +1,17 @@
+# Blank templates
+
+| Download                                           | Template                                                                                                                        |
+| -------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
+| [Classic Default Sheet](Classic-Default-Sheet.pdf) | 2014 fillable base sheet                                                                                                        |
+| [Modern Default Sheet](Modern-Default-Sheet.pdf)   | 2024 fillable base sheet                                                                                                        |
+| [Classic Fancy Sheet](Classic-Fancy-Sheet.pdf)     | Classic sheet with a fillable Fancy appendix                                                                                    |
+| [Modern Fancy Sheet](Modern-Fancy-Sheet.pdf)       | Modern sheet with a fillable Fancy appendix                                                                                     |
+| [Classic Dynamic Sheet](Classic-Dynamic-Sheet.pdf) | Classic sheet with a fillable Dynamic appendix: one page per spell level (Cantrips to Level 3) and a Backstory and Sources page |
+| [Modern Dynamic Sheet](Modern-Dynamic-Sheet.pdf)   | Modern sheet with a fillable Dynamic appendix: one page per spell level (Cantrips to Level 3) and a Backstory and Sources page  |
+| [Word](Character-Notes-Template.docx?raw=true)     | Editable Character Notes template                                                                                               |
+
+
+Fancy Template Preview:
+![Fancy Template](../../docs/screenshots/fancy_dist.png)
+Dynamic Template Preview:
+![Dynamic Template](../../docs/screenshots/dynamic_dist.png)

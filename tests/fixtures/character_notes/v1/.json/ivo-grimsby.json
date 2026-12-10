@@ -1,0 +1,178 @@
+{
+  "name": "Ivo Grimsby",
+  "layout": "Dynamic Classic",
+  "species": "Human",
+  "cls": "Warlock",
+  "sub": "Archfey Patron",
+  "level": 4,
+  "scores": [
+    8,
+    15,
+    15,
+    10,
+    10,
+    18
+  ],
+  "pb": 2,
+  "hp": 31,
+  "ac": 13,
+  "speed": "30 ft.",
+  "size": "Medium",
+  "bg": "Charlatan",
+  "xp": 2700,
+  "saves": "45",
+  "skills": [
+    "Arcana",
+    "Deception",
+    "Insight",
+    "Investigation",
+    "Perception",
+    "Sleight of Hand",
+    "Stealth"
+  ],
+  "tools": "Forgery kit, thieves’ tools, tinker’s tools, smith’s tools, woodcarver’s tools",
+  "langs": "Common, Dwarvish, Halfling",
+  "arms": "Simple weapons",
+  "armor": [
+    13
+  ],
+  "gp": 130,
+  "gear": "Leather armor, sickle, 2 daggers, arcane focus (orb), book of occult lore, scholar’s pack, forgery kit, costume, fine clothes, tinker’s tools, the second key to the two-keyhole lock.",
+  "attacks": [
+    [
+      "Eldritch Blast",
+      "+6",
+      "1d10+4 force",
+      "120 ft."
+    ],
+    [
+      "Dagger",
+      "+4",
+      "1d4+2 piercing",
+      "20/60 ft."
+    ],
+    [
+      "Sickle",
+      "+1",
+      "1d4-1 slashing",
+      "Light"
+    ]
+  ],
+  "hd": "d8",
+  "init": 2,
+  "summary": "Ivo built the locks for the Dynamic Duo stage act. He found the warehouse guild's double-billing ledgers, was jailed for it, and picked his way out of a cell fitted with one of his own locks. He and Ren now work as a pair to clear his name.",
+  "species_text": "Resourceful: gain Heroic Inspiration after each Long Rest. Skillful: Perception proficiency. Versatile: Crafter origin feat.",
+  "class_text": "Pact Magic: two level 2 slots, regained on a Short or Long Rest. Eldritch Invocations: Agonizing Blast (Eldritch Blast), Mask of Many Faces, Eldritch Mind (Advantage on Constitution saves to keep Concentration). Magical Cunning: a 1-minute rite once per Long Rest regains one expended Pact Magic slot.",
+  "sub_text": "Archfey Spells: Calm Emotions, Faerie Fire, Misty Step, Phantasmal Force and Sleep are always prepared. Steps of the Fey: cast Misty Step without a slot 4 times per Long Rest. Refreshing Step: you or a creature within 10 ft. of where you arrive gains 1d10 Temporary HP. Taunting Step: creatures within 5 ft. of the space you left make a Wisdom save (DC 14) or have Disadvantage on attacks against anyone but you until the start of your next turn.",
+  "feat": "Skilled (Charlatan): Insight, Stealth, thieves’ tools. Crafter (Human): tinker’s, smith’s and woodcarver’s tools; 20% discount on nonmagical items; craft one tool or simple gear item at the end of a Long Rest. Ability Score Improvement (level 4): Charisma +1, Constitution +1.",
+  "bg_text": "Stage-act forger and lock builder. Deception, Sleight of Hand, forgery kit and Skilled.",
+  "casting": "Charisma",
+  "slots": [
+    0,
+    2
+  ],
+  "expertise": [],
+  "mods": [
+    -1,
+    2,
+    2,
+    0,
+    0,
+    4
+  ],
+  "save_mods": [
+    -1,
+    2,
+    2,
+    0,
+    2,
+    6
+  ],
+  "skill_mods": [
+    2,
+    0,
+    2,
+    -1,
+    6,
+    0,
+    2,
+    4,
+    2,
+    0,
+    0,
+    2,
+    4,
+    4,
+    0,
+    4,
+    4,
+    0
+  ],
+  "passive": 12,
+  "attack": 6,
+  "dc": 14,
+  "prepared": [
+    "Hex",
+    "Hellish Rebuke",
+    "Charm Person",
+    "Disguise Self",
+    "Faerie Fire",
+    "Sleep",
+    "Invisibility",
+    "Mirror Image",
+    "Misty Step",
+    "Phantasmal Force",
+    "Calm Emotions"
+  ],
+  "always_prepared": [
+    "Disguise Self",
+    "Faerie Fire",
+    "Sleep",
+    "Misty Step",
+    "Phantasmal Force",
+    "Calm Emotions"
+  ],
+  "current_hp": 31,
+  "temp_hp": 0,
+  "hd_spent": 0,
+  "hit_dice_total": "4d8",
+  "hit_dice_remaining": "4d8",
+  "death_saves": [
+    0,
+    0
+  ],
+  "inspiration": true,
+  "cp": 0,
+  "sp": 0,
+  "ep": 0,
+  "pp": 0,
+  "player": "Test Player",
+  "alignment": "Neutral Good",
+  "age": "34",
+  "height": "5 ft. 9 in.",
+  "weight": "160 lb.",
+  "eyes": "Dark brown",
+  "skin": "Olive",
+  "hair": "Black, cropped",
+  "appearance": "Lean and stoop-shouldered, with ink-stained fingers and a tinker's loupe on a cord. Wears a long black stage coat with too many pockets.",
+  "traits": "Opens every plan by explaining how it will kill them both. Checks every lock twice, including ones he built.",
+  "ideals": "Ledgers should tell the truth, even when the people keeping them won't.",
+  "bonds": "Ren Larkin, his stage partner, and the two-keyhole lock only they can open together.",
+  "flaws": "Trusts no lock he didn't build and no plan he didn't draw.",
+  "allies": "Dynamic Duo, his traveling act with Ren Larkin. The families the warehouse guild overcharged.",
+  "faction": "Dynamic Duo (traveling act)",
+  "faction_notes": "A two-person stage act. Ivo builds the locks and plays the gloomy assistant; Ren plays the escape artist.",
+  "extra_features": "Wakes each Long Rest with Heroic Inspiration. Keeps the guild's copied ledgers in Ren's prop book.",
+  "treasure": "The second key to the two-keyhole lock he built for the act.",
+  "slots_used": [
+    0,
+    0
+  ],
+  "cantrips": [
+    "Eldritch Blast",
+    "Minor Illusion",
+    "Mage Hand"
+  ],
+  "unprepared": [],
+  "prepared_limit": 5
+}

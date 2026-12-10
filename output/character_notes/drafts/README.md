@@ -1,1 +1,0 @@
-Character sheet drafts will show up in this directory. 
