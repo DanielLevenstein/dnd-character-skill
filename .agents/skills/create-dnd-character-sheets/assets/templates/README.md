@@ -1,6 +1,6 @@
 # Templates
 
-All template files in this folder and what each one is for. Downloads are built by `release_skill.py` into `dist/templates/`. Every version ships in the skill ZIP; the skill uses the latest unless the player asks for an older one.
+All template files in this folder and what each one is for. The repository release places them in `dist/templates/`. Every version ships in the skill ZIP; for populated sheets, the skill uses the latest unless the player asks for an older one.
 
 | Template                   | Source file                                | Used for                                                                | Distribution                                            |
 |----------------------------|--------------------------------------------|-------------------------------------------------------------------------|---------------------------------------------------------|
@@ -17,7 +17,7 @@ All template files in this folder and what each one is for. Downloads are built 
 | Character Notes (Word) v1  | `Character Notes Template v1.docx`         | Blank notes for players to fill in                                      | `Character-Notes-Template.docx`                         |
 | Character Notes (Word) v0  | `Character Notes Template v0.docx`         | Original character notes template, on request only                      | None                                                    |
 | Character Notes (Markdown) | `Character Notes Template.md`              | Blank skeleton the model fills for running notes                        | None                                                    |
-| Character Notes (JSON)     | `.json/Character Notes Template.json`      | Keys of the JSON companion, the source of truth for sheet fields        | None                                                    |
+| Character Notes (JSON)     | `Character Notes Template.json`      | Keys of the JSON companion, the source of truth for sheet fields        | None                                                    |
 | Question template          | `question_template.md`                     | Wording for the player question stages                                  | None                                                    |
 
 ## Template versions the model uses
@@ -34,7 +34,39 @@ The model uses the latest version of each template unless the player asks for an
 | Extended Word                    | None                                       | `Character Notes Template` .docx (latest)                                             |
 | Custom Word                      | `Character Notes Template` .docx (latest)  | Player upload template file.                                                          |
 | Custom PDF                       | Player-supplied PDF                        | None                                                                                  |
-| Every layout (running notes)     | None                                       | `Character Notes Template.md` and `.json/Character Notes Template.json`               |
+| Every layout (running notes)     | None                                       | `Character Notes Template.md` and `Character Notes Template.json`               |
+
+## Template versions for blank character sheets
+
+If Python can import `pymupdf`, run the [blank sheet generator](../../scripts/generate_blank_sheets.py) from the skill folder containing `SKILL.md`. Replace `OUTPUT_DIRECTORY` with the writable folder for the downloads.
+
+```sh
+python3 scripts/generate_blank_sheets.py --output-dir "OUTPUT_DIRECTORY"
+```
+
+Deliver the requested files from that folder. If Python or PyMuPDF is unavailable, use the [manual assembly steps](#assemble-a-blank-sheet-without-the-script) below.
+
+Use the exact files below for blank downloads.
+Dynamic v1 reserves a full page for each included spell level so players have room to write.
+Character Notes v1 is the Word layout prepared for players to fill in.
+
+| Blank download                  | Start with                                 | Append after the base              |
+|---------------------------------|--------------------------------------------|------------------------------------|
+| `Classic-Default-Sheet.pdf`     | `dnd-5e-2014-character-sheet-fillable.pdf` | None                               |
+| `Modern-Default-Sheet.pdf`      | `dnd-5e-2024-character-sheet-fillable.pdf` | None                               |
+| `Classic-Fancy-Sheet.pdf`       | `dnd-5e-2014-character-sheet-fillable.pdf` | `Character Template Fancy.v4.pdf`  |
+| `Modern-Fancy-Sheet.pdf`        | `dnd-5e-2024-character-sheet-fillable.pdf` | `Character Template Fancy.v4.pdf`  |
+| `Classic-Dynamic-Sheet.pdf`     | `dnd-5e-2014-character-sheet-fillable.pdf` | `Appendix Template Dynamic v1.pdf` |
+| `Modern-Dynamic-Sheet.pdf`      | `dnd-5e-2024-character-sheet-fillable.pdf` | `Appendix Template Dynamic v1.pdf` |
+| `Character-Notes-Template.docx` | `Character Notes Template v1.docx`         | None                               |
+
+### Assemble a blank sheet without the script
+
+1. Copy the source in the middle column to your output folder using the download filename. For Default PDFs and Word notes, that copy is the finished file.
+2. For Fancy and Dynamic, open the copied base in a PDF editor that preserves interactive form fields when inserting pages. Append every page of the listed appendix in order. Keep the background, abilities, spell and Full Backstory pages even when empty.
+3. For Dynamic, set each appendix field whose name ends in `_Base` to `Classic base layout` or `Modern base layout` to match the selected base. Center the subtitle and leave its field editable.
+4. Continue the appendix’s printed footer numbers from the last base page. Preserve the template’s artwork, labels and field defaults, and leave character entries blank.
+5. Save and reopen the PDF. Check that the page count equals the base and appendix counts combined and that the final page has the full-width Full Backstory field. In a disposable copy, type in a base field and an appendix field, then save and reopen it to verify that both entries remain visible and editable. Deliver the blank copy.
 
 # Appendix Templates
 
@@ -66,7 +98,7 @@ Show the character’s current damage dice, attack bonus or save DC where used, 
 
 ## `Character Notes Template v0.docx`, `v1.docx` and `v2.docx`
 
-Versions of the Word notes template: v0 is the last committed version, kept for reference; v1 is the blank download that `release_skill.py` copies to `dist/templates/Character-Notes-Template.docx`; v2 is the latest, which the skill uses. Edit v2, and copy it to v1 when it is ready to publish.
+Versions of the Word notes template: v0 is the last committed version, kept for reference; v1 is the blank download that the release copies to `dist/templates/Character-Notes-Template.docx`; v2 is the latest, which the skill uses. Edit v2, and copy it to v1 when it is ready to publish.
 
 ## `Character Notes Template v2.docx`
 

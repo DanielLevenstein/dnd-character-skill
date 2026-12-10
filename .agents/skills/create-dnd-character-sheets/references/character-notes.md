@@ -80,7 +80,7 @@ An imperceptible barrier of magical force protects you. ...
 
 ## JSON companion
 
-The companion is one JSON object. Every key marked required must be present, using `null` while it is pending or does not apply. Keys marked optional may be left out. Any key not listed here is rejected. The starting file is [.json/Character Notes Template.json](../assets/templates/.json/Character%20Notes%20Template.json).
+The companion is one JSON object. Every key marked required must be present, using `null` while it is pending or does not apply. Keys marked optional may be left out. Any key not listed here is rejected. The starting file is [Character Notes Template.json](../assets/templates/Character%20Notes%20Template.json).
 
 Ability lists are in the order Strength, Dexterity, Constitution, Intelligence, Wisdom, Charisma. Skill lists use the Classic sheet order, Acrobatics through Survival.
 
