@@ -23,7 +23,7 @@ Download and fill these templates directly.
   - [Modern Dynamic Sheet](dist/templates/Modern-Dynamic-Sheet.pdf)
 - **Word character sheet & appendix:** an editable character sheet in DOCX format that works on its own or as a character sheet appendix.
   - [Extended Character Notes](dist/templates/Extended-Character-Notes.docx)
-  
+
 Fancy Template Preview:
 ![Fancy Template](docs/screenshots/fancy_dist.png)
 
@@ -43,7 +43,7 @@ The model can use any of the above character templates along with the following 
 The Dynamic blank download gives each spell level its own page; the model's version places each level right after the previous one.
 
 Dynamic Template Preview:
-![Dynamic Template](docs/screenshots/dynamic_model_output.png)
+![Dynamic Template](docs/screenshots/dynamic_model_output2.png)
 
 For a third-party layout, upload a PDF character sheet and request **Custom PDF**. The completed sheet is delivered as a PDF when possible.
 

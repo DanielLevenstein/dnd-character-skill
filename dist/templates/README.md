@@ -14,4 +14,4 @@
 Fancy Template Preview:
 ![Fancy Template](../../docs/screenshots/fancy_dist.png)
 Dynamic Template Preview:
-![Dynamic Template](../../docs/screenshots/dynamic_dist.png)
+![Dynamic Template](../../docs/screenshots/dynamic_model_output1.png)
