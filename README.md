@@ -12,20 +12,18 @@ To use a custom PDF appendix layout, put the file in `input/rules/templates/` an
 
 Download and fill these templates directly.
 
-
-| Layout                                                                   | Description                                     |
-|--------------------------------------------------------------------------| ----------------------------------------------- |
-| [Classic Default Sheet](/dist/templates/Classic-Default-Sheet.pdf)       | Fillable official 2014 sheet                    |
-| [Modern Default Sheet](dist/template/Modern-Default-Sheet.pdf)           | Fillable official 2024 sheet                    |
-| [Classic Fancy Sheet](dist/templates/Classic-Fancy-Sheet.pdf)            | Classic sheet with an editable Fancy appendix   |
-| [Modern Fancy Sheet](dist/templates/Modern-Fancy-Sheets.pdf)             | Modern sheet with an editable Fancy appendix    |
-| [Classic Dynamic Sheet](dist/templates/Classic-Dynamic-Sheet.pdf)        | Classic sheet with an editable Dynamic appendix |
-| [Modern Dynamic Sheet](dist/templates/Modern-Dynamic-Sheet.pdf)          | Modern sheet with an editable Dynamic appendix  |
-| [Extended Character Notes](dist/templates/Extended-Character-Notes.docx) | Editable Word sheet, used instead of the PDFs   |
-
-- **Fancy appendix:** abilities, detailed spells when applicable, and a full backstory when supplied. On the Modern sheet, the ability page appears only when the base sheet needs more room.
+- **Classic Sheets:** PDF templates based on the default D&D character sheets.
+  - [Classic Default Sheet](dist/templates/Classic-Default-Sheet.pdf)
+  - [Modern Default Sheet](dist/templates/Modern-Default-Sheet.pdf)
+- **Fancy appendix:** abilities, detailed spells when applicable, and a full backstory when supplied.
+  - [Classic Fancy Sheet](dist/templates/Classic-Fancy-Sheet.pdf)
+  - [Modern Fancy Sheet](dist/templates/Modern-Fancy-Sheet.pdf)
 - **Dynamic appendix:** full spell descriptions, backstory, and editable slot trackers when applicable.
-
+  - [Classic Dynamic Sheet](dist/templates/Classic-Dynamic-Sheet.pdf)
+  - [Modern Dynamic Sheet](dist/templates/Modern-Dynamic-Sheet.pdf)
+- **Word character sheet & appendix:** an editable character sheet in DOCX format that works on its own or as a character sheet appendix.
+  - [Extended Character Notes](dist/templates/Extended-Character-Notes.docx)
+  
 Fancy Template Preview:
 ![Fancy Template](docs/screenshots/fancy_dist.png)
 
