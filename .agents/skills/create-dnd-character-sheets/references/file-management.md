@@ -1,6 +1,6 @@
 # File Management
 
-Read character files from `input/character_notes/` and campaign rules from `input/rules/` in the working project. When working in the standalone repository, use `dnd-character-skill/` as the project root.
+Read character files from `input/character_notes/` and campaign rules from `input/rules/` in the working project. The project root is the folder the session runs in; in chat it is the session’s writable output root. Create `input/` and `output/` there if they are missing.
 
 Use the bundled templates below. Their paths resolve from the skill directory containing `SKILL.md`.
 
@@ -31,7 +31,7 @@ For example, if the current sheet is `Mira Testwood Character Sheet.pdf` and the
 ## File organization
 
 Resolve the input and output paths relative to the working project root.
-In hosted chat sessions replace `output/` with the session’s writable output root and keep the same subdirectories. Store standalone JSON and log files only in dot-prefixed directories such as `.fields/` and `.logs/`, including in hosted sessions.
+In hosted chat sessions the session’s writable output root is the project root: create `input/` and `output/` inside it and use the same paths and the same versioning workflow. Store standalone JSON and log files only in dot-prefixed directories such as `.fields/` and `.logs/`, including in hosted sessions.
 
 | Project-relative path                                                     | Contents                                                         |
 |---------------------------------------------------------------------------|------------------------------------------------------------------|
@@ -56,7 +56,7 @@ Honor page breaks explicitly required by the selected template.
 
 ## Character Abilities appendix source
 
-When creating or updating character notes, save the full notes as an editable Word document. Also prepare a separate Word document through the versioning workflow, with its current copy at `output/character_notes/$CHARACTER_NAME Character Abilities.docx` in standalone projects. In chat, keep this as a rendering source in the session and provide the exact editable copy on request. Include the abilities and related rules details intended to accompany the sheet. When the player provides confirmed backstory, include it in the final Full Backstory section. Otherwise, omit the section from the Character Abilities document. Build this document from the same confirmed character information used for the sheet and notes.
+When creating or updating character notes, save the full notes as an editable Word document. Also prepare a separate Word document through the versioning workflow, with its current copy at `output/character_notes/$CHARACTER_NAME Character Abilities.docx`. In chat, save it in the same place and provide the exact editable copy on request. Include the abilities and related rules details intended to accompany the sheet. When the player provides confirmed backstory, include it in the final Full Backstory section. Otherwise, omit the section from the Character Abilities document. Build this document from the same confirmed character information used for the sheet and notes.
 
 When revising a character, carry forward player edits to the appendix and update the entries affected by confirmed changes. For older notes without a separate appendix, draft one from the verified character information and ask the player to confirm any entries whose inclusion is unclear.
 
@@ -64,7 +64,6 @@ When revising a character, carry forward player edits to the appendix and update
 
 Give the player actionable feedback directly in chat as it arises. Group open questions by who can answer them. Clearly identify what needs a DM ruling and which character choices or calculations it affects.
 
-Use the running Character Notes file during character creation. For consolidated review feedback, keep one Markdown record per character. In standalone projects, use `output/character_notes/$CHARACTER_NAME Character Feedback.md`.
-In hosted chat sessions, use the same filename in the session’s `character_notes/` directory. Update the record as questions are answered so it reflects what is still open.
+Use the running Character Notes file during character creation. For consolidated review feedback, keep one Markdown record per character. Use `output/character_notes/$CHARACTER_NAME Character Feedback.md` in every environment. Update the record as questions are answered so it reflects what is still open.
 
 When the player asks for a Word copy, convert the current record to `$CHARACTER_NAME Character Feedback.docx` and provide a download link. Keep the Markdown file as the source.

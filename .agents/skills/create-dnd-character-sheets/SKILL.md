@@ -46,9 +46,9 @@ Use the quick-build workflow only when the player explicitly delegates the whole
 
 # Choose the workflow
 
-In Claude chat or ChatGPT without a standalone project folder, follow the [chat workflow](references/chat-workflow.md) for attachments, drafts, and downloads. In a local project opened in Claude Code or Codex, use the file management instructions below. Apply the same character and export validation in both workflows.
+Use the file management and [versioning workflow](references/file-management.md#versioning-workflow) below in every environment: a local project in Claude Code or Codex, a new empty folder, Claude chat, or ChatGPT. In chat, the session’s writable output root is the project root: keep `input/` and `output/` there with the same subdirectories. The [chat workflow](references/chat-workflow.md) only adds how to receive attachments and offer downloads; it never replaces these rules. Apply the same character and export validation everywhere.
 
-## Standalone project file management
+## Project file management (every environment)
 
 During fresh creation before the first export, update the running notes and companion in place. Check the fields affected by each answer. Starting with the first export, follow the [versioning workflow](references/file-management.md#versioning-workflow) for generated revisions.
 
@@ -101,7 +101,7 @@ The [Building Well Rounded Characters](references/building-well-rounded-characte
 
 ## Running character notes
 
-From the moment the character has a name, keep one running Markdown file, `$CHARACTER_NAME Character Notes.md`, in `output/character_notes/` in standalone projects or in `character_notes/` under the hosted session’s writable output root. Update it in place after each answer. It is the source of truth for character selections during creation.
+From the moment the character has a name, keep one running Markdown file, `$CHARACTER_NAME Character Notes.md`, in `output/character_notes/` under the project root (in chat, the session’s writable output root). Update it in place after each answer. It is the source of truth for character selections during creation.
 
 - Copy the blank [character notes template](assets/templates/Character%20Notes%20Template.md) and fill it by the [character notes rules](references/character-notes.md). The notes follow the field order of the Word Extended template: Traits & Other Fields, the Character Summary (class, race, background, Hit Die and the ability score arithmetic), Attacks & Equipment, then the Character Abilities sections (Racial Features, Background Features, Class Features, Spells, Feats & Magic Items), Full Backstory, Sources and Questions and Answers. Every base-sheet field (scores, combat values, proficiencies, weapons, equipment, sheet details) is owned by the JSON companion, whose keys the rules also fix. Where the notes repeat a JSON value (Traits & Other Fields, the Character Summary, Attacks & Equipment), the JSON is the source of truth: a disagreement means the notes are stale, never that the JSON should be changed to match them. Start a character by copying the blank notes template and the blank [JSON companion](assets/templates/Character%20Notes%20Template.json) into the notes folder (the JSON goes in its `.json` subfolder). Never add, rename or drop a section or JSON key. Record the confirmed inputs for calculations and mark open choices `Pending` (null in the JSON).
 - After recording each answer and before asking the next question, run the [JSON calculation step](references/character-data.md#calculate-after-each-answer). Run it once after recording a batch of answers or delegated decisions. Read the resulting totals from the companion for the next question or export.
