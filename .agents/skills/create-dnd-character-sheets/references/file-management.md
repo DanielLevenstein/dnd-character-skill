@@ -6,7 +6,7 @@ Use the bundled templates below. Their paths resolve from the skill directory co
 
 - [2014 fillable character sheet](../assets/templates/dnd-5e-2014-character-sheet-fillable.pdf)
 - [2024 fillable character sheet](../assets/templates/dnd-5e-2024-character-sheet-fillable.pdf)
-- [Word character notes template](../assets/templates/Character%20Notes%20Template.docx)
+- [Word character notes template](../assets/templates/Character%20Notes%20Template%20v2.docx)
 - [Word appendix template](../assets/templates/Appendix%20Template%20Extended.docx)
 - Extended PDF appendix layout reference at `assets/templates/Appendix Template Extended.pdf`
 - Previous fillable Fancy v2 appendix at `assets/templates/Character Template Fancy.v2.pdf`

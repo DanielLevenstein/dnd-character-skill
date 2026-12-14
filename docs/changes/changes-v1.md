@@ -1,4 +1,4 @@
-# [feature/experiment-v1](https://github.com/DanielLevenstein/dnd-character-skill/tree/feature/experiment-v1) Branch Changes: Consolidated Summary
+# [experiment/character-consistency-v1](https://github.com/DanielLevenstein/dnd-character-skill/tree/experiment/character-consistency-v1) Branch Changes: Consolidated Summary
 
 Stage 2 of the context consolidation experiment. Stage 1 was [requirements extraction](../specs/requirements-extraction-prompt.md). This document consolidates the local changes on `develop` into a compact persistent state.
 

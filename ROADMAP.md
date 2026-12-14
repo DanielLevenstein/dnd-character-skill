@@ -1,10 +1,10 @@
 # Character Creator roadmap
 
-14 December 2026 · Proposed adoption plan for [feature/experiment-v1](https://github.com/DanielLevenstein/dnd-character-skill/tree/feature/experiment-v1) at `8f54e70`
+14 December 2026 · Proposed adoption plan for [experiment/character-consistency-v1](https://github.com/DanielLevenstein/dnd-character-skill/tree/experiment/character-consistency-v1) at `8f54e70`
 
 **Release decision recommended — hold adoption until all three P0 checks pass.** Keep the cross-environment safeguards. Restore the player’s control over which version is current before building on the maintenance workflow.
 
-# feature/experiment-v1
+# [experiment/character-consistency-v1](https://github.com/DanielLevenstein/dnd-character-skill/tree/experiment/character-consistency-v1)
 ## P0 — Protect player work 
 
 ### 1. Restore drafts and one current final
@@ -23,7 +23,7 @@
 - [ ] Separate evidence for character facts, layout and version history. Account for all annotations, corrections and strikeouts. Ask about ambiguous selections. Show old and proposed values, sources and destinations.
 - [ ] Replay Typhon’s printed level 7 and handwritten level 8 changes. Confirm level and HP before applying benefits once. Preserve live trackers, Staggering Smite, Love Bites and unidentified items. Leave tentative Wisdom changes open. Test visual recognition separately with an available photo.
 
-# feature/experiment-v2 (Not created yet)
+# [experiment/character-consistency-v2](https://github.com/DanielLevenstein/dnd-character-skill/tree/experiment/character-consistency-v2)
 ## 1. Preserve supported workflows
 
 - [ ] Preserve player Word styles and custom PDF fields. Verify Typhon’s original first page plus Classic page two without replacing the rest of the sheet.
@@ -35,7 +35,7 @@
 - [ ] Give each currency denomination its own editable field. 
 - [ ] Ensure that Max HP, Temp HP are always editable fields even if the source document had them as non-editable. 
 
-# feature/experiment-v3 (Not created yet)
+# experiment/character-consistency-v3 (Not created yet)
 ## Deferred Add optional pages for updates
 
 - [ ] Validate the six standalone modules. Honor explicit selections. For an unspecified spell module use Fancy when two pages suffice and Dynamic otherwise. Confirm replacements and check field independence, borders and page sizes.

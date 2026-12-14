@@ -1,6 +1,6 @@
 # Experiment v1 treats the newest draft as the current character
 
-**Open · P0 · Blocks adoption of [feature/experiment-v1](https://github.com/DanielLevenstein/dnd-character-skill/tree/feature/experiment-v1)**
+**Open · P0 · Blocks adoption of [experiment/character-consistency-v1](https://github.com/DanielLevenstein/dnd-character-skill/tree/experiment/character-consistency-v1)**
 patch v0.2.2 only removed the language specifically instructing the model to ignore versioning rules while in chat mode so it's not affected by this. 
 
 ## What went wrong

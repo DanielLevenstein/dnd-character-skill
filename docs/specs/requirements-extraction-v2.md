@@ -1,6 +1,6 @@
 # Character Creator — Requirements extraction v2
 
-14 December 2026 · Priority review of [feature/experiment-v1](https://github.com/DanielLevenstein/dnd-character-skill/tree/feature/experiment-v1) at `8f54e70fbb163615e1af70a11e49eb9c7021a380`
+14 December 2026 · Priority review of [experiment/character-consistency-v1](https://github.com/DanielLevenstein/dnd-character-skill/tree/experiment/character-consistency-v1) at `8f54e70fbb163615e1af70a11e49eb9c7021a380`
 
 **Recommendation — keep the safeguards and correct the versioning regression before adopting the branch.** A player must be able to reject a draft without changing the current sheet. The next priority is preserving the actual character when records disagree. Extra pages cannot recover a lost original or undo a second level-up.
 
