@@ -62,6 +62,7 @@ import re
 
 import pymupdf as pdf
 
+from file_safety import UnsafeWrite, check_new_output
 from normalize_classic_fields import register_widgets
 from pdf_spell_names import bold_spell_lines, is_spell_name_field, keep_border, set_bold_field
 
@@ -725,8 +726,10 @@ def main():
     parser.add_argument("base_pdf", type=Path, help="Filled base sheet")
     parser.add_argument("output", type=Path)
     args = parser.parse_args()
-    if args.output.exists():
-        parser.error("Choose a new output PDF path.")
+    try:
+        check_new_output(args.output)
+    except UnsafeWrite as error:
+        parser.error(str(error))
     try:
         render(json.loads(args.spec.read_text(encoding="utf-8")), args.base_pdf, args.output)
     except Overflow as error:

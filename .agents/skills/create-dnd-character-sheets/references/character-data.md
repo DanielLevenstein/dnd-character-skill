@@ -31,13 +31,13 @@ For multiclass builds, verify prerequisites and order-dependent starting profici
 
 ## Calculate after each answer
 
-Record the confirmed choices and verified rule inputs in the current notes companion. Then run this from the skill directory before asking the next question:
+Record the confirmed choices and verified rule inputs in a temporary working copy of the latest companion. Then run this from the skill directory before asking the next question:
 
 ```sh
-python3 scripts/calculate_character_data.py "PATH/TO/.json/Character Notes.json"
+python3 scripts/calculate_character_data.py "WORKING.json" --output "output/draft/character_notes/.json/NAME Character Notes_N.json"
 ```
 
-The script updates only that JSON file. It refreshes calculated values from their inputs and leaves dependent values pending while inputs are missing. Use the computed values in the PDF field draft. Record current HP, temporary HP, spent Hit Dice, and expended spell slots as play state. Apply the full-HP starting rule only when creating a new character.
+Substitute the actual working folder’s lowercase `output/` path. Choose the next free number shared with the Markdown revision. The script writes a new companion and leaves the source unchanged. It refreshes calculated values from their inputs and leaves dependent values pending while inputs are missing. Use the computed values in the PDF field draft. Record current HP, temporary HP, spent Hit Dice, and expended spell slots as play state. Apply the full-HP starting rule only when creating a new character.
 
 Use the template's `calculation_inputs` object for new characters. For older sheets, retain the recorded values until their underlying inputs have been verified and added. For each group below, leave the group `null` until the relevant rule and choices are confirmed. Use `{}` when the confirmed standard formula needs no extra inputs. Bonuses in these entries are effects from confirmed sources, not final totals.
 

@@ -64,7 +64,7 @@ PRs #5 to #10, 2026-12-10 to 2026-12-11: README template sections shortened, REA
 | `dnd_api.py`      |                                                                                                                                                                                         | `--cache` example path now `output/.cache/dnd5eapi`                                                                                                                                                                                                              |
 | Build and release | `build_page_templates.py` (new, repo root), `release_skill.py`                                                                                                                          | Cut standalone pages from full templates, draw Equipment & Session Notes, build Fancy v5 from v4; release copies pages to`dist/templates/pages/` and uses Fancy v5 for blank Fancy downloads                                                                     |
 | Docs              | `README.md`, `CHANGE_LIST.md` (new), `docs/specs/requirements-extraction-prompt.md` (new)                                                                                               | README "Project inputs and outputs" rewritten for the new file rules                                                                                                                                                                                             |
-| Tests             | `tests/test_file_safety.py` (new, 9 tests), `tests/fixtures/existing_sheets/typhon-level-up.md` (new manual case), Ren Larkin fixture                                                   | File-safety tests; Typhon level-up from a photographed sheet; page number removed from Ren Larkin's Changeling citation                                                                                                                                          |
+| Tests             | `tests/test_file_safety.py` (new, 9 tests), `tests/fixtures/existing_sheets/Gaston-level-up.md` (new manual case), Ren Larkin fixture                                                   | File-safety tests; Gaston level-up from a photographed sheet; page number removed from Ren Larkin's Changeling citation                                                                                                                                          |
 
 ---
 
@@ -88,7 +88,7 @@ PRs #5 to #10, 2026-12-10 to 2026-12-11: README template sections shortened, REA
 - **REQUIREMENT.** Decisions are sorted as already selected (keep), selected but unclear (ask), not selected (offer options). Things the player is only "considering" are not decisions.
 - **REQUIREMENT.** Before saving, show a change summary: old value, new value, the source of each part of the change, "No change" where nothing moved, and where every handwritten entry ended up.
 - **REQUIREMENT.** Keep the player's format, layout, template and document styling unless they ask for a change.
-- **DISCOVERY.** The Typhon run levelled a sheet that was already updated by hand to level 8 a second time, and said it could not find the feat. The manual test case `typhon-level-up.md` captures the expected behavior.
+- **DISCOVERY.** The Gaston run levelled a sheet that was already updated by hand to level 8 a second time, and said it could not find the feat. The manual test case `Gaston-level-up.md` captures the expected behavior.
 
 ### T3. Handwritten notes
 
@@ -145,7 +145,7 @@ Each answer below follows from two or more of the themes above. The persistent s
 - **UNRESOLVED.** Dynamic section selection with minimum areas (a quarter of the page's usable height, text at least 7 pt) applies to updates only "for now". Whether new-character Dynamic exports get it is pending Daniel's choice (`CHANGE_LIST.md`).
 - **UNRESOLVED.** None of the uncommitted work is committed, and it is not yet in the released skill ZIP. `dist/create-dnd-character-sheets.zip` was last rebuilt for the emergency patch.
 - **UNRESOLVED.** Local `main` is 9 commits behind `origin/main`.
-- **INFERENCE.** The Typhon case is a manual test only; no automated test covers handwriting or the level-up reconciliation.
+- **INFERENCE.** The Gaston case is a manual test only; no automated test covers handwriting or the level-up reconciliation.
 - **Unverified here.** The standalone page PDFs, Fancy v5 and the release script were not rendered or run for this summary; only the file-safety tests were.
 
 ---
@@ -155,7 +155,7 @@ Each answer below follows from two or more of the themes above. The persistent s
 > **develop vs origin/main.** Committed: emergency patch (PR #11), file and versioning rules in every environment, chat included. Uncommitted, larger:
 >
 > 1. **File safety.** Uploads copied verbatim to `input/uploads/`, never modified. Every output is a new `_N` file in `output/`; highest is current; running notes too (no in-place edits, no `drafts/`). Word files filled from a template, player's own first. Publish only the approved version, beside existing files. Content, template and version authority stay separate. Enforced by `file_safety.py`; 9 tests pass.
-> 2. **Updates.** Player owns progression. Read all handwriting, classify it (equipment, ability, lore), look up names, drop nothing. If handwriting already holds a level-up, confirm the level first (Typhon was levelled twice). Show old/new/source summary. Keep the player's format.
+> 2. **Updates.** Player owns progression. Read all handwriting, classify it (equipment, ability, lore), look up names, drop nothing. If handwriting already holds a level-up, confirm the level first (Gaston was levelled twice). Show old/new/source summary. Keep the player's format.
 > 3. **Pages, updates only.** Six standalone pages. Spell list: Fancy if two pages fit, else Dynamic. Final border pass. New characters keep one layout.
 > 4. **Equipment & Session Notes page:** updates only, offered when the sheet is tight, on yes; currency stays on the sheet.
 > 5. **Fancy v5** = v4 plus that page, blank downloads only.

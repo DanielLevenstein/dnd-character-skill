@@ -69,5 +69,7 @@ def save_questions(path, targets, questions, repairs, sheet):
     if repairs:
         lines += ["", "## Fields to repair from saved values", ""]
         lines.extend(f"- Page {r['page']}, `{r['field']}`" for r in repairs)
+    from file_safety import check_new_output
+    check_new_output(path)
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text("\n".join(lines) + "\n", encoding="utf-8")

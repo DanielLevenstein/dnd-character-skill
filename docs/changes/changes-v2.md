@@ -1,8 +1,8 @@
 # Character consistency v2 branch changes
 
-[Branch comparison](https://github.com/DanielLevenstein/dnd-character-skill/compare/d72cb9c...27f8432) · 2026-12-14
+[Branch comparison](https://github.com/DanielLevenstein/dnd-character-skill/compare/d72cb9c...83b60d7) · 2026-12-14
 
-The v2 experiment adds editable HP and currency trackers and documents how to update a player's existing sheets. The comparison covers one commit on `experiment/character-consistency-v2` (`27f8432`) since `feature/character-consistency` (`d72cb9c`). It spans eight files, with 247 insertions and five deletions.
+The v2 experiment adds editable HP and currency trackers and documents how to update a player's existing sheets. The comparison covers one commit on `experiment/character-consistency-v2` (`83b60d7`) since `feature/character-consistency` (`d72cb9c`). It spans eight files, with 247 insertions and five deletions.
 
 ## Editable HP and currency
 
@@ -31,6 +31,8 @@ python -m unittest discover -s tests -p test_editable_trackers.py
 
 The [roadmap](../../ROADMAP.md) leaves three checks open.
 
-1. Verify Typhon’s actual Word formatting and custom PDF fields, including preservation of the first page when appending Classic page two.
+1. Verify Gaston’s actual Word formatting and custom PDF fields, including preservation of the first page when appending Classic page two.
 2. Exercise third-party permissions, edition-specific lookups and recalculation in a live update.
 3. Run fresh creation separately and check dialogue, layout selection, spell states, full sourced appendix text, draft review, overflow and editability.
+
+See [v3 changes](changes-v3.md) for upload intake, approved copies and the handwritten level-up test.

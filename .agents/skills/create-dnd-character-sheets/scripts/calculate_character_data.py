@@ -239,10 +239,21 @@ def calculate(data):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("companion", type=Path, help="The companion JSON file to update.")
+    parser.add_argument("--output", type=Path, help="Fresh destination for the calculated companion")
     parser.add_argument("--base-score", nargs=2, action="append", metavar=("ABILITY", "VALUE"),
                         help="Set a confirmed base score by name. Repeat to apply a batch.")
     args = parser.parse_args()
     path = args.companion
+    from file_safety import UnsafeWrite, check_new_output
+    try:
+        if args.output:
+            check_new_output(args.output)
+        else:
+            check_new_output(path, allow_existing=True)
+            if "output" in path.resolve().parts or re.search(r"_\d+$", path.stem):
+                parser.error("Use --output with a fresh path to preserve this version.")
+    except UnsafeWrite as error:
+        parser.error(f"{error} Copy the companion to a new version in output/ and calculate there.")
     try:
         data = json.loads(path.read_text(encoding="utf-8"))
         inputs = data
@@ -262,7 +273,12 @@ def main():
                 base[ABILITIES.index(name.lower())] = int(value)
             inputs = {**data, "ability_score_history": {**history, "base_scores": base}}
         result = calculate(inputs)
-        if data != result:
+        if args.output:
+            args.output.parent.mkdir(parents=True, exist_ok=True)
+            with args.output.open("x", encoding="utf-8") as stream:
+                json.dump(result, stream, indent=2, ensure_ascii=False)
+                stream.write("\n")
+        elif data != result:
             with NamedTemporaryFile(dir=path.parent, delete=False) as temporary:
                 candidate = Path(temporary.name)
             try:

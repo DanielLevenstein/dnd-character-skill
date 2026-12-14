@@ -72,6 +72,9 @@ def large_text_review(sheet, field_draft):
 def save_large_text_review(sheet, field_draft, report, audit):
     import json
 
+    from file_safety import check_new_output
+    check_new_output(report)
+    check_new_output(audit)
     rows = large_text_review(sheet, field_draft)
     lines = ["# Large empty text fields", "", f"Reviewed every page of {sheet.name}.", ""]
     for row in rows:

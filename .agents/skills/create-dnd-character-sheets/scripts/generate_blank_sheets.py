@@ -123,6 +123,11 @@ def main() -> None:
                         help='Fancy appendix PDF')
     parser.add_argument('--output-dir', type=Path, required=True, help='Directory for the seven templates')
     args = parser.parse_args()
+    from file_safety import UnsafeWrite, check_new_output
+    try:
+        check_new_output(args.output_dir / 'Classic-Default-Sheet.pdf', allow_existing=True)
+    except UnsafeWrite as error:
+        parser.error(str(error))
     destination = args.output_dir.resolve()
     destination.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory(prefix='.blank-sheets-', dir=destination) as temp:
@@ -144,8 +149,11 @@ def main() -> None:
             shutil.copyfile(TEMPLATES / source, target)
             templates.append(target)
         for candidate in templates:
+            check_new_output(destination / candidate.name)
+        for candidate in templates:
             target = destination / candidate.name
-            candidate.replace(target)
+            with candidate.open("rb") as source, target.open("xb") as output:
+                shutil.copyfileobj(source, output)
             print(target)
 
 

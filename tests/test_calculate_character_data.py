@@ -133,6 +133,20 @@ class CalculationTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "Confirm the damage modes for Longsword"):
             list(weapon_attack_rows([["Longsword", "+5", "1d8 slashing or 1d10 slashing"]]))
 
+    def test_numbered_companion_requires_new_destination(self):
+        with TemporaryDirectory() as root:
+            source = Path(root) / "Notes_1.json"
+            target = Path(root) / "Notes_2.json"
+            source.write_text(json.dumps(self.data))
+            original = source.read_bytes()
+            command = [sys.executable, str(SCRIPTS / "calculate_character_data.py"), str(source)]
+            self.assertNotEqual(subprocess.run(command, capture_output=True).returncode, 0)
+            command += ["--output", str(target)]
+            subprocess.run(command, check=True)
+            self.assertEqual(json.loads(target.read_text()), calculate(self.data))
+            self.assertNotEqual(subprocess.run(command, capture_output=True).returncode, 0)
+            self.assertEqual(source.read_bytes(), original)
+
     def test_cli_updates_only_companion_and_is_idempotent(self):
         with TemporaryDirectory() as root:
             companion = Path(root) / "Notes.json"

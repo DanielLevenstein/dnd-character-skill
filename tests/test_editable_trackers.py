@@ -15,6 +15,10 @@ class TrackerTests(unittest.TestCase):
         self.source = Path(tmp.name) / "original.pdf"
         self.output = Path(tmp.name) / "draft.pdf"
 
+    def test_protected_tracker_destination(self):
+        with self.assertRaisesRegex(ValueError, "originals are read-only"):
+            prepare(self.source, self.output.parent / "uploads" / "draft.pdf", {})
+
     def check_edits(self, path, values):
         with pdf.open(path) as doc:
             for page in doc:
@@ -70,7 +74,11 @@ class TrackerTests(unittest.TestCase):
                            "coins_gp": {"rect": [10,80,60,110], "value": 145},
                            "coins_sp": {"rect": [70,80,120,110], "value": 8},
                            "coins_cp": {"rect": [130,80,180,110], "value": 2}}}
+        self.output = self.source.parent / "output/draft/character_sheets/Custom_1.pdf"
+        self.output.parent.mkdir(parents=True)
         prepare(self.source, self.output, plan)
+        stored = self.source.parent / "input/uploads" / self.source.name
+        self.assertEqual(stored.read_bytes(), original)
         self.assertEqual(self.source.read_bytes(), original)
         with pdf.open(self.output) as doc:
             self.assertEqual(len(doc), 2)

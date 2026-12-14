@@ -19,7 +19,7 @@ class FixturePDFExports(unittest.TestCase):
     def render(self, slug):
         data, note = v1.load_notes(v1.FIXTURES / f"{slug}.md")
         fields = v1.field_template(data, note)["fields"]
-        return v1.render_pdf(data, note, {k: v for k, v in fields.items() if v is not None}, self.root), data, note
+        return v1.render_pdf(data, note, {k: v for k, v in fields.items() if v is not None}, self.root / slug), data, note
 
     def test_barbra_spell_starts_on_a_new_page_and_stays_together(self):
         path, data, note = self.render("barbra-bard")

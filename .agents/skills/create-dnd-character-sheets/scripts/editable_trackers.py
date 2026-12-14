@@ -5,6 +5,7 @@ from pathlib import Path
 
 import pymupdf as pdf
 
+from file_safety import check_new_output, source_for_draft
 from fill_base_sheet import template_path
 
 HP = ("hit_points_max", "hit_points_temporary")
@@ -20,6 +21,8 @@ def unique_widget(page, name):
 
 def prepare(source, destination, plan):
     """Use inspected field names or unrotated PDF rectangles. Never overwrite a file."""
+    check_new_output(destination, allow_existing=True)
+    source = source_for_draft(source, destination)
     fields = plan["fields"]
     if not set(HP) <= fields.keys() or fields.keys() - set(HP + COINS):
         raise ValueError("Map both HP boxes and only supported denominations")

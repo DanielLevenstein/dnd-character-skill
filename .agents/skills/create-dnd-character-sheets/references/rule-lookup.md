@@ -27,7 +27,7 @@ Look up spells and SRD catalog entries with `scripts/dnd_api.py`, which calls `h
 
 ### Homebrew Rules
 
-In chat, use DM rulings the player supplies in the conversation or attaches as files. In a standalone project, read `input/rules/house-rules.md` and look in `input/rules/homebrew/`. Apply confirmed campaign overrides within their stated scope. If approval, edition, or precedence is unclear, ask before using the disputed mechanic.
+Use DM rulings supplied in chat. Read attached rulings from their [stored originals](file-management.md#originals) in `input/uploads/`. In a standalone project, read `input/rules/house-rules.md` and look in `input/rules/homebrew/`. Apply confirmed campaign overrides within their stated scope. If approval, edition, or precedence is unclear, ask before using the disputed mechanic.
 
 ### Expansions
 

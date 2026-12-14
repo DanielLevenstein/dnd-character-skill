@@ -33,7 +33,7 @@ CLARIFICATION: The skill is intended to serve both:
 
 These are different workflows. Existing characters can have accumulated history, customized documents, previously selected abilities, and information that is not present in a newly generated character sheet.
 
-DISCOVERY: Initial testing in a fresh campaign (K&C) went well. Introducing the skill into an established campaign (Typhon) exposed significant difficulties with character continuity, existing documents, and progression reconciliation.
+DISCOVERY: Initial testing in a fresh campaign (K&C) went well. Introducing the skill into an established campaign (Gaston) exposed significant difficulties with character continuity, existing documents, and progression reconciliation.
 
 This difference should be preserved when evaluating the product. Success in new-character creation does not establish that existing-character maintenance works equally well.
 
@@ -144,7 +144,7 @@ REQUIREMENT: Differences between records must not automatically be treated as er
 
 The player determines which information reflects the actual game state.
 
-DISCOVERY: In Typhon's campaign, the printed sheet indicated level 7, but a handwritten "+8" beside HP suggested that the character had already received an update.
+DISCOVERY: In Gaston's campaign, the printed sheet indicated level 7, but a handwritten "+8" beside HP suggested that the character had already received an update.
 
 The skill should have treated this as a reason to investigate the character's progression status rather than assuming another level-up was required.
 
@@ -182,7 +182,7 @@ REQUIREMENT: Preserve the player's existing document formatting unless the playe
 
 This includes existing character-specific layouts and supporting Word documents.
 
-DECISION: The user is switching Typhon to a layout that provides more equipment space.
+DECISION: The user is switching Gaston to a layout that provides more equipment space.
 
 The specific requested modification is:
 
@@ -227,13 +227,13 @@ REQUIREMENT: Support existing Word documents as part of character maintenance.
 
 REQUIREMENT: Preserve the formatting and organization of existing character notes.
 
-Typhon's notes document predates the skill and uses a different template format. The user invested substantial effort in its formatting.
+Gaston's notes document predates the skill and uses a different template format. The user invested substantial effort in its formatting.
 
 The skill must not treat that document as unformatted raw text.
 
 CLARIFICATION: The skill's Word template and a character-specific Word template are separate possibilities. Neither should be silently substituted for the other.
 
-DISCOVERY: A generated notes document used neither the skill's Word template nor Typhon's existing template.
+DISCOVERY: A generated notes document used neither the skill's Word template nor Gaston's existing template.
 
 The cause was not established in this conversation.
 

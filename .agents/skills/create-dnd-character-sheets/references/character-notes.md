@@ -4,8 +4,8 @@ The blank notes file is [Character Notes Template.md](../assets/templates/Charac
 
 Every character has two internal files, written and read by the model. Players see the sheets made from them, never these files.
 
-- `.json/$CHARACTER_NAME Character Notes.json`, the JSON companion, holds every value printed on the base Classic or Modern sheet: identity, scores, combat, proficiencies, attacks, equipment, spell slots, play-state trackers and personal details. The fill script reads base-sheet fields only from here. Its keys are listed under [JSON companion](#json-companion).
-- `$CHARACTER_NAME Character Notes.md`, the notes, follows the field order of the Word Extended template, with Traits & Other Fields in place of the base document's Traits: a readable summary of the base-sheet fields, then the appendix content (the Fancy and Dynamic Character Abilities pages and the Extended appendix), Sources and the questions and answers log.
+- `.json/$CHARACTER_NAME Character Notes_N.json`, the JSON companion, holds every value printed on the base Classic or Modern sheet: identity, scores, combat, proficiencies, attacks, equipment, spell slots, play-state trackers and personal details. The fill script reads base-sheet fields only from here. Its keys are listed under [JSON companion](#json-companion).
+- `$CHARACTER_NAME Character Notes_N.md`, the notes, follows the field order of the Word Extended template, with Traits & Other Fields in place of the base document's Traits: a readable summary of the base-sheet fields, then the appendix content (the Fancy and Dynamic Character Abilities pages and the Extended appendix), Sources and the questions and answers log.
 
 **The JSON is always the source of truth.** Where the notes repeat a JSON value (Traits & Other Fields, the Character Summary, Attacks & Equipment), they are a copy for reading and a cross-check. When the two disagree, the notes are stale: fix the notes, or fix the JSON from the player's confirmed answers, but never copy a value from the notes into the JSON.
 

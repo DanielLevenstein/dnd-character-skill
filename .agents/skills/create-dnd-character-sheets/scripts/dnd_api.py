@@ -101,8 +101,11 @@ def fetch(path: str, cache: Path | None = None) -> dict:
     except (urllib.error.URLError, TimeoutError, OSError) as error:
         raise Unreachable(f"{API}/{path}: {error}") from None
     if cached:
+        from file_safety import check_new_output
+        check_new_output(cached)
         cached.parent.mkdir(parents=True, exist_ok=True)
-        cached.write_text(json.dumps(data, indent=2, ensure_ascii=False), encoding="utf-8")
+        with cached.open("x", encoding="utf-8") as stream:
+            json.dump(data, stream, indent=2, ensure_ascii=False)
     return data
 
 
@@ -221,7 +224,7 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--edition", choices=sorted(APIS), default="2024",
                         help="Rules edition of the character (default 2024)")
-    parser.add_argument("--cache", type=Path, help="Directory to cache API responses, e.g. input/rules/dnd5eapi")
+    parser.add_argument("--cache", type=Path, help="Directory to cache API responses, e.g. output/draft/.cache/dnd5eapi")
     sub = parser.add_subparsers(dest="command", required=True)
     spell = sub.add_parser("spell", help="Print sheet-ready spell entries")
     spell.add_argument("names", nargs="+")

@@ -33,11 +33,11 @@ Reopen the extended PDF. Verify the visible heading text, order, and nesting aga
 
 ## Version export
 
-In a chat session, follow the [chat workflow](chat-workflow.md) for draft approval and delivery. Apply the filename conventions below when prior versions are available. The project paths below apply to standalone projects.
+These paths are relative to the working folder in every environment; in chat, also follow the [chat workflow](chat-workflow.md) for delivery.
 
-Use the version number of the exact Character Abilities DOCX snapshot rendered into the PDF. If the current DOCX differs from its latest numbered snapshot or has no numbered snapshot, save it as a new numbered revision through the [versioning workflow](file-management.md#versioning-workflow) before exporting. Use the same appendix version for every layout rendered from that revision.
+Use the version number of the exact Character Abilities DOCX rendered into the PDF. If that DOCX has been changed since it was numbered, or has no number, save it as a new numbered version through the [versioning workflow](file-management.md#versioning-workflow) before exporting. Use the same appendix version for every layout rendered from that revision.
 
-Save the numbered PDF in `output/character_sheets/drafts/`. Follow the [versioning workflow](file-management.md#versioning-workflow) to publish it. Replacing an existing unnumbered PDF requires approval, including when the only change is the layout.
+Save the numbered PDF in `output/draft/character_sheets/`. If a sheet with that name and number already exists, use the next free number (`scripts/file_safety.py next-version`); never replace it. Follow the [versioning workflow](file-management.md#versioning-workflow) for approval, which is needed again for each new version, including when the only change is the layout.
 
 
 For fancy character sheet export default to using the latest version of the template. 

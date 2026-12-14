@@ -9,6 +9,7 @@ from tempfile import NamedTemporaryFile
 
 import pymupdf as pdf
 
+from file_safety import check_new_output
 from review_inventory import inventory, large_text_review
 from calculate_character_data import CALCULATED_KEYS, calculate, calculate_ability_scores
 from fill_base_sheet import (
@@ -63,6 +64,7 @@ to a verbatim quote of the player answer. For image buttons ask about artwork or
 
 
 def save_draft(path, text):
+    check_new_output(path, allow_existing=True)
     path.parent.mkdir(parents=True, exist_ok=True)
     with NamedTemporaryFile(dir=path.parent, delete=False) as tmp:
         candidate = Path(tmp.name)
@@ -94,7 +96,7 @@ def notes_revision_paths(seed, notes_dir, *, drafts=None):
         raise ValueError("Character name must be usable as a filename.")
     stem = f"{name} Character Notes"
     if drafts is None:
-        drafts = notes_dir / "drafts"
+        drafts = notes_dir
     drafts.mkdir(parents=True, exist_ok=True)
     pattern = re.compile(rf"{re.escape(stem)}_(\d+)\.md")
     versions = {int(match[1]): path for path in drafts.iterdir()
@@ -103,15 +105,14 @@ def notes_revision_paths(seed, notes_dir, *, drafts=None):
         versions[1] = drafts / f"{stem}_1.md"
         save_notes_draft(versions[1], initial, data if notes_companion(seed, allow_legacy=True).is_file() else None)
     latest = max(versions)
-    current = notes_dir / f"{stem}.md"
-    baseline = current if current.is_file() else versions[latest]
-    return baseline, drafts / f"{stem}_{latest + 1}.md"
+    return versions[latest], drafts / f"{stem}_{latest + 1}.md"
 
 
 def apply_review(source, destination, review, answers=None, sheet=None):
     data, note = load_notes(source)
     if source.resolve() == destination.resolve():
         raise ValueError("Choose a new path for the revised notes.")
+    check_new_output(destination, allow_existing=True)
     if not isinstance(review, dict) or not {"updates", "questions"} <= review.keys() or review.keys() - {"updates", "questions", "fields", "skipped"}:
         raise ValueError("Expected a review with updates and questions.")
     updates, questions = review["updates"], review["questions"]

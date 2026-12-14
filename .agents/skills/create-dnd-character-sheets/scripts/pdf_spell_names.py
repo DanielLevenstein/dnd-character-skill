@@ -269,6 +269,11 @@ def main():
     parser.add_argument("--spell", action="append", default=[],
                         help="A spell name that is not on the base sheet's spell list (repeatable)")
     args = parser.parse_args()
+    from file_safety import UnsafeWrite, check_new_output
+    try:
+        check_new_output(args.output)
+    except UnsafeWrite as error:
+        parser.error(str(error))
     count = bold_fancy_spells(args.source, args.output, args.spell)
     print(f"Bolded spell names in {count} Fancy spell column(s): {args.output}")
 
