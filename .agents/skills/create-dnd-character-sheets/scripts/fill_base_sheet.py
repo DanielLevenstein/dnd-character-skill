@@ -10,6 +10,7 @@ import pymupdf as pdf
 
 from calculate_character_data import ABILITIES, GRIP_LABELS, SKILL_ABILITIES, attack_name
 from checkbox_appearances import apply_checkbox_appearances
+from file_safety import UnsafeWrite, check_new_output
 from normalize_classic_fields import normalize, register_widgets
 from pdf_spell_names import bold_spell_lines, is_spell_name_field
 
@@ -577,6 +578,12 @@ def main():
     parser.add_argument("--field-template", type=Path, help="Write a layout-specific JSON template seeded from Character Notes.")
     parser.add_argument("--blank-json", type=Path, help="Write the blank fields on the exported base pages.")
     args = parser.parse_args()
+    try:
+        for path in (args.output, args.field_template, args.blank_json, args.missing_json):
+            if path is not None:
+                check_new_output(path)
+    except UnsafeWrite as error:
+        parser.error(str(error))
     data, note = load_notes(args.notes)
     if args.field_template:
         if args.output or args.fields or args.supplement or args.missing_json or args.blank_json:

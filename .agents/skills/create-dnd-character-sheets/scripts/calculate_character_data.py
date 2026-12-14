@@ -243,6 +243,11 @@ def main():
                         help="Set a confirmed base score by name. Repeat to apply a batch.")
     args = parser.parse_args()
     path = args.companion
+    from file_safety import UnsafeWrite, check_new_output
+    try:
+        check_new_output(path, allow_existing=True)
+    except UnsafeWrite as error:
+        parser.error(f"{error} Copy the companion to a new version in output/ and calculate there.")
     try:
         data = json.loads(path.read_text(encoding="utf-8"))
         inputs = data

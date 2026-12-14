@@ -221,7 +221,7 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--edition", choices=sorted(APIS), default="2024",
                         help="Rules edition of the character (default 2024)")
-    parser.add_argument("--cache", type=Path, help="Directory to cache API responses, e.g. input/rules/dnd5eapi")
+    parser.add_argument("--cache", type=Path, help="Directory to cache API responses, e.g. output/.cache/dnd5eapi")
     sub = parser.add_subparsers(dest="command", required=True)
     spell = sub.add_parser("spell", help="Print sheet-ready spell entries")
     spell.add_argument("names", nargs="+")

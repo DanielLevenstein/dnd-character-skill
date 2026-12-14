@@ -7,6 +7,7 @@ from pathlib import Path
 import pymupdf as pdf
 
 from checkbox_appearances import apply_checkbox_appearances
+from file_safety import UnsafeWrite, check_new_output
 
 TEMPLATE = Path(__file__).resolve().parents[1] / "assets/templates/dnd-5e-2014-character-sheet-fillable.pdf"
 
@@ -77,8 +78,10 @@ def main():
     parser.add_argument("source", type=Path)
     parser.add_argument("destination", type=Path)
     args = parser.parse_args()
-    if args.destination.exists():
-        parser.error("Choose a new destination PDF.")
+    try:
+        check_new_output(args.destination)
+    except UnsafeWrite as error:
+        parser.error(str(error))
     with pdf.open(args.source) as document, pdf.open(TEMPLATE) as template:
         normalize(document, template)
         document.save(args.destination, garbage=2, deflate=True)

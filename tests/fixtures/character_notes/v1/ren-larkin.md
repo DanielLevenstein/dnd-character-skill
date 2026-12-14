@@ -30,7 +30,7 @@ Leather armor, shortsword, shortbow, 20 arrows, quiver, 2 daggers, thieves’ to
 
 ### Species features
 
-Changeling (Mordenkainen Presents: Monsters of the Multiverse, p. 10; DM-approved). Fey, Medium (native form), speed 30 ft. Changeling Instincts: Deception and Persuasion. Shapechanger: as an action, alter appearance, voice and apparent Small/Medium size. Keep the same basic arrangement of limbs, statistics and equipment. Cannot duplicate someone you have never seen. Change lasts until you revert as an action or die.
+Changeling (Mordenkainen Presents: Monsters of the Multiverse; DM-approved). Fey, Medium (native form), speed 30 ft. Changeling Instincts: Deception and Persuasion. Shapechanger: as an action, alter appearance, voice and apparent Small/Medium size. Keep the same basic arrangement of limbs, statistics and equipment. Cannot duplicate someone you have never seen. Change lasts until you revert as an action or die.
 
 ### Background features
 
@@ -93,7 +93,7 @@ Ren kept the billing name so Ivo could find them, and he did: the guild had lock
 ## Sources
 
 - Player's Handbook (2024): Rogue, Thief, Entertainer background, Musician and Skilled feats
-- Mordenkainen Presents: Monsters of the Multiverse (2022), p. 10: Changeling (approved by the DM)
+- Mordenkainen Presents: Monsters of the Multiverse (2022): Changeling (approved by the DM)
 
 ## Questions and answers
 
@@ -106,7 +106,7 @@ Thread copy: `output/.transcripts/2026-12-09/dynamic-duo.md`. **Player** lines a
 - **Player** There are two characters we are trying to split them. Changling is approved by the DM but we need to cite the source.
 
   Fix the ability scores.
-- **Recorded** Changeling cited as Mordenkainen Presents: Monsters of the Multiverse (2022), p. 10, DM-approved. Point buy with Skilled kept: base Str 8, Dex 15, Con 14, Int 12, Wis 10, Cha 13, plus Entertainer +2 Dex and +1 Cha. Dexterity 17, AC 14, initiative +3, attacks +5.
+- **Recorded** Changeling cited as Mordenkainen Presents: Monsters of the Multiverse (2022), DM-approved. Point buy with Skilled kept: base Str 8, Dex 15, Con 14, Int 12, Wis 10, Cha 13, plus Entertainer +2 Dex and +1 Cha. Dexterity 17, AC 14, initiative +3, attacks +5.
 - **Player** *(project chat)* Perhaps I had the info wrong. What we were doing was selecting 15 as our top ability and using racial bonuses to increase it.
 - **Recorded** Standard point buy; Dexterity stays 17.
 - **Question** What are Ren's and Ivo's full names?

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build the standalone skill ZIP and seven blank template downloads.
+"""Build the standalone skill ZIP, seven blank template downloads and the standalone pages.
 
 Install: python3 -m pip install -r requirements.txt
 Run:     python3 release_skill.py
@@ -7,6 +7,7 @@ Run:     python3 release_skill.py
 from __future__ import annotations
 
 import argparse
+import shutil
 from pathlib import Path
 import subprocess
 import sys
@@ -17,6 +18,15 @@ from zipfile import ZIP_DEFLATED, ZipFile
 ROOT = Path(__file__).resolve().parent
 SKILL = ROOT / '.agents/skills/create-dnd-character-sheets'
 TEMPLATES = SKILL / 'assets/templates'
+# Standalone one-page downloads (built by build_page_templates.py) -> dist/templates/pages names.
+PAGES = {
+    'Page Classic Backstory v1.pdf': 'Classic-Backstory.pdf',
+    'Page Equipment and Session Notes v1.pdf': 'Equipment-and-Session-Notes.pdf',
+    'Page Spell List Dynamic v1.pdf': 'Spell-List-Dynamic.pdf',
+    'Page Spell List Fancy v1.pdf': 'Spell-List-Fancy.pdf',
+    'Page Character Abilities v1.pdf': 'Character-Abilities.pdf',
+    'Page Full Backstory v1.pdf': 'Full-Backstory.pdf',
+}
 
 
 def package_skill(destination: Path) -> None:
@@ -36,8 +46,8 @@ def package_skill(destination: Path) -> None:
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--template', type=Path, default=TEMPLATES / 'Character Template Fancy.v4.pdf',
-                        help='Appendix PDF; defaults to the bundled Fancy v4 template')
+    parser.add_argument('--template', type=Path, default=TEMPLATES / 'Character Template Fancy.v5.pdf',
+                        help='Appendix PDF; defaults to Fancy v5 (v4 plus the Equipment & Session Notes page)')
     parser.add_argument('--dist-dir', type=Path, default=ROOT / 'dist',
                         help='Release directory for the ZIP and templates folder')
     args = parser.parse_args()
@@ -57,6 +67,11 @@ def main() -> None:
         for candidate in sorted(templates_dir.iterdir()):
             target = destination / 'templates' / candidate.name
             candidate.replace(target)
+            print(target)
+        (destination / 'templates/pages').mkdir(exist_ok=True)
+        for source, name in PAGES.items():
+            target = destination / 'templates/pages' / name
+            shutil.copyfile(TEMPLATES / source, target)
             print(target)
         archive = destination / archive_name
         (staging / archive_name).replace(archive)

@@ -75,7 +75,7 @@ Start Claude Code in that directory and try:
 /create-dnd-character-sheets Help me create a level 1 fighter using the 2024 rules.
 ```
 
-Use `input/` for campaign rules and existing character files. Character sheet PDFs go under `output/character_sheets/`. Editable notes and abilities go under `output/character_notes/`.
+The skill keeps your files in `input/` and its own in `output/`, both in the folder you start it from (it creates them if they're missing). See [Project inputs and outputs](#project-inputs-and-outputs).
 
 ## Install in Codex
 
@@ -87,7 +87,7 @@ From the folder you want to use for your character files, run:
 npx skills add DanielLevenstein/dnd-character-skill --skill create-dnd-character-sheets -a codex
 ```
 
-Open that folder in a new Codex session. The skill includes its templates and references. Add local inputs under `input/` as needed and find PDFs under `output/character_sheets/` and notes under `output/character_notes/`. Codex can work with these files even when the project started as an empty folder.
+Open that folder in a new Codex session. The skill includes its templates and references. It creates `input/` and `output/` in that folder on first use, even when the folder started empty. See [Project inputs and outputs](#project-inputs-and-outputs).
 
 ### Use the complete project
 
@@ -125,24 +125,21 @@ npx skills add tobi/qmd --skill qmd -a codex
 
 ## Project inputs and outputs
 
-The paths below are relative to whichever project you opened in Codex.
+The same rules apply in Claude Code, Codex, Claude chat and ChatGPT. Paths are relative to the folder the skill runs in (in Claude chat, the session's output folder).
 
-Put any existing character notes in `input/character_notes/`. Unnumbered files in `output/character_notes/` and `output/character_sheets/` are the current copies.
+- **Your files are never changed.** Every file you give the skill (a sheet, a photo of a sheet, a Word file, notes, rules) is first copied exactly as it is into `input/uploads/`. You can also put character notes in `input/character_notes/` and campaign rules in `input/rules/`. The skill reads `input/` but never writes, renames or replaces anything there, or the original you uploaded or linked.
+- **Everything the skill makes goes in `output/` as a new numbered file.** Notes go in `output/character_notes/` (`<name> Character Notes_3.md`, with its JSON in `.json/`), sheets in `output/character_sheets/` (`<name> Character Sheet - Default Classic_2.pdf`), and templates built from your files in `output/templates/`. The highest number is the current version. Earlier numbers are never overwritten, so you can always go back.
+- **Word files come from a template.** Every Word file is a filled copy of a template: one built from a Word document you supply, so it keeps your headings, tables, layout and wording, or else the bundled [Extended Character Notes](dist/templates/Extended-Character-Notes.docx) template.
+- **Updating an existing character** starts by reading everything you supply, including handwritten changes on a photo of your sheet. The skill keeps the choices you already made, asks about anything unclear, and only offers options for genuinely new choices. Before saving, it shows a change summary with the source of every changed value.
+- **Nothing is published without your approval.** The skill uploads a file to Google Drive or anywhere else only after you approve that exact version, and adds it next to your existing files instead of replacing them.
 
-The Character Notes Markdown records the selected layout, file type, and base design under **Character Sheet Format** so future exports can reuse that choice.
+You can edit the latest files directly. The next update starts from your edited copy and saves a new number.
 
 After choosing a PDF layout, the skill saves a separate field JSON with mapped values and any sheet-sized summaries. The first PDF draft keeps unsupported fields blank and comes with an offer to help fill relevant gaps.
 
-You can edit them directly. The next generated update carries those edits forward, saves a numbered snapshot in the corresponding `drafts/` directory, and presents it for review before replacing an existing current copy.
-First-time outputs can be published directly. After publishing, Codex checks the current sheet, notes, and other available character files for consistency.
+Player and DM questions appear in chat. The skill tracks open questions in a numbered `<character name> Character Feedback_N.md` file in `output/character_notes/`. Ask for a Word copy if you want a downloadable document.
 
-Player and DM questions appear in chat. The skill tracks open questions in an internal `<character name> Character Feedback.md` file in the standalone character notes directory or the plugin session’s writable location. Ask for a Word copy if you want a downloadable document.
-
-Open `output/character_notes/<character name> Character Abilities.docx` to read or edit your abilities directly.
-To revise an existing appendix using your notes, ask for the specific changes you want.
-
-For example, “Update the feats in my current Character Abilities document using the latest notes and keep the other sections as written.”
-Ask to rebuild from the raw notes when you want a fresh draft and review it before approving replacement.
+Open the latest `output/character_notes/<character name> Character Abilities_N.docx` to read or edit your abilities directly. To revise an existing appendix using your notes, ask for the specific changes you want, for example “Update the feats in my current Character Abilities document using the latest notes and keep the other sections as written.” Ask to rebuild from the raw notes when you want a fresh draft.
 
 Numbered PDF drafts use the version of the Character Abilities document they include. See the [extended character sheet workflow](.agents/skills/create-dnd-character-sheets/references/extended-character-sheet.md) for export and verification details.
 

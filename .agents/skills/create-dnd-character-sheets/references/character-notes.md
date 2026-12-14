@@ -32,7 +32,7 @@ No code checks the notes: they are written by a model or come from another sourc
 - **Spells**: the three spell groups described below.
 - **Feats & Magic Items**: feats, including origin feats, and magic items with their properties.
 - **Full Backstory**: the confirmed backstory in full, or `None.`.
-- **Sources**: one citation per line: books for the species, class, subclass, background and feats, DM approvals, and the SRD notice when SRD text is used.
+- **Sources**: one citation per line: books for the species, class, subclass, background and feats, DM approvals, and the SRD notice when SRD text is used. Name the book (and its year or edition when it helps) but never a page number: page numbers cannot be verified and change between printings and editions. This applies to every citation the skill writes, including `Source:` lines and notes.
 - **Questions and Answers**: the short log described in rule 6.
 
 The sheets print the Character Abilities sections, Full Backstory and Sources in the appendices. From the summary they print only a closing `Ability score increases: ...` line (the class and background bonuses with their sources) at the end of the appendix Background box; base scores are never printed.

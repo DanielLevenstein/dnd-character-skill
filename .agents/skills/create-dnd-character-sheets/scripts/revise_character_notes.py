@@ -9,6 +9,7 @@ from tempfile import NamedTemporaryFile
 
 import pymupdf as pdf
 
+from file_safety import check_new_output
 from review_inventory import inventory, large_text_review
 from calculate_character_data import CALCULATED_KEYS, calculate, calculate_ability_scores
 from fill_base_sheet import (
@@ -112,6 +113,7 @@ def apply_review(source, destination, review, answers=None, sheet=None):
     data, note = load_notes(source)
     if source.resolve() == destination.resolve():
         raise ValueError("Choose a new path for the revised notes.")
+    check_new_output(destination, allow_existing=True)
     if not isinstance(review, dict) or not {"updates", "questions"} <= review.keys() or review.keys() - {"updates", "questions", "fields", "skipped"}:
         raise ValueError("Expected a review with updates and questions.")
     updates, questions = review["updates"], review["questions"]

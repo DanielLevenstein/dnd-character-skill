@@ -6,11 +6,18 @@ All template files in this folder and what each one is for. The repository relea
 |----------------------------|--------------------------------------------|-------------------------------------------------------------------------|---------------------------------------------------------|
 | Classic Default Sheet      | `dnd-5e-2014-character-sheet-fillable.pdf` | Base sheet for every Classic layout                                     | `Classic-Default-Sheet.pdf`                             |
 | Modern Default Sheet       | `dnd-5e-2024-character-sheet-fillable.pdf` | Base sheet for every Modern layout                                      | `Modern-Default-Sheet.pdf`                              |
-| Fancy appendix v4          | `Character Template Fancy.v4.pdf`          | Fancy exports                                                           | `Classic-Fancy-Sheet.pdf`, `Modern-Fancy-Sheet.pdf`     |
+| Fancy appendix v5          | `Character Template Fancy.v5.pdf`          | Blank Fancy downloads only: v4 plus an Equipment & Session Notes page   | `Classic-Fancy-Sheet.pdf`, `Modern-Fancy-Sheet.pdf`     |
+| Fancy appendix v4          | `Character Template Fancy.v4.pdf`          | Fancy exports                                                           | None                                                    |
 | Fancy appendix v2          | `Character Template Fancy.v2.pdf`          | Old version, on request only                                            | None                                                    |
 | Dynamic appendix v2        | `Appendix Template Dynamic v2.pdf`         | Dynamic exports (flowing spell levels)                                  | None                                                    |
 | Dynamic appendix v1        | `Appendix Template Dynamic v1.pdf`         | Distributable version of dynamic export. Uses one page per spell level. | `Classic-Dynamic-Sheet.pdf`, `Modern-Dynamic-Sheet.pdf` |
 | Dynamic appendix v0        | `Appendix Template Dynamic v0.pdf`         | Original Distributable layout, on request only                          | None                                                    |
+| Equipment & Session Notes page v1 | `Page Equipment and Session Notes v1.pdf` | Optional page appended when equipment, magic items or session notes no longer fit the sheet | `pages/Equipment-and-Session-Notes.pdf` |
+| Classic Backstory page v1  | `Page Classic Backstory v1.pdf`            | Page 2 of the Classic sheet on its own                                  | `pages/Classic-Backstory.pdf`                           |
+| Spell List (Dynamic) v1    | `Page Spell List Dynamic v1.pdf`           | The four spell pages of Dynamic appendix v1 on their own                | `pages/Spell-List-Dynamic.pdf`                          |
+| Spell List (Fancy) v1      | `Page Spell List Fancy v1.pdf`             | The two spell pages of Fancy appendix v4 on their own                   | `pages/Spell-List-Fancy.pdf`                            |
+| Character Abilities page v1 | `Page Character Abilities v1.pdf`         | Page 1 of Dynamic appendix v1 on its own                                | `pages/Character-Abilities.pdf`                         |
+| Full Backstory page v1     | `Page Full Backstory v1.pdf`               | Last page of Dynamic appendix v1 (Full Backstory and Sources) on its own | `pages/Full-Backstory.pdf`                             |
 | Extended appendix (PDF)    | `Appendix Template Extended.pdf`           | Visual reference for Extended PDF appendices                            | None                                                    |
 | Extended appendix (Word)   | `Appendix Template Extended.docx`          | Section structure for the Character Abilities document                  | None                                                    |
 | Character Notes (Word) v2  | `Character Notes Template v2.docx`         | Extended Word and Custom Word notes made by the skill                   | None                                                    |
@@ -28,12 +35,13 @@ The model uses the latest version of each template unless the player asks for an
 |----------------------------------|--------------------------------------------|---------------------------------------------------------------------------------------|
 | Default Classic                  | `dnd-5e-2014-character-sheet-fillable.pdf` | None                                                                                  |
 | Default Modern                   | `dnd-5e-2024-character-sheet-fillable.pdf` | None                                                                                  |
-| Fancy Classic / Fancy Modern     | 2014 / 2024 fillable                       | `Character Template Fancy` (latest)                                                   |
+| Fancy Classic / Fancy Modern     | 2014 / 2024 fillable                       | `Character Template Fancy.v4.pdf` (not v5, which is for blank downloads only)         |
 | Dynamic Classic / Dynamic Modern | 2014 / 2024 fillable                       | `Appendix Template Dynamic` (latest)                                                  |
 | Extended PDF                     | 2014 / 2024 fillable                       | `Appendix Template Extended.docx` with `Appendix Template Extended.pdf` for formating |
 | Extended Word                    | None                                       | `Character Notes Template` .docx (latest)                                             |
 | Custom Word                      | `Character Notes Template` .docx (latest)  | Player upload template file.                                                          |
 | Custom PDF                       | Player-supplied PDF                        | None                                                                                  |
+| Updating an existing character only (equipment and notes overflow) | The character's current sheet | `Page Equipment and Session Notes` (latest)                          |
 | Every layout (running notes)     | None                                       | `Character Notes Template.md` and `Character Notes Template.json`               |
 
 ## Template versions for blank character sheets
@@ -54,8 +62,8 @@ Character Notes v1 is the Word layout prepared for players to fill in.
 |---------------------------------|--------------------------------------------|------------------------------------|
 | `Classic-Default-Sheet.pdf`     | `dnd-5e-2014-character-sheet-fillable.pdf` | None                               |
 | `Modern-Default-Sheet.pdf`      | `dnd-5e-2024-character-sheet-fillable.pdf` | None                               |
-| `Classic-Fancy-Sheet.pdf`       | `dnd-5e-2014-character-sheet-fillable.pdf` | `Character Template Fancy.v4.pdf`  |
-| `Modern-Fancy-Sheet.pdf`        | `dnd-5e-2024-character-sheet-fillable.pdf` | `Character Template Fancy.v4.pdf`  |
+| `Classic-Fancy-Sheet.pdf`       | `dnd-5e-2014-character-sheet-fillable.pdf` | `Character Template Fancy.v5.pdf`  |
+| `Modern-Fancy-Sheet.pdf`        | `dnd-5e-2024-character-sheet-fillable.pdf` | `Character Template Fancy.v5.pdf`  |
 | `Classic-Dynamic-Sheet.pdf`     | `dnd-5e-2014-character-sheet-fillable.pdf` | `Appendix Template Dynamic v1.pdf` |
 | `Modern-Dynamic-Sheet.pdf`      | `dnd-5e-2024-character-sheet-fillable.pdf` | `Appendix Template Dynamic v1.pdf` |
 | `Extended-Character-Notes.docx` | `Character Notes Template v1.docx`         | None                               |
@@ -108,6 +116,10 @@ Use this editable Word layout when the player wants character notes in place of 
 
 Use this PDF as the visual reference when rendering a fresh Extended appendix. Include every approved spell and ability entry in full: cantrips and prepared spells first, by level, then the unprepared spells in their own `Level N Spells (Not Prepared)` sections, matching its typography and section layout; use continuation pages for overflow. Use the current Character Abilities document for the content and `Appendix Template Extended.docx` to create that source when needed.
 
+## `Character Template Fancy.v5.pdf`
+
+Fancy v4 with one more page, Equipment & Session Notes, placed before Full Backstory (pages: Character Abilities, two spell pages, Equipment & Session Notes, Full Backstory). It uses Fancy's own artwork: session notes, lore and allies on the left, additional equipment on the right and magic items across the bottom, all plain multiline fields (`Appendix_SessionNotes`, `Appendix_AdditionalEquipment`, `Appendix_MagicItems`) that players can fill with or without the skill. There are no coin boxes, because currency stays on the base sheet. Only the blank Fancy downloads use v5. Fancy exports for characters keep using v4. `build_page_templates.py` builds v5 from v4, so edit v4 and rebuild rather than editing v5.
+
 ## `Character Template Fancy.v4.pdf`
 
 Use this fillable four-page template by default. Page 1 holds Character Abilities. For the Modern base layout, omit it when the filled base sheet already covers its content. See the [abilities page check](../../references/editable-appendix.md#decide-whether-to-include-character-abilities). Page 2 holds cantrips and 1st-level spells. Page 3 provides two full-height spell continuation columns. Either column can hold any spell level. Fill both available columns in reading order before adding another page. Page 4 holds the full-width editable Backstory and Sources fields after the spells. Sources sit at the bottom of the last page. Use a References page when only sources apply, and omit the final page when both sections are empty. Follow the [Fancy v4 workflow](../../references/editable-appendix.md) for spell detail, pagination, and verification.
@@ -141,3 +153,37 @@ The original Dynamic layout (Dec 7, 2026), kept for reference: a Character Abili
 The flowing variant of the Dynamic template, used for exports: `layout_appendix.py` draws each spell level's full "DETAILED SPELLS - LEVEL N" header, with the casting stats and slot fields, directly below the previous level's last spell, and continues a level under a "(CONTINUED)" header when it runs off the page. Field names match v1.
 
 **Why exports use v2 but the download uses v1:** a blank sheet doesn't know how many spells each level will hold, so the standalone download (v1, in `dist/templates` and the skill ZIP) gives every level a full page to write in. An export knows the spell text, so v2 compresses the space between levels and saves pages.
+
+## Standalone pages
+
+New characters never use these pages: they get one whole layout from the template selection table. When updating an existing character, the model may add or swap these pages as described in [Add or swap pages when updating a sheet](../../references/sheet-export.md#add-or-swap-pages-when-updating-a-sheet). Each `Page ... v1.pdf` is one fillable page or one section of pages, so a player can add or replace a single page without downloading a full sheet. The full downloads stay the same. Five of them are cut from the full templates by `build_page_templates.py` in the repository root, so the full templates stay the source of truth: after editing a full template, re-run that script instead of editing the page copy. The release copies every page into `dist/templates/pages/`.
+
+| Page | Cut from | Field names |
+|------|----------|-------------|
+| `Page Classic Backstory v1.pdf` | `dnd-5e-2014-character-sheet-fillable.pdf`, page 2 | Same as the Classic sheet (`backstory`, `appearance`, `treasure`, ...) |
+| `Page Spell List Dynamic v1.pdf` | `Appendix Template Dynamic v1.pdf`, pages 2-5 (Cantrips, Levels 1-3) | `Dynamic_*` as in Dynamic v1 |
+| `Page Spell List Fancy v1.pdf` | `Character Template Fancy.v4.pdf`, pages 2-3 | `Appendix_*` as in Fancy v4 |
+| `Page Character Abilities v1.pdf` | `Appendix Template Dynamic v1.pdf`, page 1 | `Dynamic_*` as in Dynamic v1 |
+| `Page Full Backstory v1.pdf` | `Appendix Template Dynamic v1.pdf`, page 6 | `Dynamic_FullBackstory`, `Dynamic_Sources` |
+| `Page Equipment and Session Notes v1.pdf` | Drawn by the script (no full template has it) | `EquipmentNotes_*`, below |
+
+A page that keeps its full template's field names shares values with that template when both are in one PDF. Before appending one to a sheet that already has the same page, rename its fields with a `_2` suffix.
+
+The Fancy spell pages keep Fancy's page size (603 x 774, like the Modern sheet) and its printed footer numbers.
+
+**Choosing a spell list:** use the one the player names. Otherwise choose by spell count. The Fancy spell list has one column each for cantrips and levels 1 to 3 on two pages, so use it when all the spells fit on those two pages; some overflow between columns is expected and fine. If the spells would need a third Fancy page, switch to `Page Spell List Dynamic v1.pdf`, which gives every level its own page (four pages by default).
+
+**Final border pass:** pages from different templates have different borders: the Classic sheet has its own art, the Dynamic pages use plain double rounded boxes, and the Fancy pages have a coloured page frame and use the Modern page size. Before showing an assembled sheet to the player, render every page and make the page borders, box frames and page size consistent across the whole document, so the appended pages look like part of one sheet.
+
+## `Page Equipment and Session Notes v1.pdf`
+
+A one-page fillable page in the Dynamic appendix style (session notes and lore on the left, Additional Equipment on the right, magic items across the bottom like the Character Abilities page), for equipment and campaign notes that no longer fit the base sheet. Every box is a plain multiline text field, so players can fill it by hand or in a PDF reader without the skill. Offer it as described in [Offer an Equipment & Session Notes page](../../SKILL.md#offer-an-equipment--session-notes-page); append it only when the player agrees. Fields:
+
+| Field | Contents |
+|-------|----------|
+| `EquipmentNotes_Character` | Character name (centered in the header) |
+| `EquipmentNotes_AdditionalEquipment` | Equipment, loot, consumables and valuables such as gems and art that don't fit the sheet's Equipment box, one item per line with quantity and value when known |
+| `EquipmentNotes_MagicItems` | Magic items, one per line; note attunement in the text if the player wants it |
+| `EquipmentNotes_SessionNotes` | Session notes, lore, allies, contacts, quests and other campaign notes |
+
+Copy the page from the template, fill its fields, and append it after the last page of the new numbered sheet version with `insert_pdf` into the opened sheet (inserting into an empty document drops the widgets). Currency stays in the base sheet's coin boxes only; never copy it onto this page, because two places would drift apart. If it overflows, append a second copy and rename its fields with a `_2` suffix before filling, so the two pages don't share values.

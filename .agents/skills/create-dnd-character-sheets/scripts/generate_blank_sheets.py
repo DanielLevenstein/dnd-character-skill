@@ -119,10 +119,15 @@ def dynamic_appendix(edition: str, destination: Path) -> Path:
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--template', type=Path, default=TEMPLATES / 'Character Template Fancy.v4.pdf',
+    parser.add_argument('--template', type=Path, default=TEMPLATES / 'Character Template Fancy.v5.pdf',
                         help='Fancy appendix PDF')
     parser.add_argument('--output-dir', type=Path, required=True, help='Directory for the seven templates')
     args = parser.parse_args()
+    from file_safety import UnsafeWrite, check_new_output
+    try:
+        check_new_output(args.output_dir / 'Classic-Default-Sheet.pdf', allow_existing=True)
+    except UnsafeWrite as error:
+        parser.error(str(error))
     destination = args.output_dir.resolve()
     destination.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory(prefix='.blank-sheets-', dir=destination) as temp:

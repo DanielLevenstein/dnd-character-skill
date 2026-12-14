@@ -1,69 +1,95 @@
 # File Management
 
-Read character files from `input/character_notes/` and campaign rules from `input/rules/` in the working project. The project root is the folder the session runs in; in chat it is the session’s writable output root. Create `input/` and `output/` there if they are missing.
+These rules apply in every environment: Claude Code, Codex, Claude chat, ChatGPT, an empty folder, or this repository. They expand the [file handling rules](../SKILL.md#file-handling-every-environment) in SKILL.md, which come first.
+
+## Working folder
+
+The working folder is the folder the session runs in. In a hosted chat it is the session's writable output root (on claude.ai, `/mnt/user-data/outputs`). It holds `input/` and `output/`, whatever else is or isn't there. Before the first save, run this from the skill directory:
+
+```sh
+python3 scripts/file_safety.py --root WORKING_FOLDER init
+```
+
+It creates `input/uploads/` and the `output/` folders below. If the script can't run, create the same folders yourself. Never fall back to saving next to the originals or to an unnamed scratch location.
+
+| Path | Contents |
+|------|----------|
+| `input/uploads/` | Byte-for-byte copies of every file the player supplied in this or earlier sessions. Read-only. |
+| `input/character_notes/`, `input/rules/` | Character files and campaign rules the player placed in the folder themselves. Read-only. |
+| `output/character_notes/$CHARACTER_NAME Character Notes_N.md` | Character Notes, one numbered file per saved revision. |
+| `output/character_notes/.json/$CHARACTER_NAME Character Notes_N.json` | The JSON companion saved with notes revision N. |
+| `output/character_notes/$CHARACTER_NAME Character Abilities_N.docx` | Character Abilities Word source, filled from a template copy. |
+| `output/character_notes/$CHARACTER_NAME Character Feedback_N.md` | Open player and DM questions. |
+| `output/character_sheets/$CHARACTER_NAME Character Sheet - $LAYOUT_N.pdf` | Character sheet PDFs. |
+| `output/character_sheets/*_N.docx` | Word character sheet exports, filled from a template copy. |
+| `output/character_sheets/.fields/$CHARACTER_NAME Character Sheet - $LAYOUT Fields_N.json` | PDF field data for sheet N. |
+| `output/templates/*_N.docx`, `output/templates/*_N.pdf` | Blank templates built from the player's own files. |
+| `output/rules/rules-text.md`, `output/.cache/dnd5eapi/` | Rules text and API lookups the skill saves. |
+| `output/.logs/*.log` | Creation and export logs. |
+
+Use the [generated file names](sheet-export.md#generated-files) for the layout part of a sheet's name. Keep recognizing files saved by older versions of the skill (unnumbered names, `drafts/` folders, or `output/character_notes/sources/`) as earlier versions when revising a character, and never rename or move them.
+
+## Originals
+
+1. Before reading or using any file the player supplies, store it with `python3 scripts/file_safety.py --root WORKING_FOLDER store-upload FILE`. It copies the file exactly as received into `input/uploads/`, keeps any identical copy already there, gives a different file with the same name the next free `_N` name, and checks the copy against the original. If it prints `STOP`, or the copy can't be made, stop and tell the player. Don't process that file.
+2. Treat everything in `input/`, the session's upload folder, and any document the player links (a Google Doc, a Drive file, a shared folder) as an original. Never edit, rename, move, migrate, convert in place, or overwrite an original, even when the new file has the same format, the player asks you to "update" it, you are moving it to a different template, or the new version looks better. An update request authorizes a new version, never the destruction of the original.
+3. When a player supplies a Google Doc or other online document, download or export a copy and store it as above. Work from the copy.
+
+## Versioning workflow
+
+Every generated file is a new numbered file in `output/`. The highest number for a name is its current copy. Earlier numbers are the history and are never changed.
+
+1. **Find the current record.** Before each edit, read the character's originals in `input/`, the highest-numbered file of each kind in `output/` (`file_safety.py latest PATH`), and any older-style files the character already has. Decide each file's [authority](../SKILL.md#file-handling-every-environment): which files say what is true about the character, which only show how the documents should look, and which is the newest record. When the player brings a newer record than the latest output (for example a photo of the paper sheet with handwritten changes), that record is the content authority: read it in full, handwriting included, and carry every player choice it shows into the next version. Ask the player when two content sources disagree and the right choice isn't clear.
+2. **Make the next version.** Copy the current file to the next free number with `python3 scripts/file_safety.py new-version CURRENT "output/.../NAME.EXT"` and edit only the copy. For a file that doesn't exist yet, copy its template the same way. During character creation, start a new notes version (and JSON companion with the same number) for each player turn that changes the character, then record every answer from that turn in the copies. The notes and their companion always share a number. Sheets, Character Abilities, and feedback each keep their own numbering.
+3. **Verify.** Reopen the new files. Check every changed value against the confirmed choices and every other current file for the character: level, ability scores, armor and AC, equipment and currency, features, and spells. For PDFs, check the visible values as well as the form values. Fix problems in another new version, never in place.
+4. **Get approval for that version.** Show the player what changed (for an existing character, the [change summary](../SKILL.md#update-an-existing-character)) and the new file. The player approves a specific file, such as `Mira Testwood Character Sheet - Default Classic_4.pdf`. That approval does not extend to `_5`. Record the approval on a **Recorded** line in the notes' Questions and Answers log.
+5. **Publishing.** Only an approved version may leave `output/`: uploaded to Google Drive, copied to another folder, or shared. Upload it as a new file next to the player's existing ones, never over them, unless the player explicitly asks to replace a named file and an original copy is already stored in `input/uploads/`. If publishing fails, keep the approved file in `output/` and report the failure.
+
+For example, if the latest sheet is `Mira Testwood Character Sheet - Default Classic_7.pdf`, save the next revision as `Mira Testwood Character Sheet - Default Classic_8.pdf` in the same folder and show it to the player. `_7` stays as it is.
+
+## Word templates
+
+Every Word file the skill produces is a filled copy of a template.
+
+1. **Player template.** When the player supplies a Word document (or a Google Doc exported to `.docx`) and wants its look kept, store the original in `input/uploads/`, then copy it to `output/templates/$CHARACTER_NAME Word Template_N.docx` with `file_safety.py new-version`. In that copy, clear the character's details while keeping every heading and its style, the section order and grouping, tables and their columns, spacing, page layout, the player's own terminology, and purpose-specific fields such as a currency row with one value per coin and its icon. Check the blank template visually against the original. If the available tools can't clear the details without damaging the layout, fill a copy of the original document's structure instead and tell the player what couldn't be kept.
+2. **Default template.** Without a player template, use the bundled `assets/templates/Character Notes Template v2.docx` for Character Notes and `assets/templates/Appendix Template Extended.docx` for Character Abilities. The same notes layout is published as `dist/templates/Extended-Character-Notes.docx`.
+3. **Fill a copy.** Copy the template to the next numbered output file and fill the copy. Never build a Word file from scratch, from extracted text alone, or by rewriting the template file itself. If a section has no matching place in the template, add it in the template's own styles and say so.
+
+## Preserve the player's document
+
+When updating a character whose documents the player made or chose, keep their formatting and organization unless they ask for a redesign. That covers heading styles and hierarchy, section order and grouping, tables, spacing and page layout, custom terminology and conventions, and anything else that makes their document different from the skill's defaults. Never silently switch the player's chosen character sheet template, layout, or file type.
+
+## Templates for PDFs
 
 Use the bundled templates below. Their paths resolve from the skill directory containing `SKILL.md`.
 
 - [2014 fillable character sheet](../assets/templates/dnd-5e-2014-character-sheet-fillable.pdf)
 - [2024 fillable character sheet](../assets/templates/dnd-5e-2024-character-sheet-fillable.pdf)
-- [Word character notes template](../assets/templates/Character%20Notes%20Template.docx)
+- [Word character notes template](../assets/templates/Character%20Notes%20Template%20v2.docx)
 - [Word appendix template](../assets/templates/Appendix%20Template%20Extended.docx)
 - Extended PDF appendix layout reference at `assets/templates/Appendix Template Extended.pdf`
-- Previous fillable Fancy v2 appendix at `assets/templates/Character Template Fancy.v2.pdf`
 - Default fillable Fancy v4 appendix at `assets/templates/Character Template Fancy.v4.pdf`
-- Dynamic abilities and backstory reference at `assets/templates/Appendix Template Dynamic v1.pdf`
-
-Save final character sheets of every format in `output/character_sheets/`. Save notes, abilities sources, questions, and feedback in `output/character_notes/`. Create the appropriate output and draft directories as needed.
-
-When generating files, use docx as your output format unless working from a PDF template. 
-
-Resolve game rules using campaign homebrew, then approved rulebooks, then default rules for the campaign’s edition. Use the workflow below to resolve differences between character files.
-
-## Versioning workflow
-
-1. Before each edit, locate and reread the character’s relevant files in `input/character_notes/`, the unnumbered copies in the appropriate output directory, and the highest-numbered matching draft for each file. If an existing PDF or its drafts are absent from `output/character_sheets/`, also check the legacy `output/character_notes/` locations. Carry forward the existing edits and draft numbering when saving the next approved revision to `output/character_sheets/`. Use the current copy as the baseline for that file. The player may edit it directly, so carry forward its contents, including direct player edits. An unpublished draft may differ because it contains proposed changes. Use those proposed changes only when the player asks to resume that draft. Use the latest draft as a fallback when the current copy is missing and use inputs for facts the saved files do not provide. Apply explicit user changes and verify rules and derived values. Ask about conflicting player choices across files when the correct choice cannot be determined.
-2. Prepare and verify each revision before replacing its current copy. Preserve the character’s name and spaces in the documented filename. In the matching output directory’s `drafts/` folder, insert `_N` before the extension, where `N` is one greater than the highest matching draft number for that exact file stem and extension. Start at 1 if there is no numbered draft. For extended PDFs, use the [Character Abilities version](extended-character-sheet.md#version-export). Create the snapshot without overwriting an existing version. Before replacing the current copy, confirm it still matches the copy read before editing. If the player edited it in the meantime, reload and reconcile those edits before publishing. Publish the verified snapshot by copying it to a temporary file in the current directory and atomically replacing the unnumbered path. If publishing is interrupted, check the saved snapshot and the current copy before retrying. Reuse the snapshot if it matches the intended revision and the current copy has received no intervening edits.
-3. Before publishing, check that each existing current copy still matches the baseline used to prepare the draft. If it changed, reload it and reconcile the intervening edits. Present any revised draft for approval before replacing the current copy. If a current copy appeared after drafting began, treat publication as a replacement that requires approval. Publish the verified snapshot by copying it to a temporary file in the current directory and atomically replacing the unnumbered path. If publishing is interrupted, check the saved snapshot and the current copy before retrying. Reuse the snapshot if it matches the intended revision and the current copy has received no intervening edits.
-4. After publishing, reopen the numbered snapshots and verify that each matches its new current copy. Reopen every existing current file for that character, including those that were outside the initial edit. Compare overlapping facts wherever they appear, such as level, ability scores, armor and AC, equipment and currency, features, and spells. For PDFs, verify the rendered values as well as the stored form values where applicable. Update affected companion files through the same versioning workflow when the correction follows from confirmed information. Repeat the check after corrections and report any unresolved discrepancy before claiming consistency.
-
-For example, if the current sheet is `Mira Testwood Character Sheet.pdf` and the highest matching draft is `Mira Testwood Character Sheet_7.pdf`, save the next revision as `drafts/Mira Testwood Character Sheet_8.pdf` and ask the player before copying it over the current sheet. The notes and appendix each have their own numbering.
-
-## File organization
-
-Resolve the input and output paths relative to the working project root.
-In hosted chat sessions the session’s writable output root is the project root: create `input/` and `output/` inside it and use the same paths and the same versioning workflow. Store standalone JSON and log files only in dot-prefixed directories such as `.fields/` and `.logs/`, including in hosted sessions.
-
-| Project-relative path                                                     | Contents                                                         |
-|---------------------------------------------------------------------------|------------------------------------------------------------------|
-| `output/character_notes/drafts/$FILE_STEM_$VERSION_NUMBER.$EXTENSION`                | Numbered character note and abilities drafts.          |
-| `output/character_notes/$CHARACTER_NAME Character Notes.docx`             | Latest editable character notes in `.docx` format                |
-| `output/character_notes/$CHARACTER_NAME Character Abilities.docx`         | Editable source for the extended sheet appendix in `docx` format |
-| `output/character_notes/$CHARACTER_NAME Character Notes.md` | Running Character Notes, updated in place during creation, with a short questions and answers summary for every stage. |
-| `output/character_sheets/$CHARACTER_NAME Character Sheet - $LAYOUT.pdf` | Fillable PDF for a named layout. |
-| `output/character_sheets/*.docx` | Final Word character sheet exports, including a notes or abilities document when it is the requested sheet. |
-| `output/.logs/*.log` | Character creation and export logs. |
-| `output/character_sheets/drafts/$CHARACTER_NAME Character Sheet - $LAYOUT_$VERSION_NUMBER.pdf` | Numbered character sheet PDF drafts. |
-| `output/character_sheets/drafts/.fields/$CHARACTER_NAME Character Sheet - $LAYOUT Fields_$VERSION_NUMBER.json` | Template-specific PDF field data paired with its numbered draft. |
-
-
-PeUse the [generated file names](sheet-export.md#generated-files) for new exports and `Custom` for a custom PDF. The unqualified base sheet uses `$CHARACTER_NAME Character Sheet.pdf`. Keep recognizing existing exports under their saved names when revising a character. Insert the draft version before the extension, for example `Mira Testwood Character Sheet - Default Classic_1.pdf`.
+- Dynamic appendix at `assets/templates/Appendix Template Dynamic v2.pdf`
+- Standalone page templates (`assets/templates/Page *.pdf`), for updating an existing character only, never for a new one: Classic Backstory, Equipment & Session Notes, Spell List (Dynamic or Fancy), Character Abilities and Full Backstory
 
 Before creating or revising a character sheet, read README.md in the template folder and follow the instructions for the selected template.
 
-For both bundled and user-supplied templates, place consecutive sections on the same page when they fit. 
-If a section splits across pages but fits intact on the next page, move it there. 
+For both bundled and user-supplied templates, place consecutive sections on the same page when they fit.
+If a section splits across pages but fits intact on the next page, move it there.
 Honor page breaks explicitly required by the selected template.
+
+Resolve game rules using campaign homebrew, then approved rulebooks, then default rules for the campaign's edition.
 
 ## Character Abilities appendix source
 
-When creating or updating character notes, save the full notes as an editable Word document. Also prepare a separate Word document through the versioning workflow, with its current copy at `output/character_notes/$CHARACTER_NAME Character Abilities.docx`. In chat, save it in the same place and provide the exact editable copy on request. Include the abilities and related rules details intended to accompany the sheet. When the player provides confirmed backstory, include it in the final Full Backstory section. Otherwise, omit the section from the Character Abilities document. Build this document from the same confirmed character information used for the sheet and notes.
+When a format needs it, prepare a separate Word document, `output/character_notes/$CHARACTER_NAME Character Abilities_N.docx`, filled from a [Word template](#word-templates) copy. Include the abilities and related rules details intended to accompany the sheet. When the player provides confirmed backstory, include it in the final Full Backstory section. Otherwise, omit the section. Build it from the same confirmed character information used for the sheet and notes.
 
-When revising a character, carry forward player edits to the appendix and update the entries affected by confirmed changes. For older notes without a separate appendix, draft one from the verified character information and ask the player to confirm any entries whose inclusion is unclear.
+When revising a character, start from the latest Character Abilities version, carry forward the player's edits, and update only the entries affected by confirmed changes. For older notes without a separate appendix, draft one from the verified character information and ask the player to confirm any entries whose inclusion is unclear.
 
 ## Character feedback
 
 Give the player actionable feedback directly in chat as it arises. Group open questions by who can answer them. Clearly identify what needs a DM ruling and which character choices or calculations it affects.
 
-Use the running Character Notes file during character creation. For consolidated review feedback, keep one Markdown record per character. Use `output/character_notes/$CHARACTER_NAME Character Feedback.md` in every environment. Update the record as questions are answered so it reflects what is still open.
+Use the running Character Notes during character creation. For consolidated review feedback, keep one numbered Markdown record per character, `output/character_notes/$CHARACTER_NAME Character Feedback_N.md`, and save a new number when questions are answered so the latest reflects what is still open.
 
-When the player asks for a Word copy, convert the current record to `$CHARACTER_NAME Character Feedback.docx` and provide a download link. Keep the Markdown file as the source.
+When the player asks for a Word copy, fill a copy of the Character Notes Word template with the current record as `$CHARACTER_NAME Character Feedback_N.docx` and provide it. Keep the Markdown file as the source.
