@@ -78,8 +78,7 @@ Keep any fillable fields on the base sheet in both.
 
 When delivering **Character Abilities.docx**, including for Custom Word, explain that the player can use it on its own in Microsoft Word or customize it, export it as a PDF and append it to a base character sheet.
 
-For Custom Word, if the player uploads an example character sheet, use it as a layout and style reference where possible.
-Populate the document with the current character’s confirmed information and return it as an editable Character Abilities.docx.
+For Custom Word, apply the [existing document workflow](file-management.md#existing-word-documents) to the supplied example or current document before selecting a bundled fallback. Keep the selected notes and abilities deliverables editable.
 
 The template filenames below are relative to [assets/templates](../assets/templates/). Older template versions are bundled too: when a template has several versions, use the one named below, which is the latest, unless the player asks for an older version. Use `Appendix Template Extended.docx` to create Character Abilities when no current abilities document or applicable player-supplied Word template is available.
 
@@ -132,6 +131,30 @@ Render, save, and link the files listed for the selected layout. Prepare any ren
 Save named PDFs as `$CHARACTER_NAME Character Sheet - $LAYOUT.pdf`, using `Default Classic`, `Default Modern`, `Extended`, `Dynamic Classic`, `Dynamic Modern`, `Fancy Classic`, `Fancy Modern`, or `Custom` as the suffix. Save every final character sheet, including Word exports, in `output/character_sheets/` under the project root (in chat, the session’s writable output root). Create the directory when needed. If a Word file serves as both a notes source and the requested final character sheet, keep the source in `character_notes/` and deliver the export from `character_sheets/`. Follow the versioning workflow for all saves.
 
 Read the [template instructions](../assets/templates/README.md) before rendering. Use `Character Notes Template v2.docx` for the Word notes, `Appendix Template Extended.pdf` as the visual reference for Extended, and `Character Template Fancy.v4.pdf` for Fancy. For an extended PDF, use the finalized base sheet and current Character Abilities document. Follow the [extended PDF workflow](extended-character-sheet.md) for rendering and versioning.
+
+### Editable trackers
+
+Every character sheet PDF needs independent editable maximum and temporary HP boxes, even when originally printed or locked. Keep current HP separate. Give every denomination on the sheet its own text field beside its icon. Preserve zero and leave unknown values blank. Check Classic and Modern base pages after appendix assembly.
+
+For a custom PDF, inspect a working copy first. Run [editable_trackers.py](../scripts/editable_trackers.py) as `python3 scripts/editable_trackers.py WORKING.pdf PLAN.json NEW_DRAFT.pdf` using a fresh numbered output and a hidden plan. Map by field name or by a reviewed empty rectangle in unrotated PDF points on the indicated one-based page. Example for a three-coin sheet with a shared currency box and printed temporary HP:
+
+```json
+{
+  "page": 1,
+  "fields": {
+    "hit_points_max": {"name": "Maximum"},
+    "hit_points_temporary": {"rect": [90,30,140,55], "value": 3, "background": [1,1,1]},
+    "coins_gp": {"rect": [10,80,60,110], "value": 145},
+    "coins_sp": {"rect": [70,80,120,110], "value": 8},
+    "coins_cp": {"rect": [130,80,180,110], "value": 2}
+  },
+  "shared_coins": {"name": "Money", "original": "145 GP 8 SP 2 CP"}
+}
+```
+
+Use the actual values and geometry. Include coins_ep and coins_pp where present. Omit shared_coins unless splitting a reviewed shared box. Use an opaque matching RGB background only inside a printed value area. This masks visible marks and leaves the underlying source content intact. Never cover labels or artwork. For differently arranged pages or complex backgrounds, prepare the fields with PDF tools and run the same checks. Ask before changing layout if no safe space exists.
+
+Only on an explicit request to append Classic page two to an existing sheet, set `append_classic_backstory` to true. Keep page one, populate the new fields from confirmed data and preserve existing pages. Reopen the saved draft, compare rendered pages and change each tracker on a disposable copy. Verify distinct edits persist without ghost values, clipped text, lost styling or linked fields. Resolve failures before delivery.
 
 ### Preserve the supplied template
 

@@ -32,8 +32,10 @@
 
 ## 2. Character Sheet consistency Changes
 
-- [ ] Give each currency denomination its own editable field. 
-- [ ] Ensure that Max HP, Temp HP are always editable fields even if the source document had them as non-editable. 
+- [x] Give each currency denomination its own editable field.
+- [x] Make maximum and temporary HP editable even when the source uses locked fields or printed values.
+
+Verified with Classic, Modern and a synthetic custom sheet using [tracker regression tests](tests/test_editable_trackers.py). Custom layouts require a reviewed field map. The actual Typhon documents and live dialogue still need verification.
 
 # experiment/character-consistency-v3 (Not created yet)
 ## Deferred Add optional pages for updates

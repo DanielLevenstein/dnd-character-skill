@@ -14,6 +14,10 @@ During creation, once the character has a name, copy the blank notes and compani
 
 For blank sheets, use the [bundled generator](scripts/generate_blank_sheets.py). Run `python3 scripts/generate_blank_sheets.py --output-dir OUTPUT_DIRECTORY` from the skill folder using Python with PyMuPDF installed. When the script cannot run, follow the [blank template versions and manual assembly instructions](assets/templates/README.md#template-versions-for-blank-character-sheets). Return the requested files from the generated Classic and Modern Default, Fancy, and Dynamic PDFs and the Word Character Notes template.
 
+# Maintain an existing character
+
+For updates, preserve the player’s document and confirmed choices. Distinguish current facts, formatting examples and prior versions. Resolve conflicting annotations with the player before advancing. Keep live trackers and trace each confirmed grant once before recalculating. Follow [document and tracker checks](references/sheet-export.md#editable-trackers) for custom sheets and existing Word notes. Keep these maintenance decisions out of new-character dialogue.
+
 # Guide character creation
 
 Start with what the player says about their character. Acknowledge the choices they made and ask the next question in plain language. For “Make me a level 5 ranger,” record ranger and level 5, then ask what kind of ranger they want to play. Offer a couple of eligible options and explain how they'd feel at the table. Invite the player to choose one or describe something else.
@@ -30,7 +34,7 @@ For 2024 builds, use the **2024 *Player’s Handbook*** as the default source fo
 
 Use the 2024 *Dungeon Master’s Guide* for campaign-granted magic items and the 2025 *Monster Manual* for creature stat blocks when a character feature calls for them. Apply the campaign’s rules for which items and creatures are eligible.
 
-Use supplements such as *Tasha’s Cauldron of Everything*, *Xanathar’s Guide to Everything*, and setting books when the campaign allows them. Carry forward established source approvals. Follow the [rule lookup guide](references/rule-lookup.md) for official links, legacy options, and how to verify a named expansion.
+Ask permission before using third-party rulebooks unless approval is already recorded. Follow [rule lookup](references/rule-lookup.md#third-party-options) for unfamiliar entries. Use supplements such as *Tasha’s Cauldron of Everything*, *Xanathar’s Guide to Everything*, and setting books when the campaign allows them. Carry forward established source approvals. Follow the [rule lookup guide](references/rule-lookup.md) for official links, legacy options, and how to verify a named expansion.
 
 ## Spell text comes from a source, never from memory
 
