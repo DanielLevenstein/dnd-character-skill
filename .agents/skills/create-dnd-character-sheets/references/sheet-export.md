@@ -44,8 +44,8 @@ Every character's notes end with a `## Sources` section, one citation per line: 
 
 When a player uploads an existing character sheet in chat, ask whether to use it as character content or only as a layout template if they have not already said which. Wait for that answer before importing values or preparing a template. Use a separate working copy and keep the upload intact.
 
-- **Character content.** Save a copy as uploaded in the chat session workspace, or in `output/character_notes/sources/` when working with a standalone project. Read it as source material and resolve any conflicts with other confirmed character information.
-- **Template only.** Save a blank working copy in the hidden `.templates/` directory within the chat session workspace, or in `output/character_notes/.templates/` for a standalone project. Clear populated character data, including entries in editable fields and any filled text embedded in the page, while preserving labels, layout, styling, and editable field definitions. Verify the saved copy visually and check that its form fields contain no sample values. Use that copy when generating the selected layout. If the available tools cannot reliably blank the entries without damaging the layout, ask for a blank original or offer a bundled layout.
+- **Character content.** Save a copy as uploaded in `output/character_notes/sources/` under the project root (in chat, the session’s writable output root). Read it as source material and resolve any conflicts with other confirmed character information.
+- **Template only.** Save a blank working copy in `output/character_notes/.templates/` under the project root. Clear populated character data, including entries in editable fields and any filled text embedded in the page, while preserving labels, layout, styling, and editable field definitions. Verify the saved copy visually and check that its form fields contain no sample values. Use that copy when generating the selected layout. If the available tools cannot reliably blank the entries without damaging the layout, ask for a blank original or offer a bundled layout.
 
 Use a distinct filename if a saved copy with the same name already exists.
 
@@ -55,13 +55,13 @@ At the end of Stage 4, before the [first draft](#first-draft), show the five lay
 
 Skip the table and template confirmation when the request or the saved JSON `layout` already identifies the requested layout and variant.
 
-| Layout             | Variants          | Appendix                | What you get                                                                                                        |
-|--------------------|-------------------|-------------------------|---------------------------------------------------------------------------------------------------------------------|
-| **Default**        | Classic or Modern | None                    | A fillable base PDF.                                                                                                |
-| **Extended**       | Word, PDF         | Standard layout with an editable appendix | Editable notes in Word, or a PDF whose appendix is filled from the model-assisted field JSON. |
-| **Fancy**          | Classic or Modern | Fancy layout, editable  | A fillable base sheet with an editable appendix for abilities, detailed spells, and full backstory when applicable. |
-| **Dynamic**  | Classic or Modern | Fillable template, one field per spell | A fillable base sheet with a styled, editable appendix with full spell descriptions and editable spell slot trackers when applicable.                                                               |
-| **Custom**         | Word or PDF       | Added on request        | Editable Character Notes and Character Abilities in Word, or a completed PDF based on your uploaded sheet.          |
+| Layout       | Variants          | Appendix                                  | What you get                                                        |
+|--------------|-------------------|-------------------------------------------|---------------------------------------------------------------------|
+| **Default**  | Classic or Modern | None                                      | Fillable official 2014 or 2024 sheet                                |
+| **Extended** | Word, PDF         | Standard layout with an editable appendix | Editable Word sheet, or a PDF with an editable appendix             |
+| **Fancy**    | Classic or Modern | Fancy layout, editable                    | Base sheet with an editable Fancy appendix                          |
+| **Dynamic**  | Classic or Modern | Fillable template, one field per spell    | Base sheet with an editable appendix and a separate field per spell |
+| **Custom**   | Word or PDF       | Added on request                          | Your own Word layout, or your uploaded PDF filled in                |
 
 > Which layout would you like me to use?
 > If you select a custom PDF template, you have to upload the template you would like me to populate.
@@ -129,7 +129,7 @@ For Custom PDF, ask the player to upload the PDF template if they have not provi
 
 Render, save, and link the files listed for the selected layout. Prepare any rendering sources the export needs and link individual files when requested. Mention any edition-specific details that do not fit the selected design.
 
-Save named PDFs as `$CHARACTER_NAME Character Sheet - $LAYOUT.pdf`, using `Default Classic`, `Default Modern`, `Extended`, `Dynamic Classic`, `Dynamic Modern`, `Fancy Classic`, `Fancy Modern`, or `Custom` as the suffix. Save every final character sheet, including Word exports, in `output/character_sheets/` in a standalone project or `character_sheets/` under the hosted session’s writable output root. Create the directory when needed. If a Word file serves as both a notes source and the requested final character sheet, keep the source in `character_notes/` and deliver the export from `character_sheets/`. Follow the versioning workflow for all saves.
+Save named PDFs as `$CHARACTER_NAME Character Sheet - $LAYOUT.pdf`, using `Default Classic`, `Default Modern`, `Extended`, `Dynamic Classic`, `Dynamic Modern`, `Fancy Classic`, `Fancy Modern`, or `Custom` as the suffix. Save every final character sheet, including Word exports, in `output/character_sheets/` under the project root (in chat, the session’s writable output root). Create the directory when needed. If a Word file serves as both a notes source and the requested final character sheet, keep the source in `character_notes/` and deliver the export from `character_sheets/`. Follow the versioning workflow for all saves.
 
 Read the [template instructions](../assets/templates/README.md) before rendering. Use `Character Notes Template v2.docx` for the Word notes, `Appendix Template Extended.pdf` as the visual reference for Extended, and `Character Template Fancy.v4.pdf` for Fancy. For an extended PDF, use the finalized base sheet and current Character Abilities document. Follow the [extended PDF workflow](extended-character-sheet.md) for rendering and versioning.
 

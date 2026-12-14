@@ -3,54 +3,50 @@
 Use [Create D&D Character Sheets](.agents/skills/create-dnd-character-sheets/SKILL.md) to create or update character sheets for the 2014 or 2024 fifth-edition ruleset.
 
 ## Included Character Sheet Templates
+
 This skill includes template files for dnd 5e 2024 and 2014 character sheets along with a docx Character Notes and Appendix file.
 
 To use a custom PDF appendix layout, put the file in `input/rules/templates/` and name it in your export request. The PDF can be static. The export uses the editable Word appendix for content and headings.
-
 
 ### Blank template downloads
 
 Download and fill these templates directly.
 
-| Download | Template |
-| --- | --- |
-| [Classic Default Sheet](dist/templates/Classic-Default-Sheet.pdf) | 2014 fillable base sheet |
-| [Modern Default Sheet](dist/templates/Modern-Default-Sheet.pdf) | 2024 fillable base sheet |
-| [Classic Fancy Sheet](dist/templates/Classic-Fancy-Sheet.pdf) | Classic sheet with a fillable Fancy appendix |
-| [Modern Fancy Sheet](dist/templates/Modern-Fancy-Sheet.pdf) | Modern sheet with a fillable Fancy appendix |
-| [Classic Dynamic Sheet](dist/templates/Classic-Dynamic-Sheet.pdf) | Classic sheet with a fillable Dynamic appendix: one page per spell level (Cantrips to Level 3) and a Backstory and Sources page |
-| [Modern Dynamic Sheet](dist/templates/Modern-Dynamic-Sheet.pdf) | Modern sheet with a fillable Dynamic appendix: one page per spell level (Cantrips to Level 3) and a Backstory and Sources page |
-| [Word](dist/templates/Character-Notes-Template.docx?raw=true) | Editable Character Notes template |
+- **Classic Sheets:** PDF templates based on the default D&D character sheets.
+  - [Classic Default Sheet](dist/templates/Classic-Default-Sheet.pdf)
+  - [Modern Default Sheet](dist/templates/Modern-Default-Sheet.pdf)
+- **Fancy appendix:** abilities, detailed spells when applicable, and a full backstory when supplied.
+  - [Classic Fancy Sheet](dist/templates/Classic-Fancy-Sheet.pdf)
+  - [Modern Fancy Sheet](dist/templates/Modern-Fancy-Sheet.pdf)
+- **Dynamic appendix:** full spell descriptions, backstory, and editable slot trackers when applicable.
+  - [Classic Dynamic Sheet](dist/templates/Classic-Dynamic-Sheet.pdf)
+  - [Modern Dynamic Sheet](dist/templates/Modern-Dynamic-Sheet.pdf)
+- **Word character sheet & appendix:** an editable character sheet in DOCX format that works on its own or as a character sheet appendix.
+  - [Extended Character Notes](dist/templates/Extended-Character-Notes.docx)
 
 Fancy Template Preview:
 ![Fancy Template](docs/screenshots/fancy_dist.png)
 
 ### Skill-Generated Character Sheets
 
-The skill defaults to 2024 rules and the Modern layout when those choices are unspecified. You can choose a rules edition and layout independently.
+The model can use any of the above character templates along with the following additional formats.
 
-Choose an option when you want the skill to generate files filled in for your character.
 
-Classic uses the 2014 sheet design and Modern uses the 2024 sheet design. Either can be used with your character’s confirmed rules edition.
+| Layout             | Description                                                    |
+| ------------------ | -------------------------------------------------------------- |
+| **Fancy Layout**   | Static field placement; extra spells reuse the last spell page |
+| **Dynamic Layout** | A separate field per spell, with condensed spacing             |
+| **Extended PDF**   | Fillable base with a model-filled editable appendix            |
+| **Custom Word**    | Editable abilities appendix for your own layout changes        |
+| **Custom PDF**     | A third-party PDF sheet, filled in by the skill                |
 
-| Layout | Description |
-| --- | --- |
-| **Default Classic** | A fillable sheet using the official 2014 design. |
-| **Default Modern** | A fillable sheet using the official 2024 design. |
-| **Extended Word** | Editable character sheet in Word format which can be used instead of the traditional PDF files. |
-| **Extended PDF** | Fillable base with an editable appendix filled from model-assisted field generation. |
-| **Fancy Classic** | The Classic base sheet with an editable appendix for abilities, detailed spells when applicable, and full backstory when supplied. |
-| **Fancy Modern** | The Modern base sheet with an editable appendix for detailed spells and full backstory when applicable. The abilities page appears when the base sheet needs more space for those details. |
-| **Dynamic PDF** | Fillable Classic or Modern base, styled editable appendix with full spell descriptions, backstory, and editable slot trackers when applicable. |
-| **Custom Word** | Editable abilities appendix which can used to make your own layout changes. |
-| **Custom PDF** | Upload a third-party PDF character sheet for the skill to populate. |
+The Dynamic blank download gives each spell level its own page; the model's version places each level right after the previous one.
 
 Dynamic Template Preview:
-![Dynamic Template](docs/screenshots/dynamic_model_output.png)
-
-Classic exports include background and spellcasting pages when the character has applicable content or the player requests them. The blank Classic download includes all pages.
+![Dynamic Template](docs/screenshots/dynamic_model_output2.png)
 
 For a third-party layout, upload a PDF character sheet and request **Custom PDF**. The completed sheet is delivered as a PDF when possible.
+
 For Custom word templates you can either upload an example character sheet from a previous campaign or edit the generated character doc.
 
 ## Install in Claude
@@ -137,23 +133,20 @@ The Character Notes Markdown records the selected layout, file type, and base de
 
 After choosing a PDF layout, the skill saves a separate field JSON with mapped values and any sheet-sized summaries. The first PDF draft keeps unsupported fields blank and comes with an offer to help fill relevant gaps.
 
-
-
 You can edit them directly. The next generated update carries those edits forward, saves a numbered snapshot in the corresponding `drafts/` directory, and presents it for review before replacing an existing current copy.
 First-time outputs can be published directly. After publishing, Codex checks the current sheet, notes, and other available character files for consistency.
 
 Player and DM questions appear in chat. The skill tracks open questions in an internal `<character name> Character Feedback.md` file in the standalone character notes directory or the plugin session’s writable location. Ask for a Word copy if you want a downloadable document.
 
-Open `output/character_notes/<character name> Character Abilities.docx` to read or edit your abilities directly. 
-To revise an existing appendix using your notes, ask for the specific changes you want. 
+Open `output/character_notes/<character name> Character Abilities.docx` to read or edit your abilities directly.
+To revise an existing appendix using your notes, ask for the specific changes you want.
 
-For example, “Update the feats in my current Character Abilities document using the latest notes and keep the other sections as written.” 
+For example, “Update the feats in my current Character Abilities document using the latest notes and keep the other sections as written.”
 Ask to rebuild from the raw notes when you want a fresh draft and review it before approving replacement.
 
 Numbered PDF drafts use the version of the Character Abilities document they include. See the [extended character sheet workflow](.agents/skills/create-dnd-character-sheets/references/extended-character-sheet.md) for export and verification details.
 
 See [Codex skill discovery](https://learn.chatgpt.com/docs/build-skills) for details.
-
 
 ## PDF template regression tests
 
