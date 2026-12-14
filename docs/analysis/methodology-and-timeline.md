@@ -6,6 +6,11 @@ Evaluate whether information distributed across unstructured conversations could
 
 The experiment involved two separate conversation threads discussing the same underlying project.
 
+Note:
+This experiment was performed as part of an active software development project. 
+The timeline and methodology describe the process I went through to consolidate context from multiple context threads. 
+It is not some idealized experiment methodology. 
+
 ## 2. Source Conversations
 
 Two conversation threads provided the source material.
@@ -65,6 +70,11 @@ The roadmap was subsequently refined by the developer, who reorganized one item.
 
 ## 6. Observations from Implementation Review
 
+### Skill publishing step skipped
+
+The model skipped running the skill release script for all three versions of the code produced. This issue cannot be attributed to issues in the generated ROADMAP.md file. 
+Having a language model which is asked to update a custom skill forget to release that skill prior to commits is a pretty bad failure mode. 
+
 ### Implementation completeness
 
 - The v2 implementation appeared more like a patch release than the broader scope described by the roadmap.
@@ -101,6 +111,15 @@ The experiment produced distinct outcomes at different stages.
 The requirements documents are also adopted terminology from the research paper, which may have reduced their practical accessibility as standalone context-transfer artifacts.
 
 The quality of the consolidated roadmap should therefore be evaluated separately from the quality of the resulting implementations.
+
+### Automated Verification
+
+After all three versions of the code were generated, I attempted to have a model evaluate the code on all three branches to determine which was most inline with the actual the requirements.
+This test was almost a complete failure. It didn't find any of the gaps in requirements I listed in this report, and its check was almost entirely focused on automated tests passing, not requirement coverage. 
+
+The automated verification did find one issue with the code which is that none of the three branches had actually run the `release_skill.py` script before committing the code. 
+I am glad this was caught but a bit disturbed that it was an issue to begin with as previous sessions were successfully running that script prior to commits.
+It's possible my attempt to give each thread a fresh context interfered with the model's ability to remember that detail about my project release process. 
 
 ## 8. Future Update
 

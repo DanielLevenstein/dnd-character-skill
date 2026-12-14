@@ -8,66 +8,25 @@ AI-assisted implementation, and delivery validation\
 
 ## Summary of Findings
 
--   **Structured context transfer lost behavioral detail.** The v2
-    (*Offline Recurrence*-inspired) process produced requirements
-    documents and an implementation, but the implementation was largely
-    minor rewording of rules and missed the digital-versus-photocopy
-    document-provenance edge cases (Section 5.1).
--   **Critical requirements were missed in every version.** The v1
-    model postponed backing up uploaded files to the input folder to a
-    later release, and the v2 model ignored it entirely (Sections 5.2
-    and 7.0).
--   **Roadmap priorities were not followed.** "Protect sources in every
-    environment" and "Reconcile existing characters before progression"
-    were in the v2 ROADMAP, but the model implemented lower-priority
-    items instead (Section 7.0).
--   **Manual code review missed the roadmap gaps.** Review of the v1 and
-    v2 code focused on detailed diffs and did not catch the items
-    missing from the final ROADMAP (Section 7.0).
--   **Implementations diverged between environments.** Diff review found
-    large gaps in implementation details that were not apparent when v2
-    was first considered complete; this is not yet quantified
-    (Section 5.3).
--   **Delivery was not validated.** No agent ran the skill distribution
-    script before pushing, so users could have kept receiving the old
-    skill despite repository changes (Section 5.4).
--   **Recovery required human-directed reconciliation.** The developer
-    created v3 by reviewing v1 commits one at a time and selecting files
-    to port; v3 has not yet been reviewed or tested (Section 6).
+The [developer-reviewed methodology and timeline](methodology-and-timeline.md) is the primary account of the experiment. The [snapshot comparison](automated-verification.md) records what each committed version contained and which automated tests subsequently passed.
 
-These are qualitative observations from one project. They do not show
-that the *Offline Recurrence* mechanism itself is ineffective
-(Sections 8 and 9).
+- **The consolidated roadmap required one human priority change.** A third model combined two independently extracted requirements documents. The developer later reorganized milestones around branches.
+- **A transfer silently lost text.** Requirements v1 stopped halfway through a sentence in section 3.2. The complete extraction was recovered after Code v2. The cutoff occurred when transferring the document between sessions.
+- **Code v2 delivered less than the roadmap specified.** It improved editable fields and gave some guidance on conflicting records. It lacked v1’s verified upload helper and detailed handwritten review procedure. Both priorities were visible before implementation.
+- **Manual review guided Code v3.** The developer selected changes to carry forward. All 56 automated tests passed on the v3 snapshot. Live character updates and installed-package verification remained open.
+- **The release process missed an explicit requirement.** The developer reported that agents skipped the distribution script before pushing. All four tracked ZIPs were identical and lacked the new helpers.
 
 ## 1. Executive Summary
 
-This experiment began as an investigation into whether an LLM could use
-an offline context-consolidation process inspired by the *Offline
-Recurrence* paper to preserve useful knowledge from a large body of
-project context.
+The experiment asked whether an AI assistant could consolidate decisions scattered across D&D Character Creator conversations and use them to continue development. The developer found the resulting roadmap useful. The main discrepancy emerged between what the roadmap prioritized and what the coding agent delivered.
 
-The source material came from the D&D Character Creator project, whose
-requirements and development history were distributed across multiple
-conversations and working environments.
+For example, the plan required safeguarding original uploads and checking handwritten changes before levelling a character. Code v2 improved HP and currency fields while leaving both safeguards incomplete. A partial document transfer cannot explain those two omissions because both priorities survived in the roadmap.
 
-The experiment produced several versions of the requirements and
-implementation. Reviewing the resulting diffs revealed that the main
-challenge was not simply whether a model could produce a compact or
-structured requirements document. Important behavioral edge cases and
-operational requirements were not consistently carried into the
-generated requirements or implementation. The review also exposed a
-release-process failure: the agents involved had not run the skill
-distribution script before pushing changes, meaning the distributed
-skill could remain outdated even when repository changes had been made.
-
-The findings below distinguish observed events from interpretations and
-items that still require verification. They do not establish that the
-paper's mechanism itself is ineffective; they document what happened in
-this particular project experiment.
+This is a qualitative study of one development workflow inspired by *Offline Recurrence*. The original conversations were never systematically scored against the extractions. The experiment cannot quantify retention or isolate the effect of the paper’s mechanism.
 
 ## 2. Experiment Objective and Scope
 
-The initial assignment asked participants to:
+The initial assignment proposed the following sequence. The project record does not establish that context eviction or a scored multi-hop evaluation took place.
 
 1.  Select a large, noisy artifact as the full context.
 2.  Run multiple iterative consolidation passes.
@@ -97,21 +56,23 @@ avoid conflating the two lineages.
 
 | Version | Approach | Description |
 | --- | --- | --- |
-| **v0** | Original baseline | The original patch fix was pushed to `main`. This version was based on the original rules in the skill. |
-| **v1** | Screenshot-based context transfer | Claude generated an implementation without human review. Context was transferred primarily by posting screenshots of ChatGPT conversations into Claude. The developer selected which portions of the conversation to transfer, providing some oversight. |
-| **v2** | *Offline Recurrence*-inspired context transfer | Codex used a document-based adaptation of ideas from *Offline Recurrence*. The model generated requirements documents, and an initial implementation was made from the v2 requirements. |
-| **v3** | Human-directed change reconciliation | After reviewing diffs and identifying gaps, the developer created an experiment branch by going through commits on the v1 line individually and listing files that appeared appropriate to port over. |
+| **v0** | Emergency patch | The v0.2.2 patch applied project file rules in hosted chat and fresh folders. The original skill baseline used for Requirements v0 was v0.2.0. |
+| **v1** | Screenshot-based context transfer | Claude Code worked from project instructions and context that included developer-selected screenshots. Code v1 predates Requirements v1 and the roadmap. |
+| **v2** | Roadmap-guided implementation | Codex worked from the developer-edited, branch-based roadmap. The v2 starting tree contained a summary of v1 changes but did not inherit the v1 implementation. |
+| **v3** | Human-directed reconciliation | After reviewing the code, the developer identified changes to carry forward. The agent integrated selected safeguards into the v2 codebase. |
 
 ### 3.1 Requirements-document lineage
 
-The experiment also produced three requirements-document versions:
+The [reviewed timeline](methodology-and-timeline.md#3-requirements-documents) distinguishes four records. The requirements and implementation numbers have different meanings.
 
--   **Requirements v0:** Based on the original rules in the skill.
--   **Requirements v1:** Used screenshots from the original ChatGPT message thread for context transfer.
--   **Requirements v2:** Used a md file generated using the requirements-extraction-prompt.md with the full thread as context.
+| Record | Source and timing |
+|---|---|
+| [Requirements v0](../specs/requirements-extraction-v0.md) | Baseline reconstructed from the existing skill rules. |
+| [Requirements v1](../specs/requirements-extraction-v1.md) | Retrospective extraction from the Claude thread, which included screenshots from ChatGPT. |
+| [Requirements v2](../specs/requirements-extraction-v2.md) | The timeline identifies the original offline ChatGPT thread as the source of the second independent extraction. The repository file bearing this label is a priority review that also references earlier records. |
+| [Requirements v4](../specs/requirements-extraction-v4.md) | Complete text of the Claude extraction, saved after Code v2. It documents what was missing from the transferred v1 copy. |
 
-The initial implementation for the v2 experiment was based on the v2
-requirements.
+The saved v1 text matches the first 20,000 characters of the 38,820-character v4 file exactly. The developer reported pasting the full text. The receiving session saved a partial section 3.2 and none of sections 4–9. The cutoff is consistent with a message-size limit. The roadmap generator and Code v2 lacked the remainder of this particular input.
 
 ## 4. Context-Transfer Methods
 
@@ -132,13 +93,13 @@ relevant portions of the original conversation.
 In v2, the developer adapted ideas from *Offline Recurrence* into a
 document-based context-transfer workflow.
 
-The model generated requirements documents from the extracted context.
-An initial implementation was then created using the v2 requirements.
+The two source threads were processed independently. A third model compared the available Requirements v1 and v2 and produced a single roadmap ordered by priority. The developer changed one priority and later grouped milestones by branch.
 
-This introduced a more structured requirements-extraction stage.
-However, subsequent diff review revealed that important implementation
-details and edge cases were not fully represented in the resulting
-requirements and implementation.
+- [Roadmap v0](../changes/ROADMAP-v0.md) used priority-based milestones. Code v1 already existed, so there was no Roadmap v1.
+- [Roadmap v2](../changes/ROADMAP-v2.md) used branch-based milestones and guided Code v2.
+- [Roadmap v3](../changes/ROADMAP-v3.md) recorded updates following manual review.
+
+The developer identified a misunderstanding of the revised milestone structure during Code v2 generation. The experiment did not repeat the same task with only the headings changed, so the size of that effect is unknown.
 
 ## 5. Findings from Implementation Review
 
@@ -147,68 +108,33 @@ implementation. The developer then began reviewing the diff files and
 found substantial gaps in implementation details between the
 environments.
 
-The following findings emerged from that review.
+The following sections distinguish the developer’s review from subsequent checks of the committed branches.
 
 ### 5.1 Document provenance: digital versus photocopied character sheets
 
-**Observation:** The v2 implementation appeared to consist largely of
-minor rewording of rules. It did not handle the edge cases associated
-with document provenance between digital and photocopy character sheets.
+**Expected behavior.** A marked-up paper sheet may supply current facts while an older Word document supplies formatting. When the printed level and handwritten changes disagree, the player decides what is current. The agent should confirm whether the level-up already happened before applying any benefits.
 
-**Significance:** The distinction between digital documents and
-photocopies affects how the character-sheet workflow must interpret and
-handle its source material. A broad requirement to support character
-sheets is not sufficient if the provenance-specific behavior and edge
-cases are lost.
+**Snapshot evidence.** Code v2 explicitly distinguished facts, formatting examples and prior versions. It instructed the agent to resolve conflicting annotations and count each grant once. It also introduced a PDF tracker script and regression tests. Describing the implementation as minor wording changes understates that work.
 
-**Classification:** Requirements/behavioral-detail loss.
-
-**Still to verify:** The precise original requirement wording, the
-complete set of provenance edge cases, and the exact behavior missing
-from each implementation should be documented from the original
-conversation and code diffs.
+**Remaining gap.** The developer’s review found the digital-versus-paper cases incomplete. V2 lacked v1’s detailed procedure for inventorying handwriting, preserving ambiguous entries and confirming the current level. The [Gaston fixture](../../tests/fixtures/existing_sheets/character-level-up.md) and [review criteria](../../tests/fixtures/existing_sheets/Gaston-level-up.md) separate the simulated input from the expected response. Reading Markdown cannot verify recognition of handwriting in a photo.
 
 ### 5.2 Uploaded-file backups to the input directory
 
-**Observation:** Neither of the generated versions implemented the
-change requiring uploaded files to be backed up to the input directory
-for reference.
+The [player requirements](../specs/requirements-extraction-v1.md) call for an immutable backup before processing, with processing stopped if the backup fails. The reviewed timeline identifies incomplete coverage of this workflow. The committed versions differ.
 
-**Significance:** This is an operational file-handling requirement. Its
-omission means the generated implementations did not preserve all of the
-intended file-management behavior.
-
-**Classification:** Requirement omission / implementation gap.
-
-**Still to verify:** Confirm the exact intended backup timing,
-naming/versioning behavior, and handling of repeated uploads from the
-original requirement source. Do not infer these details from the
-omission alone.
+- **Code v1** included [store_upload](https://github.com/DanielLevenstein/dnd-character-skill/blob/f09b22b/.agents/skills/create-dnd-character-sheets/scripts/file_safety.py), instructions to use it before reading uploads and automated tests. The helper verified bytes, reused identical copies and preserved distinct same-name uploads. Its presence does not establish that every live session invoked it.
+- **Code v2** retained the older character-source location under `output/character_notes/sources/`. It lacked v1’s helper for verified storage under `input/uploads/`.
+- **Code v3** added attachment intake during initialization and automatic archiving for external sources in managed template and tracker workflows. The agent still has to supply all relevant attachments. Hosted backup failure and original-file preservation remain live acceptance checks.
 
 ### 5.3 Implementation details diverged between environments
 
-**Observation:** Reviewing the diffs revealed fairly large gaps in
-implementation details between the environments.
+The developer used separate starting trees. The [v1 change summary](../changes/changes-v1.md) was available to the v2 agent, but the underlying v1 implementation was absent. Code v1 included file safety and handwritten review. Code v2 introduced editable trackers and targeted document preservation. Code v3 combined selected behavior from both.
 
-**Significance:** The requirements extraction and context-transfer
-process did not, by themselves, ensure that all relevant implementation
-knowledge was preserved or reproduced.
+This difference supports the developer’s concern that a reader could mistake documented changes for locally available functionality. The evidence does not reveal whether the model made that assumption or how many implementation gaps it explains.
 
-**Classification:** Context-transfer and implementation-reconciliation
-gap.
+### 5.4 Experimental changes were missing from the release ZIP
 
-**Still to verify:** Identify the specific files, commits, and behaviors
-involved. The phrase "large gaps" is a summary of the developer's
-review, not yet a quantified comparison.
-
-### 5.4 Skill distribution script was not run
-
-**Observation:** None of the agents had run the skill distribution
-script before pushing their changes.
-
-**Consequence:** If the changes had been accepted without review, new
-users accessing the distributed skill would still have received the old
-version, regardless of changes made in the working repository.
+**Developer observation.** The [reviewed timeline](methodology-and-timeline.md#6-observations-from-implementation-review) reports that the agents had not run the distribution script before pushing their changes. The original v0.2.2 emergency patch already had a rebuilt ZIP. The missed rebuild concerns the subsequent experimental changes.
 
 **Significance.** The [original roadmap](../changes/ROADMAP-v0.md#release-verification) explicitly required a rebuild, installed-package P0 checks and inspection of distributed pages and blank downloads. That instruction remained separate from branch milestones and was never completed. This limits how much of the implementation failure can be attributed to branch naming.
 
@@ -218,45 +144,28 @@ version, regardless of changes made in the working repository.
 
 ## 6. v3: Human-Directed Reconciliation
 
-After discovering the implementation gaps, the developer created an
-experiment branch named v3.
+The developer reviewed v1 changes individually and selected files and behaviors to carry forward. The agent ported the selected work onto the v2 baseline and committed it as Code v3. The [v3 change record](../changes/changes-v3.md) documents the upload workflow, separate draft and accepted copies, and handwritten level-up scenario.
 
-The process was:
-
-1.  Review the commits on the v1 line one at a time.
-2.  Examine the changes made in each commit.
-3.  List the files that appeared appropriate to port over.
-4.  Use that review to guide selective porting into the v3 experiment
-    branch.
-
-This was a change in methodology. Rather than relying exclusively on a
-generated requirements document to reconstruct the implementation, the
-developer returned to the actual commit history and exercised direct
-control over which changes should be carried forward.
-
-**Current characterization:** v3 is a human-directed reconciliation
-effort. Its success should not be assumed until the ported changes have
-been reviewed and the resulting behavior tested.
+**Verification status.** The [source test record](automated-verification.md) reports 56 passing automated tests for Code v3. Subsequent review also identified limits. The helper selects the highest draft number without tracking rejection, and the caller must detect player edits before replacing an accepted copy. Live dialogue, photo recognition, actual player document preservation and verification of the installed release remain open.
 
 ## 7. Cross-Cutting Analysis
 
 The observations point to several distinct stages that should not be
 treated as interchangeable.
 
-| Stage | Question | Failure observed |
-| --- | --- | --- |
-| Context selection and transfer | Did the receiving model get the relevant source context? | v1 depended on developer-selected screenshots; v2 used a structured protocol but still lost details. |
-| Requirements reconstruction | Were the user's original requirements preserved? | Provenance edge cases and the input-directory backup requirement were absent from generated implementations. |
-| Implementation | Did the code implement the intended behavior? | Diff review exposed substantial implementation gaps between environments. |
-| Delivery | Did the distributed skill contain the new implementation? | The distribution script had not been run before pushes. |
+| Stage                        | Question | Failure observed |
+|------------------------------| --- | --- |
+| Automated verification       | Which implementation best matched the player’s requirements? | The reviewing model focused on passing tests and missed every documented requirements gap. It did flag the outdated release ZIP. |
+| Context selection and transfer | Did the receiving model get the intended material? | The Claude thread contained selected screenshots. The saved v1 extraction was truncated during a later transfer. |
+| Requirements reconstruction  | Did the roadmap preserve the priorities? | Two critical safeguards survived. The full set of original decisions was never scored systematically. |
+| Implementation               | Did the code deliver those priorities? | V2 left both safeguards incomplete while delivering lower-priority tracker work. |
+| Delivery                     | Did the tracked ZIP contain the new behavior? | All four snapshots contained the same ZIP. |
 
-### 7.0 Critical Requirements missed.
+### 7.0 Critical requirements left incomplete
 
-Several critical requirements completely missed in all version of the experiment.
+The [roadmap before Code v2](https://github.com/DanielLevenstein/dnd-character-skill/blob/d72cb9c/ROADMAP.md) already listed “Protect sources in every environment” and “Reconcile existing characters before progression” as P0. The v2 commit checked off HP and currency fields while leaving those P0 checks open. The developer reported that the initial diff review missed the priority discrepancy. Subsequent review prompted targeted recovery in v3.
 
-1. The request to back up uploaded files to the input folder was postponed to a later release by the v1 model and ignored completely by the v2 model.
-2. "Protect sources in every environment" and "Reconcile existing characters before progression" were both included in the v2 ROADMAP but ignored by the model during implementation in favor of lower priority items.
-3. The subsequent manual review of v1 and v2 code didn't catch the missed items from the final ROADMAP due to it being too focused on the detailed code diffs.
+The release checklist sat outside the branch milestones and remained incomplete as well. Branch grouping alone cannot account for every missed instruction.
 
 ### 7.1 Requirements are different from implementation
 
@@ -272,7 +181,7 @@ sufficient evidence that the requirements have been preserved.
 
 ### 7.2 Implementation is different from delivery
 
-The distribution-script finding demonstrates a separate failure mode.
+The unchanged ZIP demonstrates a separate failure mode.
 Even if an agent makes the intended repository changes, users may not
 receive those changes unless the required packaging or distribution
 process is completed and verified.
@@ -291,103 +200,30 @@ was considered complete.
 
 ## 8. Provisional Conclusions
 
-Based on the observations recorded so far:
-
-1.  **Structured context transfer did not guarantee complete
-    requirements preservation.** The v2 process produced requirements
-    documents and an implementation, but important behavioral details
-    were still missing.
-2.  **High-level summaries can conceal important edge cases.** The
-    digital-versus-photocopy provenance distinction illustrates how a
-    general feature description can fail to preserve operational
-    behavior.
-3.  **Some requirements were omitted from both generated
-    implementations.** The uploaded-file backup requirement is a
-    concrete example.
-4.  **Diff review exposed implementation divergence that was not
-    apparent at the original stopping point.**
-5.  **Delivery validation was independently neglected.** The agents did
-    not run the skill distribution script before pushing changes.
-6.  **Human-directed reconciliation became necessary.** The v3 branch
-    was created to selectively recover changes after commit-by-commit
-    review.
-
-These conclusions are limited to the observed versions and workflow.
-They do not establish that one context-transfer method is universally
-superior, or that the *Offline Recurrence* mechanism itself caused every
-omission.
+1. **The developer found the roadmap useful.** It required one priority adjustment. That judgment does not measure how much conversation detail survived.
+2. **The transfer lost part of a document.** The saved prefix can be compared with the recovered text. Attribution of individual code omissions to that cutoff requires separate evidence.
+3. **Implementation missed documented priorities.** Source protection and progression checks were present in the plan before Code v2.
+4. **Human review identified complementary work.** V3 recovered selected safeguards while retaining v2’s editing features. Live acceptance remains incomplete.
+5. **Delivery needed independent verification.** The tracked ZIP did not change across the four snapshots.
 
 ## 9. Limitations and Open Questions
 
-The following information is needed before making stronger comparative
-claims:
+Stronger comparisons would require the original conversations, exact prompts and model versions for each run, and a mapping from each player decision to the text each session actually received. The project has no common scored set of questions for all four versions. The source test suites also differ in scope, so their pass counts cannot rank transfer methods.
 
--   The exact prompts and model versions used for each requirements
-    extraction and implementation.
--   The full contents and diffs of requirements documents v0, v1, and
-    v2.
--   The exact source conversations used for each extraction.
--   A traceable mapping from each original requirement to its presence
-    or absence in each generated requirements document.
--   A file-by-file and behavior-by-behavior comparison of the v1, v2,
-    and v3 branches.
--   The exact provenance edge cases and expected behavior.
--   The exact input-directory backup requirement and its acceptance
-    criteria.
--   Whether v3 has passed functional tests.
--   Whether the distribution script has since been run and the resulting
-    distributed skill independently verified.
--   Whether the same final test questions and evaluation criteria were
-    used across versions.
-
-Until these details are recorded, comparisons should be described as
-qualitative observations rather than controlled measurements.
+The [reviewed methodology](methodology-and-timeline.md#7-interpretation-and-limitations) identifies another possible limitation. Terminology borrowed from the research paper may have made the requirements less accessible to a reader without the original context. The experiment did not measure that effect.
 
 ## 10. Recommended Follow-Up Validation
 
-The following are proposed next steps, not claims that the work has
-already been completed.
-
--   [ ] Preserve the original source conversations and generated
-    requirements documents.
--   [ ] Build a requirements traceability table linking original user
-    statements to requirements v0, v1, and v2.
--   [ ] Record the digital-document versus photocopy edge cases and
-    their expected behavior from the original source.
--   [ ] Record the uploaded-file backup requirement and its acceptance
-    criteria.
--   [ ] Review the v3 ported commits and files.
--   [ ] Test the relevant character-sheet workflows, including document
-    provenance and uploaded-file preservation.
--   [ ] Run the skill distribution script.
--   [ ] Inspect or test the distributed artifact to confirm that it
-    contains the intended changes.
--   [ ] Record test results, failures, and any remaining discrepancies.
+- [ ] Preserve the source conversations and prompts. Verify the length and final lines of each transfer.
+- [ ] Map original decisions to the available v1 and v2 inputs, the recovered v4 text, the roadmap and the behavior delivered. Record where each discrepancy first appears.
+- [ ] Replay the conflicting-document and upload-failure scenarios in hosted chat and a fresh installation. Check original bytes, rejected drafts, direct edits and approved filenames.
+- [ ] Compare the rendered player documents and repeat the new-character dialogue independently.
+- [ ] Rebuild the release and test the exact installed candidate against the [release checklist](automated-verification.md).
+- [ ] For Code v4, record remaining roadmap work, milestone structure, human interventions and functional results.
 
 ## 11. Overall Takeaway
 
-The experiment began as a test of whether a model could compress a large
-body of context into a small persistent representation and still answer
-questions about the original material.
-
-The development process revealed a broader practical challenge:
-preserving context is not just about retaining facts. The transferred
-knowledge must preserve the user's intent, behavioral edge cases,
-operational constraints, and the steps required to deliver the resulting
-software.
-
-In this project, the structured context-transfer process did not prevent
-important requirements and implementation details from being lost.
-Subsequent diff review exposed those gaps, and the developer created v3
-to reconcile changes through direct commit review. Separately, the
-failure to run the distribution script showed that even repository-level
-implementation changes do not guarantee that users receive an updated
-skill.
-
-The most defensible conclusion at this stage is that **context
-consolidation must be evaluated not only by what a model can recall, but
-also by whether the resulting requirements and actions preserve the
-original intent through implementation and delivery.**
+The roadmap retained two safeguards that the implementation left incomplete. The implementation later gained protections that the tracked download still lacked. A useful evaluation therefore follows each decision from the source conversation through the received document, implementation and installed release. That trace can distinguish a transfer failure from an implementation or delivery failure.
 
 ### Final Considerations
 
@@ -399,6 +235,6 @@ The original goal was to evaluate whether ideas from *Offline Recurrence* could 
 
 3. **Neither initial implementation included a human review step.** The developer selected screenshots for v1 and later compared the code diffs. Neither activity provided an opportunity to correct misunderstandings during generation. This limits how well the results represent a development workflow in which a developer reviews requirements and changes as work proceeds.
 
-4. **V2 had access to the v1 changelist.** Switching models left a shared source of context in the workspace. Codex could read descriptions of v1 changes even though the v2 starting branch did not inherit the v1 implementation. It may have treated those descriptions as evidence that safeguards already existed locally. The branch history establishes the discrepancy, but it cannot tell us whether the model made that assumption.
+4. **V2 had access to a summary of v1 changes.** Switching models left a shared source of context in the workspace. Codex could read descriptions of v1 changes even though the v2 starting branch did not inherit the v1 implementation. It may have treated those descriptions as evidence that safeguards already existed locally. The branch history establishes the discrepancy, but it cannot tell us whether the model made that assumption.
 
 A follow-up experiment could hold the model and starting commit constant, isolate each workspace, and vary only the transfer method. Score the recovered requirements and their priorities before generating code. Then evaluate the implementation against the same player scenarios and record which omissions a human review catches. This would help locate where intent was lost and which interventions recovered it.
