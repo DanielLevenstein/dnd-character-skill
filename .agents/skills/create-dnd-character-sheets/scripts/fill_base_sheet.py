@@ -10,7 +10,8 @@ import pymupdf as pdf
 
 from calculate_character_data import ABILITIES, GRIP_LABELS, SKILL_ABILITIES, attack_name
 from checkbox_appearances import apply_checkbox_appearances
-from file_safety import UnsafeWrite, check_new_output
+from citations import clean
+from file_safety import UnsafeWrite, check_new_output, source_for_draft, write_text
 from normalize_classic_fields import normalize, register_widgets
 from pdf_spell_names import bold_spell_lines, is_spell_name_field
 
@@ -47,13 +48,16 @@ def notes_companion(path, *, allow_legacy=False):
     return companion
 
 
-def load_notes(path, *, legacy=False):
+def load_notes(path, *, legacy=False, destination=None):
     """Read notes and their JSON companion. The notes are never checked for structure.
     ``legacy`` is accepted for older callers and has no effect."""
     path = Path(path)
-    note = path.read_text(encoding="utf-8")
+    note_source = source_for_draft(path, destination) if destination else path
+    note = note_source.read_text(encoding="utf-8")
     companion = notes_companion(path, allow_legacy=True)
     if companion.is_file():
+        if destination:
+            companion = source_for_draft(companion, destination)
         data = json.loads(companion.read_text(encoding="utf-8"))
     else:
         match = re.search(r"^```json[ \t]*\n(.*?)^```[ \t]*$", note, re.MULTILINE | re.DOTALL)
@@ -64,7 +68,7 @@ def load_notes(path, *, legacy=False):
         raise ValueError("Character data must include name, layout, and ac.")
     data["layout"] = normalize_layout(data["layout"])
     check_layout(data["layout"])
-    return data, note
+    return clean(data), clean(note)
 
 
 def normalize_layout(layout):
@@ -124,7 +128,7 @@ def sources(note, spells=None):
         title = source.split("(")[0].split(",")[0].strip().casefold()
         if not any(title in citation.casefold() for citation in citations):
             citations.append(source)
-    return list(dict.fromkeys(citations))
+    return list(dict.fromkeys(clean(citations)))
 
 
 def spell_entries(note):
@@ -513,6 +517,7 @@ def fill(base, values, destination, *, casting=False):
     unknown = values.keys() - field_names(base)
     if unknown:
         raise ValueError(f"Unknown {base} fields: {', '.join(sorted(unknown))}")
+    values = clean(values)
     destination = check_new_output(destination)
     destination.parent.mkdir(parents=True, exist_ok=True)
     with pdf.open(template) as doc, TemporaryDirectory(prefix=".base-sheet-", dir=destination.parent) as tmp:
@@ -587,7 +592,9 @@ def main():
             check_new_output(path)
     except UnsafeWrite as error:
         parser.error(str(error))
-    data, note = load_notes(args.notes)
+    if not outputs:
+        parser.error("Provide an output destination.")
+    data, note = load_notes(args.notes, destination=outputs[0])
     if args.field_template:
         if args.output or args.fields or args.supplement or args.missing_json or args.blank_json:
             parser.error("Use --field-template on its own to prepare the JSON.")
@@ -602,14 +609,14 @@ def main():
             parser.error("Choose a new PDF draft path.")
         try:
             values = read_field_draft(
-                args.fields, field_template(data, note), managed="calculation_inputs" in data,
+                source_for_draft(args.fields, args.output), field_template(data, note), managed="calculation_inputs" in data,
                 sourced_scores="ability_score_history" in data,
             )
             fill(base_for(data), values, args.output, casting=bool(data.get("casting")))
         except ValueError as error:
             parser.error(str(error))
         if args.blank_json:
-            args.blank_json.write_text(json.dumps(blank_fields(args.output, values), indent=2) + "\n",
+            write_text(args.blank_json, json.dumps(blank_fields(args.output, values), indent=2) + "\n",
                                        encoding="utf-8")
         return
     if args.blank_json:
@@ -619,13 +626,13 @@ def main():
         values.setdefault("hit_points_current", data["hp"])
     missing = missing_fields(data, note, values)
     if args.missing_json:
-        args.missing_json.write_text(json.dumps({"values": values, "missing": sorted(missing)}, indent=2) + "\n")
+        write_text(args.missing_json, json.dumps({"values": values, "missing": sorted(missing)}, indent=2) + "\n")
     if args.output is None:
         if not args.missing_json or args.supplement:
             parser.error("Provide an output PDF or use --missing-json to request a field plan.")
         return
     if args.supplement:
-        extra = json.loads(args.supplement.read_text())
+        extra = json.loads(source_for_draft(args.supplement, args.output).read_text())
         if not isinstance(extra, dict) or extra.keys() & values.keys():
             parser.error("Supplement must be an object containing only previously unfilled fields.")
         if "calculation_inputs" in data and any(is_calculated_widget(name) for name in extra):

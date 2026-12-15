@@ -46,7 +46,7 @@ def main() -> None:
     archive_name = f'{SKILL.name}.zip'
     with tempfile.TemporaryDirectory(prefix=".release-", dir=destination) as temp:
         staging = Path(temp)
-        templates_dir = staging / 'templates'
+        templates_dir = staging / 'output/draft/templates'
         subprocess.run([
             sys.executable, str(SKILL / 'scripts/generate_blank_sheets.py'),
             '--template', str(args.template.resolve()), '--output-dir', str(templates_dir),

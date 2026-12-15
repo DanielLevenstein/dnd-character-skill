@@ -9,7 +9,8 @@ from tempfile import NamedTemporaryFile
 
 import pymupdf as pdf
 
-from file_safety import check_new_output
+from citations import clean
+from file_safety import check_new_output, resume, source_for_draft, versions as numbered
 from review_inventory import inventory, large_text_review
 from calculate_character_data import CALCULATED_KEYS, calculate, calculate_ability_scores
 from fill_base_sheet import (
@@ -80,6 +81,8 @@ def save_draft(path, text):
 
 
 def save_notes_draft(path, text, data=None):
+    check_new_output(path, allow_existing=True)
+    text, data = clean(text), clean(data)
     if path.is_file() and path.read_bytes() != text.encode("utf-8"):
         raise ValueError(f"Draft already exists with different contents: {path}")
     if data is not None:
@@ -90,26 +93,31 @@ def save_notes_draft(path, text, data=None):
 
 def notes_revision_paths(seed, notes_dir, *, drafts=None):
     """Start from the current notes or latest draft and allocate the next snapshot."""
-    data, initial = load_notes(seed)
+    drafts = drafts if drafts is not None else notes_dir
+    check_new_output(drafts / ".probe")
+    data, initial = load_notes(seed, destination=drafts / ".probe")
     name = data["name"]
     if not isinstance(name, str) or not name.strip() or Path(name).name != name:
         raise ValueError("Character name must be usable as a filename.")
     stem = f"{name} Character Notes"
-    if drafts is None:
-        drafts = notes_dir
     drafts.mkdir(parents=True, exist_ok=True)
     pattern = re.compile(rf"{re.escape(stem)}_(\d+)\.md")
     versions = {int(match[1]): path for path in drafts.iterdir()
                 if (match := pattern.fullmatch(path.name)) and path.is_file()}
+    companions = numbered(notes_companion(drafts / f"{stem}.md"))
     if not versions:
-        versions[1] = drafts / f"{stem}_1.md"
-        save_notes_draft(versions[1], initial, data if notes_companion(seed, allow_legacy=True).is_file() else None)
-    latest = max(versions)
-    return versions[latest], drafts / f"{stem}_{latest + 1}.md"
+        first = companions[-1][0] + 1 if companions else 1
+        versions[first] = drafts / f"{stem}_{first}.md"
+        save_notes_draft(versions[first], initial, data if notes_companion(seed, allow_legacy=True).is_file() else None)
+    baseline = resume(drafts / f"{stem}.md")
+    if not baseline:
+        raise ValueError("No usable notes. Ask which record to resume.")
+    latest = max([*versions, *(number for number, _ in companions)])
+    return drafts / baseline.name, drafts / f"{stem}_{latest + 1}.md"
 
 
 def apply_review(source, destination, review, answers=None, sheet=None):
-    data, note = load_notes(source)
+    data, note = load_notes(source, destination=destination)
     if source.resolve() == destination.resolve():
         raise ValueError("Choose a new path for the revised notes.")
     check_new_output(destination, allow_existing=True)
@@ -269,6 +277,13 @@ def main():
     if bool(args.review) != bool(args.output):
         parser.error("Use --review and --output together.")
     try:
+        if args.output:
+            check_new_output(args.output)
+            args.review = source_for_draft(args.review, args.output)
+            if args.answers:
+                args.answers = source_for_draft(args.answers, args.output)
+            if args.sheet:
+                args.sheet = source_for_draft(args.sheet, args.output)
         answers = args.answers.read_text(encoding="utf-8") if args.answers else None
         if args.review:
             apply_review(args.source, args.output, json.loads(args.review.read_text(encoding="utf-8")), answers, args.sheet)

@@ -62,7 +62,7 @@ import re
 
 import pymupdf as pdf
 
-from file_safety import UnsafeWrite, check_new_output
+from file_safety import UnsafeWrite, check_new_output, save_pdf, source_for_draft
 from normalize_classic_fields import register_widgets
 from pdf_spell_names import bold_spell_lines, is_spell_name_field, keep_border, set_bold_field
 
@@ -701,6 +701,10 @@ def render(spec, base_pdf, output):
                          "Fancy layouts use the Fancy v4 fillable appendix, not this script.")
     if spec.get("base", "modern") not in ("classic", "modern"):
         raise ValueError(f'Unknown base {spec.get("base")!r}: use "classic" or "modern".')
+    from citations import clean
+    check_new_output(output)
+    spec = clean(spec)
+    base_pdf = source_for_draft(base_pdf, output)
     with pdf.open(base_pdf) as document:
         base_spells = {
             widget.field_value for page in document for widget in page.widgets()
@@ -717,7 +721,7 @@ def render(spec, base_pdf, output):
         Writer(document, spec).render()
         register_widgets(document)
         document.need_appearances(False)
-        document.save(output, garbage=2, deflate=True)
+        save_pdf(document, output)
 
 
 def main():
@@ -731,7 +735,7 @@ def main():
     except UnsafeWrite as error:
         parser.error(str(error))
     try:
-        render(json.loads(args.spec.read_text(encoding="utf-8")), args.base_pdf, args.output)
+        render(json.loads(source_for_draft(args.spec, args.output).read_text(encoding="utf-8")), args.base_pdf, args.output)
     except Overflow as error:
         parser.exit(2, f"{error}\n")
 

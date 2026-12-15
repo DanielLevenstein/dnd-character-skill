@@ -18,10 +18,11 @@ FIXTURES = fixtures_v1.ROOT / "tests/fixtures/character_notes/v0"
 
 def run(args, fixture, *, question_path=None):
     data, note = load_notes(fixture, legacy=True)  # v0 notes are historical and predate the template.
-    root = fixtures_v1.ROOT / "output/test"
+    root = fixtures_v1.ROOT / "output/draft/test"
     folder = root / "character_notes/v0"
     stem = fixtures_v1.safe_stem(f'{data["name"]}-Character-Sheet---{data["layout"]}')
-    with TemporaryDirectory() as temp:
+    folder.mkdir(parents=True, exist_ok=True)
+    with TemporaryDirectory(dir=folder) as temp:
         sheet = args.sheet
         if sheet is None:
             candidates = (root / "character_sheets/v0").glob(f"{stem}_*.pdf")
@@ -40,7 +41,8 @@ def run(args, fixture, *, question_path=None):
                  sheet, casting=bool(data.get("casting")))
             print(f"{fixture.stem}: using a seed-based base preview.", flush=True)
         targets, repairs = question_targets(sheet, fields, data.get("declined_pdf_fields", {}).get(data["layout"], {}))
-        path = question_path or folder / f'{data["name"]} Stage 5 Field Questions.md'
+        from file_safety import next_version
+        path = question_path or next_version(folder / f'{data["name"]} Stage 5 Field Questions.md')
         questions = default_questions(targets)
         save_questions(path, targets, questions, repairs, sheet)
         print(f"{len(targets)} questions, {len(repairs)} repairs: {path}", flush=True)

@@ -16,8 +16,8 @@ import pymupdf as pdf
 
 ROOT = Path(__file__).resolve().parents[1]
 FIXTURES = ROOT / "tests/fixtures/character_notes/v1"
-OUTPUT = ROOT / "output/test/character_sheets/v1"
-LOGS = ROOT / "output/test/logs/e2e_fixture_v1"
+OUTPUT = ROOT / "output/draft/test/character_sheets/v1"
+LOGS = ROOT / "output/draft/test/logs/e2e_fixture_v1"
 OLLAMA_URL = "http://127.0.0.1:11434"
 DEFAULT_MODEL = "qwen2.5:7b"
 sys.path.insert(0, str(ROOT / ".agents/skills/create-dnd-character-sheets/scripts"))

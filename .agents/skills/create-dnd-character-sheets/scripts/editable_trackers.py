@@ -92,4 +92,4 @@ if __name__ == "__main__":
     for arg in ("source", "plan", "destination"):
         parser.add_argument(arg, type=Path)
     args = parser.parse_args()
-    prepare(args.source, args.destination, json.loads(args.plan.read_text()))
+    prepare(args.source, args.destination, json.loads(source_for_draft(args.plan, args.destination).read_text()))

@@ -230,6 +230,9 @@ def bold_fancy_spells(source, output, extra_names=()):
     its own line at the start of its entry. Works with any field names, including continuation
     boxes. Returns the number of appendix fields updated.
     """
+    from file_safety import check_new_output, save_pdf, source_for_draft
+    check_new_output(output)
+    source = source_for_draft(source, output)
     with pdf.open(source) as document:
         names = {widget.field_value.strip() for page in document for widget in page.widgets()
                  if is_spell_name_field(widget.field_name) and widget.field_value}
@@ -257,7 +260,7 @@ def bold_fancy_spells(source, output, extra_names=()):
         if names and not updated:
             raise ValueError("No appendix field has a spell name on its own line. Pass names with --spell.")
         document.need_appearances(False)
-        document.save(output, garbage=2, deflate=True)
+        save_pdf(document, output)
     return updated
 
 

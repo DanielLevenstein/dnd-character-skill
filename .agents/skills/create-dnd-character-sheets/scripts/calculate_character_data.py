@@ -4,7 +4,7 @@ import argparse
 import json
 from pathlib import Path
 import re
-from tempfile import NamedTemporaryFile
+from citations import clean
 
 
 ABILITIES = "strength dexterity constitution intelligence wisdom charisma".split()
@@ -244,14 +244,13 @@ def main():
                         help="Set a confirmed base score by name. Repeat to apply a batch.")
     args = parser.parse_args()
     path = args.companion
-    from file_safety import UnsafeWrite, check_new_output
+    from file_safety import UnsafeWrite, check_new_output, source_for_draft
     try:
-        if args.output:
-            check_new_output(args.output)
-        else:
+        if not args.output:
             check_new_output(path, allow_existing=True)
-            if "output" in path.resolve().parts or re.search(r"_\d+$", path.stem):
-                parser.error("Use --output with a fresh path to preserve this version.")
+            parser.error("Use --output with a fresh path under output/draft/.")
+        check_new_output(args.output)
+        path = source_for_draft(path, args.output)
     except UnsafeWrite as error:
         parser.error(f"{error} Copy the companion to a new version in output/ and calculate there.")
     try:
@@ -272,21 +271,11 @@ def main():
                     raise ValueError(f"Unknown ability: {name}")
                 base[ABILITIES.index(name.lower())] = int(value)
             inputs = {**data, "ability_score_history": {**history, "base_scores": base}}
-        result = calculate(inputs)
-        if args.output:
-            args.output.parent.mkdir(parents=True, exist_ok=True)
-            with args.output.open("x", encoding="utf-8") as stream:
-                json.dump(result, stream, indent=2, ensure_ascii=False)
-                stream.write("\n")
-        elif data != result:
-            with NamedTemporaryFile(dir=path.parent, delete=False) as temporary:
-                candidate = Path(temporary.name)
-            try:
-                candidate.write_text(json.dumps(result, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
-                candidate.chmod(path.stat().st_mode & 0o777)
-                candidate.replace(path)
-            finally:
-                candidate.unlink(missing_ok=True)
+        result = calculate(clean(inputs))
+        args.output.parent.mkdir(parents=True, exist_ok=True)
+        with args.output.open("x", encoding="utf-8") as stream:
+            json.dump(result, stream, indent=2, ensure_ascii=False)
+            stream.write("\n")
         if args.base_score:
             changes = {key: value for key, value in result.items()
                        if key != "ability_score_history" and value != data.get(key)}

@@ -143,11 +143,11 @@ class FileSafetyTest(unittest.TestCase):
             file_safety.check_new_output(saved)
         self.assertFalse(saved.exists())
         command = [sys.executable, str(SCRIPTS / "file_safety.py"), "--root", str(self.root),
-                   "accept", str(draft), name, "--approved"]
+                   "accept", str(draft), name, "--approved", file_safety.review(draft, name, self.root)[0]]
         subprocess.run(command, check=True, capture_output=True)
         self.assertEqual(saved.read_bytes(), b"approved")
         self.assertEqual(file_safety.latest(draft), later)
-        file_safety.accept(later, name, self.root, approved=True)
+        file_safety.accept(later, name, self.root, approved=file_safety.review(later, name, self.root)[0])
         self.assertEqual(saved.read_bytes(), b"pending")
         self.assertEqual(draft.read_bytes(), b"approved")
         self.assertEqual(later.read_bytes(), b"pending")
@@ -163,6 +163,85 @@ class FileSafetyTest(unittest.TestCase):
                 source.write_bytes(b"original")
             with self.assertRaises(file_safety.UnsafeWrite):
                 file_safety.accept(source, name, self.root, approved=True)
+
+    def test_rejected_branch_and_player_edit(self):
+        file_safety.init()
+        base = Path("output/draft/Bo.md")
+        a = file_safety.next_version(base)
+        a.write_text("approved")
+        name = "Bo final.md"
+        first = file_safety.review(a, name)[0]
+        target = file_safety.accept(a, name, approved=first)
+        b = file_safety.new_version(a, base)
+        b.write_text("rejected")
+        file_safety.reject(b)
+        with self.assertRaises(ValueError):
+            file_safety.review(b, name)
+        c = file_safety.new_version(file_safety.resume(base), base)
+        self.assertEqual(c.name, "Bo_3.md")
+        self.assertEqual(c.read_text(), "approved")
+        c.write_text("approved + correction")
+        token = file_safety.review(c, name)[0]
+        self.assertEqual(target.read_text(), "approved")
+        target.write_text("player edit")
+        with self.assertRaisesRegex(ValueError, "Reconcile"):
+            file_safety.accept(c, name, approved=token)
+        with self.assertRaises(ValueError):
+            file_safety.resume(base)
+        self.assertEqual((self.root / "input/uploads" / name).read_text(), "player edit")
+        with self.assertRaises(ValueError):
+            file_safety.review(c, name, reconciled=True)
+        revised = file_safety.new_version(target, base)
+        revised.write_text("player edit + correction")
+        with self.assertRaises(ValueError):
+            file_safety.accept(revised, name, approved=token, reconciled=True)
+        self.assertEqual(target.read_text(), "player edit")
+        current = file_safety.review(revised, name, reconciled=True)[0]
+        file_safety.accept(revised, name, approved=current, reconciled=True)
+        self.assertEqual(target.read_bytes(), revised.read_bytes())
+        with self.assertRaises(ValueError):
+            file_safety.publication(revised, name, approved=first)
+        def offline(filename, data):
+            self.assertEqual(data, revised.read_bytes())
+            raise ConnectionError("offline")
+        with self.assertRaisesRegex(OSError, "Upload failed"):
+            file_safety.publication(revised, name, approved=current, upload=offline)
+        self.assertEqual(target.read_bytes(), revised.read_bytes())
+        self.assertEqual((a.read_text(), b.read_text()), ("approved", "rejected"))
+
+    def test_unrelated_target_changed_candidate_and_escape(self):
+        file_safety.init()
+        path = Path("output/draft/A_1.md")
+        path.write_text("A")
+        token = file_safety.review(path, "A.md")[0]
+        path.write_text("changed")
+        with self.assertRaises(ValueError):
+            file_safety.accept(path, "A.md", approved=token)
+        Path("output/A.md").write_text("unrelated")
+        with self.assertRaises(ValueError):
+            file_safety.review(path, "A.md", reconciled=True)
+        Path("output/draft/redirect").symlink_to(self.root)
+        for location in ("source", "backup/out", "backups/output/draft/old", "output/other/name", "output/draft/redirect/x",
+                         "output/draft/../file", "output/draft/backups/file"):
+            for allow in (True, False):
+                with self.assertRaises(ValueError, msg=location):
+                    file_safety.check_new_output(location, allow_existing=allow)
+        self.assertEqual(Path("output/A.md").read_text(), "unrelated")
+
+    def test_citations_in_new_and_updated_notes(self):
+        from citations import clean
+        self.assertEqual(clean("See page 2. Spell (Guide, pp. 11–13) 2d6."), "See page 2. Spell (Guide) 2d6.")
+        from revise_character_notes import save_notes_draft
+        from fill_base_sheet import load_notes, sources
+        file_safety.init()
+        for number in (1, 2):
+            path = Path(f"output/draft/character_notes/Bo_{number}.md")
+            save_notes_draft(path, "## Sources\n- Handbook (2024), pp. 21–23\n- Guide (page 8)\n",
+                             dict(name="Bo", layout="Default Modern", ac=14, reference="Guide, p. 30"))
+            data, note = load_notes(path)
+            self.assertEqual(data["reference"], "Guide")
+            self.assertEqual(sources(note), ["Handbook (2024)", "Guide"])
+            self.assertNotIn("21", path.read_text())
 
     def test_cli_stops_when_upload_is_missing(self):
         result = subprocess.run(

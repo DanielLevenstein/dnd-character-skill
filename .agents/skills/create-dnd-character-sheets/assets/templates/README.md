@@ -38,10 +38,10 @@ The model uses the latest version of each template unless the player asks for an
 
 ## Template versions for blank character sheets
 
-If Python can import `pymupdf`, run the [blank sheet generator](../../scripts/generate_blank_sheets.py) from the skill folder containing `SKILL.md`. Replace `OUTPUT_DIRECTORY` with the writable folder for the downloads.
+If Python can import `pymupdf`, run the [blank sheet generator](../../scripts/generate_blank_sheets.py) from the skill folder containing `SKILL.md`. Replace `WORKING_FOLDER/output/draft/templates/STAGING` with the writable folder for the downloads.
 
 ```sh
-python3 scripts/generate_blank_sheets.py --output-dir "OUTPUT_DIRECTORY"
+python3 scripts/generate_blank_sheets.py --output-dir "WORKING_FOLDER/output/draft/templates/STAGING"
 ```
 
 Deliver the requested files from that folder. If Python or PyMuPDF is unavailable, use the [manual assembly steps](#assemble-a-blank-sheet-without-the-script) below.

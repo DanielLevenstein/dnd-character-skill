@@ -14,7 +14,8 @@ class FixturePDFExports(unittest.TestCase):
     def setUp(self):
         temporary = TemporaryDirectory()
         self.addCleanup(temporary.cleanup)
-        self.root = Path(temporary.name)
+        self.root = Path(temporary.name) / "output/draft"
+        self.root.mkdir(parents=True)
 
     def render(self, slug):
         data, note = v1.load_notes(v1.FIXTURES / f"{slug}.md")
@@ -88,6 +89,16 @@ class FixturePDFExports(unittest.TestCase):
             path, _, _ = self.render(slug)
             with v1.pdf.open(path) as document:
                 self.assertIn(expected, " ".join(document[-1].get_text().split()), slug)
+
+    def test_citation_ranges_removed_from_rendered_appendix(self):
+        data, note = v1.load_notes(v1.FIXTURES / "wired-wizard.md")
+        note = note.replace("## Sources", "## Sources\n- Campaign Guide, pp. 40–43")
+        fields = v1.field_template(data, note)["fields"]
+        path = v1.render_pdf(data, note, {k:v for k,v in fields.items() if v is not None}, self.root)
+        with v1.pdf.open(path) as document:
+            text = " ".join(page.get_text() for page in document)
+            self.assertIn("Campaign Guide", text)
+            self.assertNotIn("pp. 40", text)
 
     def test_checkbox_appearances_follow_printed_shapes(self):
         for base, fields in (

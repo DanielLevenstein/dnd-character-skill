@@ -43,6 +43,9 @@ def render_hash(page: fitz.Page, *, annotations: bool = True) -> str:
 
 
 def rebuild(edition: str, appendix: Path, destination: Path, filename: str) -> Path:
+    from file_safety import check_new_output, source_for_draft
+    check_new_output(destination / filename)
+    appendix = source_for_draft(appendix, destination / filename)
     base_path = TEMPLATES / f'dnd-5e-{edition}-character-sheet-fillable.pdf'
     target = destination / filename
     with fitz.open(base_path) as base, fitz.open(appendix) as extra:
@@ -91,7 +94,8 @@ def rebuild(edition: str, appendix: Path, destination: Path, filename: str) -> P
                              if w.field_name in ('Appendix_FullBackstory', 'Dynamic_FullBackstory')]
                 assert len(backstory) == 1, 'Template must end with a Full Backstory field'
                 assert backstory[0].rect.width > result[-1].rect.width * .7, 'Backstory must be full width'
-            candidate.replace(target)
+            with target.open("xb") as stream:
+                stream.write(candidate.read_bytes())
     return target
 
 
@@ -113,7 +117,8 @@ def dynamic_appendix(edition: str, destination: Path) -> Path:
                         lambda m: m[1] + b'%.2f ' % ((widget.rect.width - width) / 2) + m[2],
                         pages.xref_stream(stream), count=1))
         repair_field_tree(pages)
-        pages.save(target, garbage=2, deflate=True)
+        from file_safety import save_pdf
+        save_pdf(pages, target)
     return target
 
 
@@ -125,7 +130,7 @@ def main() -> None:
     args = parser.parse_args()
     from file_safety import UnsafeWrite, check_new_output
     try:
-        check_new_output(args.output_dir / 'Classic-Default-Sheet.pdf', allow_existing=True)
+        check_new_output(args.output_dir / 'Classic-Default-Sheet.pdf')
     except UnsafeWrite as error:
         parser.error(str(error))
     destination = args.output_dir.resolve()

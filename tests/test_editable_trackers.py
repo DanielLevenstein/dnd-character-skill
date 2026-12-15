@@ -45,7 +45,7 @@ class TrackerTests(unittest.TestCase):
         values = dict(zip(HP + COINS, map(str, numbers)))
         for base in ("Classic", "Modern"):
             with self.subTest(base=base):
-                path = self.source.with_name(base + ".pdf")
+                path = self.source.parent / "output/draft" / (base + "_1.pdf")
                 data["layout"] = "Default " + base
                 projected = values_from_notes(data, "")
                 fixture.fill(base, {key: projected[key] for key in values}, path)
@@ -105,6 +105,8 @@ class TrackerTests(unittest.TestCase):
             prepare(self.source, self.output, plan)
 
     def test_reject_overlapping_boxes(self):
+        self.source = self.source.parent / "output/draft/base_1.pdf"
+        self.output = self.source.with_name("draft_1.pdf")
         fixture.fill("Modern", {}, self.source)
         with self.assertRaises(ValueError):
             prepare(self.source, self.output, {"fields": {k: {"rect":[1,1,15,15], "value":0}

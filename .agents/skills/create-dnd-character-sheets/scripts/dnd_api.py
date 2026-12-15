@@ -86,6 +86,9 @@ def slug(name: str) -> str:
 def fetch(path: str, cache: Path | None = None) -> dict:
     """GET API/path as JSON, using an optional on-disk cache."""
     cached = cache / EDITION / (path.strip("/").replace("?", "__") + ".json") if cache else None
+    if cached:
+        from file_safety import check_new_output
+        check_new_output(cached, allow_existing=True)
     if cached and cached.exists():
         return json.loads(cached.read_text(encoding="utf-8"))
     request = urllib.request.Request(f"{API}/{path.lstrip('/')}",
@@ -101,7 +104,6 @@ def fetch(path: str, cache: Path | None = None) -> dict:
     except (urllib.error.URLError, TimeoutError, OSError) as error:
         raise Unreachable(f"{API}/{path}: {error}") from None
     if cached:
-        from file_safety import check_new_output
         check_new_output(cached)
         cached.parent.mkdir(parents=True, exist_ok=True)
         with cached.open("x", encoding="utf-8") as stream:

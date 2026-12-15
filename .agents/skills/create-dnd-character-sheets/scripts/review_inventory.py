@@ -72,10 +72,10 @@ def large_text_review(sheet, field_draft):
 def save_large_text_review(sheet, field_draft, report, audit):
     import json
 
-    from file_safety import check_new_output
+    from file_safety import check_new_output, source_for_draft, write_text
     check_new_output(report)
     check_new_output(audit)
-    rows = large_text_review(sheet, field_draft)
+    rows = large_text_review(source_for_draft(sheet, report), field_draft)
     lines = ["# Large empty text fields", "", f"Reviewed every page of {sheet.name}.", ""]
     for row in rows:
         label = row["label"].replace("_", " ")
@@ -84,8 +84,8 @@ def save_large_text_review(sheet, field_draft, report, audit):
         lines.append("All multiline and paragraph-sized text fields contain text.")
     for path in (report, audit):
         path.parent.mkdir(parents=True, exist_ok=True)
-    report.write_text("\n".join(lines) + "\n", encoding="utf-8")
-    audit.write_text(json.dumps({"pdf": sheet.name, "large_empty_text_fields": rows},
+    write_text(report, "\n".join(lines) + "\n", encoding="utf-8")
+    write_text(audit, json.dumps({"pdf": sheet.name, "large_empty_text_fields": rows},
                                 indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
     return rows
 
@@ -99,5 +99,6 @@ if __name__ == "__main__":
     for arg in ("pdf", "fields", "report", "audit"):
         parser.add_argument(arg, type=Path)
     args = parser.parse_args()
-    rows = save_large_text_review(args.pdf, json.loads(args.fields.read_text()), args.report, args.audit)
+    from file_safety import source_for_draft
+    rows = save_large_text_review(args.pdf, json.loads(source_for_draft(args.fields, args.report).read_text()), args.report, args.audit)
     print(f"{len(rows)} large empty text fields: {args.report}")
