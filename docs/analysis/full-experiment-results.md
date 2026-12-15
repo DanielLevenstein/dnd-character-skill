@@ -116,13 +116,13 @@ The following sections distinguish the developer’s review from subsequent chec
 
 **Snapshot evidence.** Code v2 explicitly distinguished facts, formatting examples and prior versions. It instructed the agent to resolve conflicting annotations and count each grant once. It also introduced a PDF tracker script and regression tests. Describing the implementation as minor wording changes understates that work.
 
-**Remaining gap.** The developer’s review found the digital-versus-paper cases incomplete. V2 lacked v1’s detailed procedure for inventorying handwriting, preserving ambiguous entries and confirming the current level. The [Gaston fixture](../../tests/fixtures/existing_sheets/character-level-up.md) and [review criteria](../../tests/fixtures/existing_sheets/Gaston-level-up.md) separate the simulated input from the expected response. Reading Markdown cannot verify recognition of handwriting in a photo.
+**Remaining gap.** The developer’s review found the digital-versus-paper cases incomplete. V2 lacked v1’s detailed procedure for inventorying handwriting, preserving ambiguous entries, and confirming the current level. The [Gaston fixture](../../tests/fixtures/existing_sheets/character-level-up.md) and [review criteria](../../tests/fixtures/existing_sheets/Gaston-level-up.md) separate the simulated input from the expected response. Reading Markdown cannot verify recognition of handwriting in a photo.
 
 ### 5.2 Uploaded-file backups to the input directory
 
 The [player requirements](../specs/requirements-extraction-v1.md) call for an immutable backup before processing, with processing stopped if the backup fails. The reviewed timeline identifies incomplete coverage of this workflow. The committed versions differ.
 
-- **Code v1** included [store_upload](https://github.com/DanielLevenstein/dnd-character-skill/blob/f09b22b/.agents/skills/create-dnd-character-sheets/scripts/file_safety.py), instructions to use it before reading uploads and automated tests. The helper verified bytes, reused identical copies and preserved distinct same-name uploads. Its presence does not establish that every live session invoked it.
+- **Code v1** included store_upload() in file_safety.py (f09b22b), instructions to use it before reading uploads, and automated tests. The helper verified file contents, reused identical copies, and preserved distinct same-name uploads. Its presence does not establish that every live session invoked it.
 - **Code v2** retained the older character-source location under `output/character_notes/sources/`. It lacked v1’s helper for verified storage under `input/uploads/`.
 - **Code v3** added attachment intake during initialization and automatic archiving for external sources in managed template and tracker workflows. The agent still has to supply all relevant attachments. Hosted backup failure and original-file preservation remain live acceptance checks.
 
@@ -136,17 +136,17 @@ This difference supports the developer’s concern that a reader could mistake d
 
 **Developer observation.** The [reviewed timeline](methodology-and-timeline.md#6-observations-from-implementation-review) reports that the agents had not run the distribution script before pushing their changes. The original v0.2.2 emergency patch already had a rebuilt ZIP. The missed rebuild concerns the subsequent experimental changes.
 
-**Significance.** The [original roadmap](../changes/ROADMAP-v0.md#release-verification) explicitly required a rebuild, installed-package P0 checks and inspection of distributed pages and blank downloads. That instruction remained separate from branch milestones and was never completed. This limits how much of the implementation failure can be attributed to branch naming.
+**Significance.** The [original roadmap](../changes/ROADMAP-v0.md#release-verification) explicitly required a rebuild, installed-package P0 checks, and inspection of distributed pages and blank downloads. That instruction remained separate from branch milestones and was never completed. This limits how much of the implementation failure can be attributed to branch naming.
 
 **Delivery evidence.** The [archive comparison](automated-verification.md) confirmed that all four tracked ZIPs were identical. The v3 download lacked both new helpers. The checksum establishes what was distributed through Git. It cannot establish whether anyone ran a temporary local build.
 
-**Still open.** Run `python3 release_skill.py` to rebuild the skill ZIP and seven blank downloads. Install the rebuilt ZIP outside the checkout, replay the P0 scenarios and inspect the delivered files. Record the results against the candidate checksum.
+**Still open.** Run `python3 release_skill.py` to rebuild the skill ZIP and seven blank downloads. Install the rebuilt ZIP outside the checkout, replay the P0 scenarios, and inspect the delivered files. Record the results against the candidate checksum.
 
 ## 6. v3: Human-Directed Reconciliation
 
 The developer reviewed v1 changes individually and selected files and behaviors to carry forward. The agent ported the selected work onto the v2 baseline and committed it as Code v3. The [v3 change record](../changes/changes-v3.md) documents the upload workflow, separate draft and accepted copies, and handwritten level-up scenario.
 
-**Verification status.** The [source test record](automated-verification.md) reports 56 passing automated tests for Code v3. Subsequent review also identified limits. The helper selects the highest draft number without tracking rejection, and the caller must detect player edits before replacing an accepted copy. Live dialogue, photo recognition, actual player document preservation and verification of the installed release remain open.
+**Verification status.** The [source test record](automated-verification.md) reports 56 passing automated tests for Code v3. Subsequent review also identified limits. The helper selects the highest draft number without tracking rejection, and the caller must detect player edits before replacing an accepted copy. Live dialogue, photo recognition, actual player document preservation, and verification of the installed release remain open.
 
 ## 7. Cross-Cutting Analysis
 
@@ -208,22 +208,28 @@ was considered complete.
 
 ## 9. Limitations and Open Questions
 
-Stronger comparisons would require the original conversations, exact prompts and model versions for each run, and a mapping from each player decision to the text each session actually received. The project has no common scored set of questions for all four versions. The source test suites also differ in scope, so their pass counts cannot rank transfer methods.
+**Only one compression round was performed.** A second consolidation pass comparing the transferred document with the original extraction might have caught the 20,000-character cutoff before roadmap generation.
+
+Stronger comparisons would require the original conversations, exact prompts and model versions for each run, and a mapping from each player decision to the text each session actually received.
+The project has no set of scored questions for all four versions.
+The source test suites also differ in scope, so their pass counts cannot rank transfer methods.
 
 The [reviewed methodology](methodology-and-timeline.md#7-interpretation-and-limitations) identifies another possible limitation. Terminology borrowed from the research paper may have made the requirements less accessible to a reader without the original context. The experiment did not measure that effect.
 
 ## 10. Recommended Follow-Up Validation
 
 - [ ] Preserve the source conversations and prompts. Verify the length and final lines of each transfer.
-- [ ] Map original decisions to the available v1 and v2 inputs, the recovered v4 text, the roadmap and the behavior delivered. Record where each discrepancy first appears.
-- [ ] Replay the conflicting-document and upload-failure scenarios in hosted chat and a fresh installation. Check original bytes, rejected drafts, direct edits and approved filenames.
+- [ ] Map original decisions to the available v1 and v2 inputs, the recovered v4 text, the roadmap, and the behavior delivered. Record where each discrepancy first appears.
+- [ ] Replay the conflicting-document and upload-failure scenarios in hosted chat and a fresh installation. Check original bytes, rejected drafts, direct edits, and approved filenames.
 - [ ] Compare the rendered player documents and repeat the new-character dialogue independently.
 - [ ] Rebuild the release and test the exact installed candidate against the [release checklist](automated-verification.md).
-- [ ] For Code v4, record remaining roadmap work, milestone structure, human interventions and functional results.
+- [ ] For Code v4, record the remaining roadmap work, milestone structure, human interventions, and functional results.
 
 ## 11. Overall Takeaway
 
-The roadmap retained two safeguards that the implementation left incomplete. The implementation later gained protections that the tracked download still lacked. A useful evaluation therefore follows each decision from the source conversation through the received document, implementation and installed release. That trace can distinguish a transfer failure from an implementation or delivery failure.
+**Preserving a requirement during context consolidation does not guarantee that an agent will act on it.** The consolidated roadmap needed only one priority adjustment from the developer. Yet Code v2 left two documented P0 safeguards incomplete, automated review focused on passing tests and missed the requirements gaps, and the tracked ZIP never received the later fixes despite an explicit release checklist.
+
+Another consolidation round might have caught the truncated transfer. Its effect on these later failures is uncertain because the relevant instructions were already available. A follow-up experiment could hold the roadmap constant and track how each requirement influences implementation, review, and delivery.
 
 ### Final Considerations
 

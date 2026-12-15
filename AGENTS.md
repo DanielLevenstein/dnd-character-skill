@@ -2,8 +2,11 @@
 
 - Never create a commit without explicit user permission for that specific commit and its scope. This covers code, documentation, analysis, generated files, amendments and merge commits. A request to edit, test, build or analyze does not authorize a commit. Prior permission does not carry forward to later work.
 - Leave changes unstaged unless the user authorizes staging or committing them. Preserve existing staged work. Review the index before committing and exclude unrelated files, even if already staged. If the scope is unclear, ask before committing.
+- Before every commit, inspect the current repository for test runners, release scripts, CI workflows and tracked distribution files. Run `git ls-files | grep -Ei 'test|release|build|package|dist/|[.]github/workflows/'` and `git grep -nEi 'release_skill|run_.*tests|dist/' -- '*.md' '*.sh' '*.py' '*.yml' '*.yaml'`. Check `git status --short` for new files too. Read the relevant scripts to identify their inputs, outputs and required checks. Repeat this discovery in fresh sessions.
+- In `dnd-character-skill`, run `bash run_unit_tests.sh` and review `run_e2e_tests.sh` for applicable end-to-end checks. Record what ran and what remains unverified. Passing source tests alone cannot establish what players download.
 - Before every authorized commit, including documentation-only commits, run all project release scripts against the final changes. From the `dnd-character-skill` repository root, run `python3 release_skill.py` using the project environment. This also runs the blank-sheet generator. Rerun after any subsequent source changes.
 - Stop before committing if a release script fails or cannot run. Verify the generated ZIP contains the current skill and scripts, check all seven blank downloads, and review the release diff. Include generated changes only when authorized. Report any excluded release changes or verification failures.
+- Inspect `dist/create-dnd-character-sheets.zip` against the source files selected by `package_skill()` in `release_skill.py`. Compare archive contents with the source bytes and check that the six PDFs and one DOCX in `dist/templates/` open correctly. Review both `git diff -- dist/` and `git diff --cached -- dist/`. Confirm the proposed commit contains the verified distribution whenever packaged inputs change. If generated changes fall outside the approved scope, flag the mismatch before committing.
 - Review the final staged diff against the permission granted. Never push without explicit permission.
 
 # Project Description
@@ -22,6 +25,5 @@ Create a changelog for CHANGELOG.md summarizing previous work.
 - When finishing a section, check TODO.md for the next task.
 
 ## Consistency Skill
-- Use `$use-language-models-for-worldbuilding` for lore consistency checks before saving generated or rewritten character, place, session note, or knowledge graph summary content.
 - Use `$create-dnd-character-sheets` for validation of character sheet app
 - Use the skills under `docs/skills` to guide internal language model behavior. 

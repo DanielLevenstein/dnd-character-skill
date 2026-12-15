@@ -115,14 +115,6 @@ The skill guides you through the choices that shape your character. You can make
 This package includes a copy of Anthropic's PDF skill for filling character sheets and checking that the saved values render correctly.
 Formatting differences may occur between the PDF and Word versions of the same files, but the file text should be the same.
 
-`qmd` is optional. It can search indexed Markdown copies of campaign rules. The skill verifies relevant passages against the original source and can read source files directly when an index is unavailable.
-
-```sh
-brew install sqlite
-npm install @tobilu/qmd
-npx skills add tobi/qmd --skill qmd -a codex
-```
-
 ## Project inputs and outputs
 
 The same rules apply in Claude Code, Codex, Claude chat and ChatGPT. Paths are relative to the folder the skill runs in (in Claude chat, the session's output folder).
