@@ -125,7 +125,7 @@ The developer judged the structured requirements and consolidated roadmap more u
 
 ## Follow-up for Character Consistency v4
 
-The developer plans to retain the [active roadmap](../../ROADMAP.md), which again organizes work by priority, and address outstanding P0 and P1 requirements. Record which milestone structure was used, when a developer intervened, what changed after review, and which checks passed in the installed release.
+The developer plans to retain the [active roadmap](../../ROADMAP.md), which again organizes work by priority and addresses outstanding P0 and P1 requirements. Record which milestone structure was used, when a developer intervened, what changed after review, and which checks passed in the installed release.
 
 1. Verify each transfer against the source length and ending. Record the exact prompts, model versions, source documents and starting commit.
 2. Trace each player decision through the requirements, roadmap, code and delivered behavior. Score the requirements before inspecting the implementation.
@@ -133,3 +133,22 @@ The developer plans to retain the [active roadmap](../../ROADMAP.md), which agai
 4. Rebuild the distribution, install it outside the checkout and record the checksum and results for the package players can download.
 
 For a controlled comparison of transfer methods, keep the model, source material, starting code and evaluation scenarios fixed. Isolate the workspaces and vary only how the context is transferred. Track the corrections introduced by human review separately.
+
+## Conclusion
+
+The experiment tested whether a chain of AI models could carry a project from separate conversations through to delivered code. The results split at the point where planning turned into implementation.
+
+**Requirements consolidation: successful.** Two separate conversations were distilled into requirements documents.
+
+**Roadmap synthesis: remarkably successful.** A third model combined the requirements documents and produced a prioritized roadmap that needed only one human prioritization adjustment.
+
+**Implementation planning: problematic.** Changing from roadmap milestones to branch milestones broke the v2 code generator.
+
+**Implementation delivery: also problematic.** v2 did not deliver the planned scope, and the distribution step was missed.
+
+Overall, the models performed well at consolidating and prioritizing information, and the process broke down once the plan had to become code. The roadmap still carried the missed safeguards and the release checks. The failures came after planning: the plan's structure changed between stages, and an explicit release requirement was not carried through to delivery.
+
+### Takeaways
+
+- **Keep the milestone structure stable from roadmap to code generation.** The code generator should receive milestones in the same shape the roadmap defined them. Changing that structure between stages coincided with v2 missing higher-priority work.
+- **Verify release steps, not just list them.** Distribution was an explicit roadmap requirement and was still skipped. Make it a gating checklist item in the implementation plan, and confirm it against the installed package before the work is called done.
