@@ -1,4 +1,4 @@
-# Context consolidation experiment
+# Context Consolidation Experiment
 
 Could a coding agent pick up a D&D Character Creator project from a written summary of earlier conversations and preserve the player’s decisions?
 

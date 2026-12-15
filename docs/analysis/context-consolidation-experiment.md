@@ -1,19 +1,26 @@
-# Context consolidation experiment
+# Context Consolidation Experiment
 
 [Experiment summary](README.md) · [Original methodology and timeline](methodology-and-timeline.md) · [Detailed results](full-experiment-results.md) · [Release evidence](automated-verification.md)
 
-**Could another coding agent use a condensed record of two conversations to preserve the developer’s intent?** The D&D Character Creator experiment followed that question from requirements gathering through delivery. The most revealing result was a pair of safeguards that survived consolidation, appeared at the top of the roadmap, and still went unfinished during implementation.
+**Could another coding agent use a condensed record of two conversations to preserve the developer’s intent?** 
+
+The D&D Character Creator experiment followed that question from requirements gathering through delivery. 
+
+Several major issues were revealed during this experiment when it was asked to generate code from it's extracted requirements.
+
+1) None of the models present ran the release_skill.py script after implementing their code changes
+2) Several high-priority items in milestone 1 were missed in v2 of the code.
+3) Several requirements were cut off from v1 of the requirement extraction.
 
 ## Method and timeline
 
-The developer adapted an idea from [*Offline Recurrence*](https://arxiv.org/abs/2605.26099) by making several passes over conversation material and saving a compact written record for another session. The experiment evaluated this document-based workflow. It did not reproduce the paper’s model architecture or measure its performance.
+Drawing on [*Offline Recurrence*](https://arxiv.org/abs/2605.26099), the developer made several passes through the conversations and saved a shorter record for the next session. The experiment evaluated how well that written record carried decisions forward. It did not reproduce the paper’s architecture or measure model performance.
 
 ### What each session received
 
-The first thread was a Claude conversation containing screenshots the developer selected from an earlier ChatGPT conversation. The second was the original offline ChatGPT thread. The two extractions ran separately, but the screenshots meant the threads shared some evidence. The [extraction prompt](../specs/requirements-extraction-prompt.md) distinguishes explicit decisions, requirements, proposals and unresolved questions.
+The developer selected screenshots from an earlier ChatGPT conversation and shared them with Claude. One session extracted requirements from the resulting Claude conversation. Another used the original offline ChatGPT thread. The sessions ran separately, but the screenshots gave them some evidence in common. The [extraction prompt](../specs/requirements-extraction-prompt.md) asked each session to distinguish decisions and requirements from proposals and open questions.
 
-The numbers on requirements, roadmaps and code refer to different sequences. In particular, Code v1 already existed when Requirements v1 was extracted.
-
+The requirements, roadmaps, and code each have their own version history. For example, Claude Code had already built v1 when the developer extracted Requirements v1.
 
 | Record                                                    | Source and timing                                                                            | Role in the experiment                                                                                                                       |
 | --------------------------------------------------------- | -------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -22,17 +29,15 @@ The numbers on requirements, roadmaps and code refer to different sequences. In 
 | [Requirements v2](../specs/requirements-extraction-v2.md) | The methodology traces the second extraction to the original ChatGPT thread, before Code v2. | The saved file is a priority review that also cites v0, v1 and the incident analysis. It reflects more than the original conversation alone. |
 | [Requirements v4](../specs/requirements-extraction-v4.md) | Complete Claude extraction recovered after Code v2                                           | Restores the rest of section 3.2 through section 9 for later comparison. It was unavailable during the original roadmap and Code v2 work.    |
 
-
 ### What was lost in transit
 
-The developer pasted the complete Claude extraction into a local session. The saved v1 file ends mid-sentence in section 3.2 at exactly 20,000 characters. The cutoff went unnoticed until the developer compared the saved copy with the full text. Its length suggests a message-size limit. The evidence locates this loss between sessions, so an absent passage in the saved file cannot by itself establish that the extracting model omitted it.
+The developer pasted the full Claude extraction into a local session. Only after Code v2 was complete did the developer compare the saved v1 file with the original and discover that it stopped mid-sentence in section 3.2. The file contained exactly 20,000 characters, which suggests a message-size limit.
 
 The cutoff matters when interpreting missing details. It cannot explain the two priority failures below, because both requirements reached the roadmap.
 
 ### How the roadmap guided implementation
 
-A third model received the available v1 and v2 requirements and was asked to reconcile them into one roadmap ordered by importance. The developer reported changing only one priority. That assessment concerns the usefulness of the roadmap, not the percentage of original requirements recovered.
-
+A third model combined the available v1 and v2 requirements into a single roadmap and ranked the work by priority. The developer reported changing only one priority. That tells us how useful the developer found the ranking. Measuring how many decisions survived would require comparing the roadmap with each original conversation.
 
 | Stage                                              | What happened                                                                                                                                                                                       |
 | -------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -81,7 +86,7 @@ This is a separate failure to follow an explicit instruction through delivery. A
 
 ## Where latest code can still violate intent
 
-### 1. Approval protects a particular file and its contents
+### 1. Keep direct edits and exclude rejected changes
 
 A player approves A, rejects B, then edits A directly. The next request is a spelling correction. The player expects that correction to preserve their edit and leave B’s rejected choices out. C must get a fresh number.
 
@@ -125,30 +130,37 @@ The developer judged the structured requirements and consolidated roadmap more u
 
 ## Follow-up for Character Consistency v4
 
-The developer plans to retain the [active roadmap](../../ROADMAP.md), which again organizes work by priority and addresses outstanding P0 and P1 requirements. Record which milestone structure was used, when a developer intervened, what changed after review, and which checks passed in the installed release.
+The developer plans to keep the [active roadmap](../../ROADMAP.md), which once again groups outstanding P0 and P1 work by priority. For v4, record how milestones are organized, when the developer intervenes, what changes after review and which checks pass in the installed release.
 
-1. Verify each transfer against the source length and ending. Record the exact prompts, model versions, source documents and starting commit.
-2. Trace each player decision through the requirements, roadmap, code and delivered behavior. Score the requirements before inspecting the implementation.
-3. Combine automated checks with manual review of rejected drafts, failed backups, conflicting records, actual document rendering and fresh creation.
-4. Rebuild the distribution, install it outside the checkout and record the checksum and results for the package players can download.
+1. Verify each transfer against the source length and ending. Record the exact prompts, model versions, source documents, and starting commit.
+2. Trace each player decision through the requirements, roadmap, code, and delivered behavior. Score the requirements before inspecting the implementation.
+3. Combine automated checks with manual review of rejected drafts, failed backups, conflicting records, actual document rendering, and fresh creation.
+4. Rebuild the distribution, install it outside the checkout, and record the checksum and results for the package players can download.
 
-For a controlled comparison of transfer methods, keep the model, source material, starting code and evaluation scenarios fixed. Isolate the workspaces and vary only how the context is transferred. Track the corrections introduced by human review separately.
+For a controlled comparison of transfer methods, keep the model, source material, starting code, and evaluation scenarios fixed. Isolate the workspaces and vary only how the context is transferred. Track the corrections introduced by human review separately.
 
 ## Conclusion
 
-The experiment tested whether a chain of AI models could carry a project from separate conversations through to delivered code. The results split at the point where planning turned into implementation.
+This experiment followed one project through a pipeline of AI-assisted stages, from extracting context out of earlier conversations to releasing working code. The results split at the point where planning turned into implementation.
 
-**Requirements consolidation: successful.** Two separate conversations were distilled into requirements documents.
+| Stage | Observed outcome |
+|---|---|
+| Context extraction and transfer | Worked remarkably well. |
+| Requirements generation | Two separate conversations were distilled into requirements documents that preserved useful project knowledge. |
+| Roadmap synthesis | A third model combined the requirements and produced a surprisingly good prioritized roadmap that needed only one human prioritization adjustment. |
+| Implementation planning | Changing from roadmap milestones to branch milestones broke the v2 code generator. |
+| Code implementation | Significant omissions and structural misunderstandings. v2 did not deliver the planned scope. |
+| Verification | Failed to identify important implementation gaps. |
+| Release and distribution | Failed to execute the release script, so the distribution step was missed. |
 
-**Roadmap synthesis: remarkably successful.** A third model combined the requirements documents and produced a prioritized roadmap that needed only one human prioritization adjustment.
-
-**Implementation planning: problematic.** Changing from roadmap milestones to branch milestones broke the v2 code generator.
-
-**Implementation delivery: also problematic.** v2 did not deliver the planned scope, and the distribution step was missed.
-
-Overall, the models performed well at consolidating and prioritizing information, and the process broke down once the plan had to become code. The roadmap still carried the missed safeguards and the release checks. The failures came after planning: the plan's structure changed between stages, and an explicit release requirement was not carried through to delivery.
+The early stages were largely about understanding and organizing information, and the models handled them well. The later stages required the model to reliably act on that information, and that is where the process broke down. The model was better at understanding what needed to be done than at carrying it out.
 
 ### Takeaways
 
 - **Keep the milestone structure stable from roadmap to code generation.** The code generator should receive milestones in the same shape the roadmap defined them. Changing that structure between stages coincided with v2 missing higher-priority work.
-- **Verify release steps, not just list them.** Distribution was an explicit roadmap requirement and was still skipped. Make it a gating checklist item in the implementation plan, and confirm it against the installed package before the work is called done.
+- **Check delivered code against the planned scope explicitly.** In this project the verification stage did not catch the gaps on its own.
+- **Verify release steps, not just list them.** Running the release script and distribution were explicit roadmap requirements and were still skipped. Make them gating checklist items in the implementation plan, and confirm them against the installed package before the work is called done.
+
+### Limitations
+
+These results come from a single project. They should be read as a case study rather than a general finding about AI-assisted development.
