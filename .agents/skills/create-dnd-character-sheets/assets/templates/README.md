@@ -6,6 +6,7 @@ All template files in this folder and what each one is for. The repository relea
 |----------------------------|--------------------------------------------|-------------------------------------------------------------------------|---------------------------------------------------------|
 | Classic Default Sheet      | `dnd-5e-2014-character-sheet-fillable.pdf` | Base sheet for every Classic layout                                     | `Classic-Default-Sheet.pdf`                             |
 | Modern Default Sheet       | `dnd-5e-2024-character-sheet-fillable.pdf` | Base sheet for every Modern layout                                      | `Modern-Default-Sheet.pdf`                              |
+| Christmas Sheet | `Character Template Christmas v1.pdf` | Standalone three-page holiday sheet | `Character Template Christmas.pdf` |
 | Fancy appendix v4          | `Character Template Fancy.v4.pdf`          | Fancy exports                                                           | `Classic-Fancy-Sheet.pdf`, `Modern-Fancy-Sheet.pdf`     |
 | Fancy appendix v2          | `Character Template Fancy.v2.pdf`          | Old version, on request only                                            | None                                                    |
 | Dynamic appendix v2        | `Appendix Template Dynamic v2.pdf`         | Dynamic exports (flowing spell levels)                                  | None                                                    |
@@ -28,6 +29,7 @@ The model uses the latest version of each template unless the player asks for an
 |----------------------------------|--------------------------------------------|---------------------------------------------------------------------------------------|
 | Default Classic                  | `dnd-5e-2014-character-sheet-fillable.pdf` | None                                                                                  |
 | Default Modern                   | `dnd-5e-2024-character-sheet-fillable.pdf` | None                                                                                  |
+| Default Christmas | `Character Template Christmas v1.pdf` | None |
 | Fancy Classic / Fancy Modern     | 2014 / 2024 fillable                       | `Character Template Fancy` (latest)                                                   |
 | Dynamic Classic / Dynamic Modern | 2014 / 2024 fillable                       | `Appendix Template Dynamic` (latest)                                                  |
 | Extended PDF                     | 2014 / 2024 fillable                       | `Appendix Template Extended.docx` with `Appendix Template Extended.pdf` for formating |
@@ -54,6 +56,7 @@ Character Notes v1 is the Word layout prepared for players to fill in.
 |---------------------------------|--------------------------------------------|------------------------------------|
 | `Classic-Default-Sheet.pdf`     | `dnd-5e-2014-character-sheet-fillable.pdf` | None                               |
 | `Modern-Default-Sheet.pdf`      | `dnd-5e-2024-character-sheet-fillable.pdf` | None                               |
+| `Character Template Christmas.pdf` | `Character Template Christmas v1.pdf` | None |
 | `Classic-Fancy-Sheet.pdf`       | `dnd-5e-2014-character-sheet-fillable.pdf` | `Character Template Fancy.v4.pdf`  |
 | `Modern-Fancy-Sheet.pdf`        | `dnd-5e-2024-character-sheet-fillable.pdf` | `Character Template Fancy.v4.pdf`  |
 | `Classic-Dynamic-Sheet.pdf`     | `dnd-5e-2014-character-sheet-fillable.pdf` | `Appendix Template Dynamic v1.pdf` |
@@ -62,7 +65,7 @@ Character Notes v1 is the Word layout prepared for players to fill in.
 
 ### Assemble a blank sheet without the script
 
-1. Copy the source in the middle column to your output folder using the download filename. For Default PDFs and Word notes, that copy is the finished file.
+1. Copy the source in the middle column to your output folder using the download filename. For Default PDFs, Christmas and Word notes, that copy is the finished file.
 2. For Fancy and Dynamic, open the copied base in a PDF editor that preserves interactive form fields when inserting pages. Append every page of the listed appendix in order. Keep the background, abilities, spell and Full Backstory pages even when empty.
 3. For Dynamic, set each appendix field whose name ends in `_Base` to `Classic base layout` or `Modern base layout` to match the selected base. Center the subtitle and leave its field editable.
 4. Continue the appendix’s printed footer numbers from the last base page. Preserve the template’s artwork, labels and field defaults, and leave character entries blank.

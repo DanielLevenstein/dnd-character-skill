@@ -13,8 +13,8 @@ import pymupdf as pdf
 from release_skill import ROOT, SKILL, TEMPLATES, package_skill
 
 
-def verify(project):
-    archive = ROOT / "dist" / (SKILL.name + ".zip")
+def verify_files(project, dist):
+    archive = dist / (SKILL.name + ".zip")
     print(platform.platform(), sys.version, "PyMuPDF", pdf.__version__)
     print("SHA256", sha256(archive.read_bytes()).hexdigest())
     expected = project / "expected.zip"
@@ -27,11 +27,16 @@ def verify(project):
                 raise ValueError(f"Different packaged bytes for {name}")
         print("Verified members", len(actual.namelist()))
         actual.extractall(project / ".agents/skills")
-    folder = ROOT / "dist/templates"
+    folder = dist / "templates"
+    christmas = folder / "Character Template Christmas.pdf"
+    if christmas.read_bytes() != (TEMPLATES / "Character Template Christmas v1.pdf").read_bytes():
+        raise ValueError("Wrong Christmas template")
     counts = {"Classic": 3, "Modern": 2}
     for layout, extra in (("Default", 0), ("Fancy", 4), ("Dynamic", 6)):
-        for base, count in counts.items():
-            path = folder / f"{base}-{layout}-Sheet.pdf"
+        sheets = [(folder / f"{base}-{layout}-Sheet.pdf", count) for base, count in counts.items()]
+        if layout == "Default":
+            sheets.append((christmas, 3))
+        for path, count in sheets:
             with pdf.open(path) as doc:
                 if doc.is_repaired or len(doc) != count + extra:
                     raise ValueError(f"Check pages in {path}")
@@ -49,6 +54,10 @@ def verify(project):
             if name.endswith(".xml"):
                 ElementTree.fromstring(doc.read(name))
         print(word.name, "validated")
+
+
+def verify(project):
+    verify_files(project, ROOT / "dist")
     shutil.copytree(ROOT / "tests", project / "tests", ignore=shutil.ignore_patterns("__pycache__"))
     for args in (["-m", "unittest", "discover", "-s", "tests"], ["tests/e2e_fixture_questions.py"]):
         subprocess.run([sys.executable, *args], cwd=project, check=True)

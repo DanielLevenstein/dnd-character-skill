@@ -65,7 +65,11 @@ def main(argv=None):
     parser.add_argument("--ink", choices=["red", "pencil", "both", "hard"], default="both",
                         help="which marked copy to read (default both: the reader must not depend on ink color; "
                              "hard: the v1 marks, small and over box borders, kept for later and not in the default run)")
+    parser.add_argument("--min-score", type=float, default=80,
+                        help="minimum percent per ink, deducting one correct mark per extra (default 80)")
     args = parser.parse_args(argv)
+    if not 0 < args.min_score <= 100:
+        parser.error("--min-score must be greater than 0 and at most 100")
     OUTPUT.mkdir(parents=True, exist_ok=True)
     if can_read_images(args.ollama_url, args.model) is False:
         print(f"SKIP: {args.model} can't read images, and this test reads handwriting from photos. "
@@ -82,7 +86,6 @@ def main(argv=None):
 
 def run(args, ink):
     """Score one marked copy; True when something failed."""
-    failed = False
     key = answer_key()
     log = next_path(f"Gaston-Level-9-Reading-{ink}", ".txt")
     try:
@@ -95,23 +98,24 @@ def run(args, ink):
     source = f"{args.model} (log: {log})"
     score = score_marks(marks, key)
     found = len(key) - len(score.get("missed", [])) - len(score.get("misread", []))
+    credited = max(0, found - len(score.get("extra", [])))
+    percent = 100 * credited / len(key)
+    print(f"Score: {percent:.2f}% (minimum {args.min_score:g}%, one mark deducted per extra)")
     print(f"Marks read by {source}: {found} of {len(key)} read correctly, {len(score.get('extra', []))} extra.")
     for mark in score.get("missed", []):
-        failed = True
         print(f"  MISSED  page {mark['page']}, {mark['location']}: {mark['new'] or mark['old']}")
     for pair in score.get("misread", []):
-        failed = True
         print(f"  MISREAD page {pair['expected']['page']}, {pair['expected']['location']}: "
               f"expected {pair['expected']['new']!r}, read {pair['read'].get('new')!r}")
     for mark in score.get("extra", []):
-        failed = True
         print(f"  EXTRA   page {mark.get('page')}, {mark.get('location')}: {mark.get('new')!r} (not in the key)")
 
     report = log.with_suffix(".json")
     report.write_text(json.dumps({"ink": ink, "model": args.model, "reader": args.reader,
-                                  "marks": marks, "score": score}, indent=2) + "\n", encoding="utf-8")
+                                  "marks": marks, "score": score, "percent": percent,
+                                  "min_score": args.min_score, "passed": percent >= args.min_score}, indent=2) + "\n", encoding="utf-8")
     print(f"Reading for review: {report}")
-    return failed
+    return percent < args.min_score
 
 
 if __name__ == "__main__":

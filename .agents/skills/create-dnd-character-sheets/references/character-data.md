@@ -92,11 +92,13 @@ Use `null` for unassigned base scores or an unconfirmed list of increases. Use a
 
 ### Imported final ability scores
 
-When an imported sheet shows only final ability scores, record them in `scores` as the confirmed baseline and cite the sheet in the notes. A campaign-wide ability generation method can be recorded even if the character’s original allocation is unknown. Apply the point-buy budget when assigning base scores or auditing a verified breakdown.
+For a pre-level-up review, give each of the six abilities a row in the calculation section. Show the known base, each verified adjustment and its source, the recorded total, the recalculated total when possible, and the modifier. Ask what the player remembers about missing inputs. Label remaining gaps “unknown”. For example, if Dexterity is 16 and the player confirms an included +1 from a feat, record 16 (+3), the included feat and an unknown starting score. Do not infer a base of 15.
+
+When an imported sheet shows only final ability scores, use those values in `scores` for the draft and cite the sheet in the notes. They become the confirmed baseline when the player approves the current sheet. A campaign-wide ability generation method can be recorded even if the character’s original allocation is unknown. Apply the point-buy budget when assigning base scores or auditing a verified breakdown.
 
 For this import, omit `ability_score_history` from the JSON companion until the inputs needed to reproduce the scores are verified. A template history with null inputs makes the calculator treat the final scores as pending. Record any individually confirmed grants in the notes, and do not apply them again if the sheet already includes them. If a new grant is confirmed, apply it to the imported score and log the adjustment and its source in the notes.
 
-Ask for the original allocation only when the player requests a rebuild, an audit needs it, or the requested change depends on it. If a purported breakdown conflicts with the imported final scores or the campaign method, keep the final scores for the current revision and flag the discrepancy when relevant.
+Ask for the original allocation only when the player requests a rebuild, an audit needs it, or the requested change depends on it. If a purported breakdown conflicts with the imported final scores or the campaign method, preserve the recorded scores in the draft, show the conflicting calculation and ask the player which is correct before advancing.
 
 When a score needs clarification, start with the value shown and ask whether it already includes the named increase. During a point-buy review, ask which score the player wants to prioritize. If the confirmed allocation goes over budget, explain how many points need to move and let the player choose where they come from.
 

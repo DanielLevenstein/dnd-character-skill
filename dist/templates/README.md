@@ -4,6 +4,7 @@
 |-----------------------------------------------------------| ------------------------------------------------------------------------------------------------------------------------------- |
 | [Classic Default Sheet](Classic-Default-Sheet.pdf)        | 2014 fillable base sheet                                                                                                        |
 | [Modern Default Sheet](Modern-Default-Sheet.pdf)          | 2024 fillable base sheet                                                                                                        |
+| [Christmas Character Sheet](Character%20Template%20Christmas.pdf) | Three-page fillable holiday sheet |
 | [Classic Fancy Sheet](Classic-Fancy-Sheet.pdf)            | Classic sheet with a fillable Fancy appendix                                                                                    |
 | [Modern Fancy Sheet](Modern-Fancy-Sheet.pdf)              | Modern sheet with a fillable Fancy appendix                                                                                     |
 | [Classic Dynamic Sheet](Classic-Dynamic-Sheet.pdf)        | Classic sheet with a fillable Dynamic appendix: one page per spell level (Cantrips to Level 3) and a Backstory and Sources page |

@@ -1,5 +1,6 @@
 ## Commit permission and release checks
 
+- Releases flow only from the working source tree to `dist/`. Treat `dist/` as historical release output. You may inspect and compare releases for verification. Never copy, restore, or merge anything from `dist/` into working code, templates, or assets, or use it as a build input. Recover missing sources from source history or a source backup.
 - Never create a commit without explicit user permission for that specific commit and its scope. This covers code, documentation, analysis, generated files, amendments and merge commits. A request to edit, test, build or analyze does not authorize a commit. Prior permission does not carry forward to later work.
 - Leave changes unstaged unless the user authorizes staging or committing them. Preserve existing staged work. Review the index before committing and exclude unrelated files, even if already staged. If the scope is unclear, ask before committing.
 - Before every commit, inspect the current repository for test runners, release scripts, CI workflows and tracked distribution files. Run `git ls-files | grep -Ei 'test|release|build|package|dist/|[.]github/workflows/'` and `git grep -nEi 'release_skill|run_.*tests|dist/' -- '*.md' '*.sh' '*.py' '*.yml' '*.yaml'`. Check `git status --short` for new files too. Read the relevant scripts to identify their inputs, outputs and required checks. Repeat this discovery in fresh sessions.
@@ -27,3 +28,8 @@ Create a changelog for CHANGELOG.md summarizing previous work.
 ## Consistency Skill
 - Use `$create-dnd-character-sheets` for validation of character sheet app
 - Use the skills under `docs/skills` to guide internal language model behavior. 
+
+## Long-running and background commands
+- Before you start a script, test run or other command that runs in the background or takes more than about a minute, tell Daniel: what it is, the exact command, where its output or log goes, and roughly how long it should take.
+- While it runs, post progress updates at least every few minutes (for example the test's per-area or per-test lines), and report when it finishes, with the result.
+- If it hangs or you stop it, say so and why.

@@ -124,6 +124,24 @@ class LevelUpTests(unittest.TestCase):
                 self.assertIn(f"SKIPPED, Invalid {problem}", text)
                 self.assertIn("page 2 area 7/7", text)
 
+    def test_handwriting_threshold_per_ink_and_extra_penalty(self):
+        import e2e_handwriting as runner
+
+        key = answer_key()
+        partial = key[:-4]
+        extra = partial + [key[0]]
+        with TemporaryDirectory() as tmp, mock.patch.object(runner, "OUTPUT", Path(tmp)), \
+                mock.patch.object(runner, "can_read_images", return_value=True), \
+                mock.patch.object(runner, "read_marks_ollama",
+                                  side_effect=[partial, key, extra, partial, extra]):
+            self.assertEqual(runner.main(["--ink", "red"]), 0)
+            report = json.loads(next(Path(tmp).glob("*.json")).read_text())
+            self.assertTrue(report["passed"])
+            self.assertEqual(len(report["score"]["missed"]), 4)
+            self.assertEqual(runner.main([]), 1)  # Perfect red cannot offset pencil extras.
+            self.assertEqual(runner.main(["--ink", "red", "--min-score", "100"]), 1)
+            self.assertEqual(runner.main(["--ink", "red", "--min-score", "75"]), 0)
+
     def test_answer_key_scores_itself_perfectly(self):
         self.assertEqual(score_marks(answer_key(), answer_key()), {})
 

@@ -1,6 +1,6 @@
 # A marked sheet can already contain the requested level-up
 
-**Open for product design · 2026-12-16**
+**Design recorded, implementation and live verification open · 2026-12-16**
 
 Gaston’s printed sheet says level 8. The player has already written level 9, 75 HP and new abilities. If the player asks to level up, which changes describe the character today and which changes are they asking us to make?
 
@@ -14,15 +14,20 @@ Run `python3 tests/e2e_level_up.py` from the skill repository. It loads Gaston�
 
 Check the record and PDF for level 9, 75 current and maximum HP, 9d8 Hit Dice, two level 5 slots and no level 4 slots. Check Hold Monster, Contact Patron, Gift of the Depths and the replacement rope. Preserve the flask. Wisdom stays 12 and the Love Bites question stays pending. A rules lookup failure leaves the live result unverified.
 
-## Decisions for product review
+## Product decision
 
-- How should the player distinguish “record the level I already took” from “advance me another level”? Show the printed and observed levels together before offering progression.
-- Which updates can the player confirm together? Keep current HP, maximum HP and spent resources independent. Preserve the original wording and location of uncertain entries.
-- How should a corrected reading affect a previously approved draft? Identify the source version and show the proposed differences again before saving.
+Every level-up begins with a digital copy of the character as played today. This applies to uploaded digital files, printed sheets, photos and existing notes. The player approves that copy before the model starts advancement. The approved copy remains available separately from the proposed upgrade.
+
+1. Reconcile the sources into a numbered current sheet. Keep uncertain readings, spent resources and current HP distinct from maximum values. Check statistics against the current level and campaign rules.
+2. Fill the ability score calculation section from available evidence and the player's answers. Include it in Character Notes when the layout has no space. Identify missing history explicitly. A verified current total can stand even when its history is incomplete.
+3. Show conflicting values side by side. For example, “Your sheet shows Stealth +5. Dexterity +3 and proficiency +3 give +6. Is there another modifier, or should I use +6?” Recalculate affected fields and issue a revised copy after corrections.
+4. Deliver the current digital sheet and wait for explicit approval of that version. A fresh edit invalidates approval. Only then establish the target and begin a separate upgrade if needed. Approval of the current sheet does not approve the upgraded draft.
+
+For Gaston, if the player approves level 9 and asked to reach level 9, the task ends with the approved copy. If the request was simply “level me up,” ask whether level 10 is intended after approval.
 
 ## Acceptance for the player workflow
 
-1. Withhold changes until the player confirms the current state and target level. A recognition score cannot grant approval.
+1. Test clean digital and conflicting handwritten inputs. Deliver the current draft in both cases. Withhold advancement choices, calculations and changes until the player confirms the current state and target level. A recognition score cannot grant approval.
 2. Replay the same confirmed changes twice. The level stays 9, the features appear once and the rope is replaced once. An explicit request to advance again starts a separate review.
 3. Exercise partial confirmation, conflicts, rejected changes and an unavailable rules service. Preserve the prior sheet and unresolved questions. Show the source of each proposed change.
 4. Verify the accepted record and exported sheet agree. Record recognition, reconciliation, progression and export failures separately.

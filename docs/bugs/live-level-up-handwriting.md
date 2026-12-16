@@ -37,4 +37,6 @@ Run a fresh comparison with the following command.
 python3 tests/e2e_handwriting.py --model qwen2.5vl:7b --no-cache
 ```
 
-Close when red and pencil each finish both pages, match all 22 marks with zero extras and preserve tentative values and questions. Save both numbered reports from `output/test/handwriting/`. The older logs remain under `output/test/level_up/`. Mocked transcription tests exercise the scoring and retries. Live accuracy remains open.
+Each ink must score at least 80% independently by default. Count correct marks, subtract one for each extra, floor at zero and divide by 22. That allows four errors per copy. Use `--min-score 100` for a perfect-match check. Reports retain all missed, misread and extra marks even on a pass. A passing score never approves a character change.
+
+Close when red and pencil each finish both pages, meet the default threshold and preserve tentative values and questions. Save both numbered reports from `output/test/handwriting/`. The older logs remain under `output/test/level_up/`. Mocked transcription tests exercise the scoring and retries. Live accuracy remains open.

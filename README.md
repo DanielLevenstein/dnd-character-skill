@@ -15,6 +15,7 @@ Download and fill these templates directly.
 - **Classic Sheets:** PDF templates based on the default D&D character sheets.
   - [Classic Default Sheet](dist/templates/Classic-Default-Sheet.pdf)
   - [Modern Default Sheet](dist/templates/Modern-Default-Sheet.pdf)
+- [Christmas Character Sheet](dist/templates/Character%20Template%20Christmas.pdf) — A standalone three-page holiday sheet.
 - **Fancy appendix:** abilities, detailed spells when applicable, and a full backstory when supplied.
   - [Classic Fancy Sheet](dist/templates/Classic-Fancy-Sheet.pdf)
   - [Modern Fancy Sheet](dist/templates/Modern-Fancy-Sheet.pdf)
@@ -59,7 +60,7 @@ For Custom word templates you can either upload an example character sheet from 
 
 To generate just the blank downloads from an installed skill, run `python3 scripts/generate_blank_sheets.py --output-dir PATH` from the skill folder with PyMuPDF installed.
 
-To rebuild the upload ZIP and all seven blank templates from this checkout, install the dependencies with `python3 -m pip install -r requirements.txt`, then run `python3 release_skill.py`. The ZIP goes in `dist/` and the templates go in `dist/templates/`.
+To rebuild the upload ZIP and all eight blank templates from this checkout, install the dependencies with `python3 -m pip install -r requirements.txt`, then run `python3 release_skill.py`. The ZIP goes in `dist/` and the templates go in `dist/templates/`.
 
 ### Claude Code
 
