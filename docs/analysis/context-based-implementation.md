@@ -1,38 +1,146 @@
-# Context-Based Implementation: D&D Character Creator V4--V5
+# Context-Based Implementation: D&D Character Creator V1–V5
 
 **Project:** D&D Character Creator skill\
 **Repository:** `DanielLevenstein/dnd-character-skill`\
-**Coverage:** V4 and V5 implementation and testing\
+**Coverage:** V1–V5, with detailed findings for V1, V4 and V5\
 **Status:** Working record; update as final packaging and end-to-end
 testing are completed.
 
-**Related document:** `context-consolidation-experiment.md`
-
 ## Relationship to the Context-Consolidation Experiment
 
-This document is a continuation of the work recorded in
-`context-consolidation-experiment.md`. That document describes the earlier
-context-consolidation experiment and the implementation work leading
-through V3. The present document continues the project history by
-recording the subsequent V4 and V5 implementation, testing, and release
-findings.
+The [roadmap findings](roadmap-fragility-findings.md) trace how decisions
+from two conversations reached the implementation roadmap. This report
+examines what the coding agents implemented and what players received.
 
-Read the two documents together as a continuing account, rather than
-treating this V4–V5 record as a separate or independent experiment. The
-earlier document provides the context and preceding version history;
-this document focuses on what happened next.
+V2 and V3 are summarized briefly because of inconsistencies in the
+`ROADMAP.md` used for code generation. The [detailed experiment results](full-experiment-results.md)
+cover both versions.
 
 ## Purpose
 
-This document records implementation findings from V4 and V5. It
-distinguishes observed events from interpretations, unresolved
-questions, and recommendations. The repository diff and actual generated
-artifacts should take precedence over model-generated changelogs or
-explanations when establishing what changed.
+This project follows an incident response to a production bug in my D&D app where the application wasn't respecting it's own versioning rules in production.
 
-## 1. V4
+In this experiment a detailed prompt was used to extract project requirements from a raw text thread discussing the issue.
+Because there were multiple source threads during this incident and the original project did not have a clear specification, 3 different requirement documents were generated
 
-### 1.1 Scope and development approach
+## Requirements
+| Record                                                    | Source and timing                                                                            | Role in the experiment                                                                                                                       |
+|-----------------------------------------------------------|----------------------------------------------------------------------------------------------|----------------------------------------------------------------------------------------------------------------------------------------------|
+| [Requirements v0](../specs/requirements-extraction-v0.md) | Written skill rules from v0.2.0                                                              | Baseline for comparing existing behavior with player requests. The later emergency patch was v0.2.2.                                         |
+| [Requirements v1](../specs/requirements-extraction-v1.md) | Claude thread, after Code v1                                                                 | Retrospective account of the player’s decisions. Only part reached the receiving session.                                                    |
+| [Requirements v2](../specs/requirements-extraction-v2.md) | The methodology traces the second extraction to the original ChatGPT thread, before Code v2. | The saved file is a priority review that also cites v0, v1 and the incident analysis. It reflects more than the original conversation alone. |
+| [Requirements v4](../specs/requirements-extraction-v4.md) | Lost requirements from original v1 extraction                                                | Restores lost sections from v1 requirements due to context overflow.                                                                         |
+
+## How the V4 and V5 Roadmap Was Developed
+
+As the [roadmap fragility findings](roadmap-fragility-findings.md#how-the-roadmap-guided-implementation)
+explain, a third model compared the available V1 and V2 requirements
+from the Claude and ChatGPT conversations. It reconciled overlapping
+requests and ranked them in a single roadmap. The developer adjusted
+one priority.
+
+After the V3 review, the roadmap grouped outstanding work by priority
+again. V4 used that plan to address P0 (protect player work) and P1
+(preserve supported workflows). The [V4 roadmap](../roadmap/ROADMAP-v4.md)
+records which checks passed locally and which still needed live testing.
+
+V5 carried that plan forward. A follow-up conversation, developer review
+and test results refined the level-up workflow. For example, the earlier
+requirement to distinguish a draft from an approved sheet became a
+specific step before advancement. The player reviews and approves the
+current sheet before the model applies a level increase.
+
+## Branches
+
+| Branch Change                                                                                                         | Branch Generation Method                                                                                               |
+|-----------------------------------------------------------------------------------------------------------------------|------------------------------------------------------------------------------------------------------------------------|
+| **v0** — Applied file and versioning rules in chat and empty folders.                                                 | Claude made a minimal emergency patch to preserve the existing creation workflow.                                      |
+| **v1** — Protected original uploads and added instructions for reviewing handwritten changes.                         | Claude Code used project instructions and screenshots the developer selected from a ChatGPT conversation.              |
+| **v2** — Preserved custom layouts and made HP and currency fields independently editable.                             | Codex followed the developer-edited roadmap, which grouped milestones by branch.                                       |
+| **v3** — Combined V1 upload protection and handwritten review with V2 editing. Separated drafts from approved sheets. | The developer reviewed the earlier commits and selected which changes to carry forward.                                |
+| **v4** — Added code to reconcile transcribed handwritten notes with existing character data.                          | The developer provided initial input, then an automated Codex session worked through the P0 and P1 roadmap milestones. |
+| **v5** — Required verification, reconciliation and player approval of the current sheet before a level-up.            | A follow-up ChatGPT conversation, test results and developer review guided revisions to the level-up workflow.         |
+
+## 1. V1
+
+### 1.1 Context selected by the developer
+
+The developer selected screenshots from the ChatGPT conversation and
+shared them with Claude. Claude Code used those screenshots and the
+existing project instructions to implement V1. The developer chose
+what context to transfer but did not review the implementation as Claude
+generated it.
+
+The [experiment timeline](methodology-and-timeline.md) places Code V1
+before both the requirements extraction and the first roadmap. The
+later discovery that the saved extraction was incomplete therefore
+cannot explain decisions Claude made during V1.
+
+### 1.2 Preserving the player’s work
+
+The [V1 changes](../changes/changes-v1.md) protected uploaded originals
+and added checks against overwriting earlier files. The skill also
+instructed the model to review handwritten choices before advancing a
+character. For example, if the player had already recorded a level
+increase on paper, the model was to confirm the current level before
+applying another increase.
+
+### 1.3 A rejected draft could become the current character
+
+V1 saved numbered revisions together and treated the highest number as
+current. The player had asked to keep drafts separate from a single
+approved sheet. The earlier incident report had proposed changing that
+workflow, and a later summary described the original requirement as
+superseded. The developer had never approved that change.
+
+The [draft review](../bugs/experiment-v1-draft-versioning.md) illustrates
+the consequence. A player approves sheet A, rejects a proposed change in
+draft B, then asks for an unrelated correction. Starting from B would
+bring the rejected change back into the character. This was a walkthrough
+of the documented rule. A live session had yet to reproduce it.
+
+**Finding:** Revision numbers establish the order of edits. Only the
+player’s approval establishes which revision to resume.
+
+### 1.4 Source tests and template distribution
+
+The [verification record](automated-verification.md) reports 45 passing
+tests on the V1 branch. The source included a new file safety helper,
+six standalone pages and a revised Fancy template. The tracked downloads
+remained unchanged. The ZIP still contained the earlier chat patch and
+lacked the new helper.
+
+**Finding:** The source tests established what worked in the checkout.
+A player installing the tracked ZIP received an earlier implementation.
+
+## 2. V2
+
+V2 let players edit hit points and individual coin amounts without
+replacing their existing custom sheet layout.
+
+All 39 V2 source tests passed, but the agent skipped the distribution
+script (`release_skill.py`). A player who downloaded the ZIP still
+received the earlier chat patch without the new editable trackers.
+
+## 3. V3
+
+After reviewing the earlier commits, the developer selected which
+changes to carry forward. V3 combined V1’s upload protection and
+handwritten review with V2’s editing tools. Players could keep numbered
+drafts and approve a specific copy as their current sheet.
+
+The agent again skipped `release_skill.py`. All 56 V3 source tests
+passed, yet the ZIP was byte-for-byte identical to V0’s. It contained
+neither the file safety helper nor the editable tracker helper.
+
+The [automated verification report](automated-verification.md) caught
+the mismatch.
+The report was super week at it's intended purpose, which was to identify 
+which code version matched the requirements the best. 
+
+## 4. V4
+
+### 4.1 Scope and development approach
 
 V4 branched from V3 and was instructed to complete the P0 and P1 roadmap
 milestones. The roadmap did not accurately represent the intended
@@ -45,7 +153,7 @@ This separation was useful for the V4 analysis. The user does not
 consider maintaining it necessary for ongoing development, since human
 involvement remains part of the workflow.
 
-### 1.2 Unapproved change to the draft location
+### 4.2 Unapproved change to the draft location
 
 During V4, the model changed the character-sheet draft location without
 asking the user. This was potentially backward-incompatible for existing
@@ -66,7 +174,7 @@ suggestive to the user, but the commit history and diffs are
 authoritative. Record the formatting regression independently of
 uncertain attribution.
 
-### 1.3 Handwriting test: what it did and did not test
+### 4.3 Handwriting test: what it did and did not test
 
 The initial V4 handwriting test did not exercise the complete
 image-to-character-sheet workflow. It supplied text representing
@@ -88,15 +196,15 @@ establish robustness to arbitrary handwriting placement.
 exercises. A text-input test is not an end-to-end
 handwriting-recognition test.
 
-### Successful Template Distribution
+### 4.4 Successful template distribution
 
 In the last three releases the agent failed to run the distribution script before committing changes. 
 
 This time the distribution succeeded. 
 
-## 2. V5
+## 5. V5
 
-### 2.1 Overall character of the changes
+### 5.1 Overall character of the changes
 
 After reviewing the final diff on the manual commit, the user was
 impressed. Their assessment was that changes from V4 to V5 appeared to
@@ -107,12 +215,12 @@ V5 is best characterized, based on the current review, as test-driven
 refinement and targeted changes to the rules and workflow. Do not
 describe it as a broad product rewrite without further diff evidence.
 
-### Incomplete Template Distribution
+### 5.2 Incomplete template distribution
 
 A new character Christmas-themed sheet template was added during this update which was not included in the distribution folder of the project.
 This could have been human error a updating the `release_skill.sh` script wasn't included in the instructions for adding the new template. 
 
-### 2.2 Separate character validation from character level-up
+### 5.3 Separate character validation from character level-up
 
 The main architectural finding was that the rules needed to distinguish
 **character validation** from **character level-up processing** so the
@@ -134,7 +242,7 @@ This is a finding about the required separation in the rules. The exact
 scope of code-level architectural changes should be established from the
 V5 diff rather than inferred from the rules change.
 
-### 2.3 Unrealistic perfect-handwriting prerequisite
+### 5.4 Unrealistic perfect-handwriting prerequisite
 
 The level-up script had required a perfect handwriting score before it
 would run. The user considered this an unfair and unrealistic
@@ -151,7 +259,7 @@ That is a design recommendation. The exact current behavior after V5
 should be confirmed from the script and tests; this document does not
 assume that the prerequisite has already been removed.
 
-### 2.4 Handwriting recognition and preserving choices during level-up
+### 5.5 Handwriting recognition and preserving choices during level-up
 
 The handwriting-related tests are connected: both examine whether
 handwritten character changes are respected during level-up. They should
@@ -178,12 +286,12 @@ disregard existing character data or player choices, its impact may
 justify blocking release. The consequences and scope of the failure need
 assessment before deciding.
 
-## 3. Cross-Cutting Finding: Chat Reasoning Is Not Reliably Preserved in Artifacts
+## 6. Cross-Cutting Finding: Chat Reasoning Is Not Reliably Preserved in Artifacts
 
-Two separate V5 examples show a gap between what the model communicates
+The V3 verification report and the V5 skill show a gap between what the model communicates
 in chat and what it writes into persistent project artifacts.
 
-### 3.1 Validation-versus-level-up explanation
+### 6.1 Validation-versus-level-up explanation
 
 When the user raised the need to separate character validation from
 character level-up, the model generated a reasonable explanation in the
@@ -192,9 +300,9 @@ contained only a minimalist summary. The model could articulate the
 distinction conversationally but did not preserve the same level of
 explanation in the persistent instructions.
 
-### 3.2 Unreleased status in the automated validation report
+### 6.2 Unreleased status in the automated validation report
 
-The same pattern occurred in the initial automated validation report.
+The same pattern occurred in the initially automated validation report.
 The chat message prominently displayed a large red warning box
 indicating that the skill had not been released. The actual report
 mentioned the unreleased status only in passing. The report did not give
@@ -205,7 +313,7 @@ operationally important: a repository change, a successful test, a
 packaged artifact, and a published or distributed skill are separate
 states.
 
-### 3.3 Interpretation
+### 6.3 Interpretation
 
 Together, these examples support a specific finding:
 
@@ -231,7 +339,7 @@ model recognized the relevant distinction or risk. The observed failure
 was in preserving that understanding and its significance in the
 deliverable.
 
-### 3.4 Practical implication
+### 6.4 Practical implication
 
 Reviewing the chat response is not sufficient to validate the resulting
 skill or report. The persistent artifact needs to be reviewed against:
@@ -246,7 +354,7 @@ final file and ask whether the file preserves the substance, rationale,
 and priority---not merely whether it contains a brief mention of the
 topic.
 
-## 4. Human Oversight and Test Interpretation
+## 7. Human Oversight and Test Interpretation
 
 The V4 and V5 work illustrates why human review remains important even
 when a model can produce plausible explanations and code.
@@ -272,7 +380,7 @@ intervening in implementation, reviewing diffs, interpreting test
 evidence, and checking deliverable quality. These forms should not be
 collapsed into a binary label such as "human-assisted" or "autonomous."
 
-## 5. Current Release and Verification Questions
+## 8. Current Release and Verification Questions
 
 The following items remain open based on the information currently
 recorded.
@@ -302,46 +410,49 @@ recorded.
 A successful script execution alone is not proof that the correct files
 were packaged. The resulting ZIP and its contents need to be inspected.
 
-## 6. Provisional Conclusions
+## 9. Provisional Conclusions
 
 Based on the observations currently available:
 
-1.  **V4 exposed risks in roadmap fidelity and compatibility-sensitive
+1.  **V1 preserved files but could lose the player’s decision.** A
+    rejected draft could become the starting point for the next edit.
+    The later summary also treated an unapproved proposal as settled.
+2.  **V4 exposed risks in roadmap fidelity and compatibility-sensitive
     implementation.** The supplied roadmap did not accurately capture
     the intended scope, and the model changed an established draft
     location without approval.
-2.  **Test labels must accurately describe test coverage.** Feeding text
+3.  **Test labels must accurately describe test coverage.** Feeding text
     that represents handwriting does not demonstrate image-based
     handwriting recognition.
-3.  **Test fixtures can encourage overfitting.** Targeting red text was
+4.  **Test fixtures can encourage overfitting.** Targeting red text was
     specific to the fixture rather than a general
     handwriting-recognition strategy.
-4.  **V5's main contribution appears to be expanded test coverage and
+5.  **V5's main contribution appears to be expanded test coverage and
     targeted refinement.** The user's review of the final manual-commit
     diff did not suggest a major implementation rewrite.
-5.  **Character validation and level-up processing need distinct
+6.  **Character validation and level-up processing need distinct
     treatment in the rules.** They are related but separate
     responsibilities.
-6.  **Perfect handwriting recognition is an unreasonable prerequisite
+7.  **Perfect handwriting recognition is an unreasonable prerequisite
     for level-up processing.** Uncertainty should be handled explicitly;
     the current implementation status of that change needs verification.
-7.  **Handwriting recognition and field transfer do not prove that
+8.  **Handwriting recognition and field transfer do not prove that
     level-up choices are preserved.** The handwriting test is passing
     while the related level-up test remains failing.
-8.  **Conversational reasoning is not necessarily preserved in
+9.  **Conversational reasoning is not necessarily preserved in
     persistent artifacts.** In two reported examples, the chat response
     gave a fuller explanation or stronger warning than the skill or
     report itself.
-9.  **Artifact review is a separate validation activity.** A good chat
+10.  **Artifact review is a separate validation activity.** A good chat
     answer, a passing test, or a successful repository commit does not
     establish that the final skill, report, or distributed package is
     correct.
 
-These conclusions are specific to the observed V4--V5 work. They do not
+These conclusions are specific to the work observed in V1, V4 and V5. They do not
 establish that all model-generated artifacts will have these problems or
 that the same causes explain every issue.
 
-## 7. Working Principle for Future Implementation
+## 10. Working Principle for Future Implementation
 
 For future changes, evaluate the complete chain:
 
@@ -359,7 +470,7 @@ For future changes, evaluate the complete chain:
 7.  **End-to-end behavior:** Does the distributed product work in the
     intended workflow?
 
-The key lesson from V4 and V5 is that success at one stage does not
+The key lesson from V1, V4 and V5 is that success at one stage does not
 establish success at the next. In particular, a model's ability to
 explain a requirement in chat does not guarantee that it will preserve
 the requirement's substance and importance in the files that future

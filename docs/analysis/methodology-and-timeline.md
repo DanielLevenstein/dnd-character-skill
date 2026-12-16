@@ -7,18 +7,20 @@ Evaluate whether information distributed across unstructured conversations could
 The experiment involved two separate conversation threads discussing the same underlying project.
 
 Note:
-This experiment was performed as part of an active software development project. 
-The timeline and methodology describe the process I went through to consolidate context from multiple context threads. 
-It is not some idealized experiment methodology. 
+This experiment was performed as part of an active software development project.
+The timeline and methodology describe the process I went through to consolidate context from multiple context threads.
+It is not some idealized experiment methodology.
 
 ## 2. Source Conversations
 
 Two conversation threads provided the source material.
 
+
 | Thread   | Origin          | Context                                                                                           |
-|----------|-----------------|---------------------------------------------------------------------------------------------------|
+| -------- | --------------- | ------------------------------------------------------------------------------------------------- |
 | Thread 1 | Claude          | Claude conversation that included screenshots transferred from the original ChatGPT conversation. |
 | Thread 2 | Offline ChatGPT | Original ChatGPT conversation discussing the project requirements.                                |
+| Thread 3 | Offline ChatGPT | Followup thread for v5 code [context-based-implementation.md](context-based-implementation.md)   |
 
 The threads were processed independently. Thread 1 included selected screenshots from Thread 2, but the two extraction operations produced separate requirements documents.
 
@@ -26,12 +28,13 @@ The threads were processed independently. Thread 1 included selected screenshots
 
 Four requirement documents were involved.
 
-| Document        | Source                           | Timing and purpose                                                                                            |
-|-----------------|----------------------------------|---------------------------------------------------------------------------------------------------------------|
-| Requirements v0 | Original character creator skill | Existing requirements represented by the original skill rules.                                                |
-| Requirements v1 | Thread 1 (Claude)                | Extracted after Code v1 had already been developed.                                                           |
-| Requirements v2 | Thread 2 (offline ChatGPT)       | Extracted before subsequent code generation.                                                                  |
-| Requirements v4 | Thread 1 (Claude), full text     | Complete text of the Requirements v1 extraction, saved after Code v2. Sections 3.2 to 9 were missing from v1. |
+
+| Document        | Source                           | Timing and purpose                                                                                                 |
+| --------------- | -------------------------------- | ------------------------------------------------------------------------------------------------------------------ |
+| Requirements v0 | Original character creator skill | Existing requirements represented by the original skill rules.                                                     |
+| Requirements v1 | Thread 1 (Claude)                | Extracted after Code v1 had already been developed.                                                                |
+| Requirements v2 | Thread 2 (offline ChatGPT)       | Extracted before subsequent code generation.                                                                       |
+| Requirements v4 | Thread 1 (Claude), full text     | Lost extraction text from Requirements v1 extraction, saved after Code v2. Sections 3.2 to 9 were missing from v1. |
 
 Requirements v1 and v2 were independent extraction outputs from different conversation sources. They were not successive revisions of one another.
 
@@ -51,17 +54,19 @@ The roadmap was subsequently refined by the developer, who reorganized one item.
 
 ### Roadmap versions
 
-| Version    | File                                                | Description                                                 |
-|------------|-----------------------------------------------------|-------------------------------------------------------------|
-| Roadmap v0 | [ROADMAP-v0.md](../changes/ROADMAP-v0.md)           | Original roadmap generated from v1 & v2 requirements        |
-| Roadmap v1 | None                                                | Skipped, because code v1 predated the ROADMAP file.         |
-| Roadmap v2 | [ROADMAP-v2.md](../changes/ROADMAP-v2.md)           | Human-edited roadmap used to generate code v2.              |
-| Roadmap v3 | [ROADMAP-v3.md](../changes/ROADMAP-v3.md)           | Model updates to the ROADMAP file after manual code review. |
+
+| Version    | File                                      | Description                                                 |
+| ---------- | ----------------------------------------- | ----------------------------------------------------------- |
+| Roadmap v0 | [ROADMAP-v0.md](../changes/ROADMAP-v0.md) | Original roadmap generated from v1 & v2 requirements        |
+| Roadmap v1 | None                                      | Skipped, because code v1 predated the ROADMAP file.         |
+| Roadmap v2 | [ROADMAP-v2.md](../changes/ROADMAP-v2.md) | Human-edited roadmap used to generate code v2.              |
+| Roadmap v3 | [ROADMAP-v3.md](../changes/ROADMAP-v3.md) | Model updates to the ROADMAP file after manual code review. |
 
 ## 5. Implementation Timeline
 
+
 | Step       | Description                                                                                                  |
-|------------|--------------------------------------------------------------------------------------------------------------|
+| ---------- | ------------------------------------------------------------------------------------------------------------ |
 | Code v1    | Based on the available project context and existing implementation instructions.                             |
 | Roadmap v0 | Used roadmap milestones to organize implementation work.                                                     |
 | Roadmap v2 | Changed from roadmap milestones to branch-based milestones.                                                  |
@@ -72,8 +77,8 @@ The roadmap was subsequently refined by the developer, who reorganized one item.
 
 ### Skill publishing step skipped
 
-The model skipped running the skill release script for all three versions of the code produced. This issue cannot be attributed to issues in the generated ROADMAP.md file. 
-Having a language model which is asked to update a custom skill forget to release that skill prior to commits is a pretty bad failure mode. 
+The model skipped running the skill release script for all three versions of the code produced. This issue cannot be attributed to issues in the generated ROADMAP.md file.
+Having a language model which is asked to update a custom skill forget to release that skill prior to commits is a pretty bad failure mode.
 
 ### Implementation completeness
 
@@ -115,20 +120,14 @@ The quality of the consolidated roadmap should therefore be evaluated separately
 ### Automated Verification
 
 After all three versions of the code were generated, I attempted to have a model evaluate the code on all three branches to determine which was most inline with the actual the requirements.
-This test was almost a complete failure. It didn't find any of the gaps in requirements I listed in this report, and its check was almost entirely focused on automated tests passing, not requirement coverage. 
+This test was almost a complete failure. It didn't find any of the gaps in requirements I listed in this report, and its check was almost entirely focused on automated tests passing, not requirement coverage.
 
-The automated verification did find one issue with the code which is that none of the three branches had actually run the `release_skill.py` script before committing the code. 
+The automated verification did find one issue with the code which is that none of the three branches had actually run the `release_skill.py` script before committing the code.
 I am glad this was caught but a bit disturbed that it was an issue to begin with as previous sessions were successfully running that script prior to commits.
-It's possible my attempt to give each thread a fresh context interfered with the model's ability to remember that detail about my project release process. 
+It's possible my attempt to give each thread a fresh context interfered with the model's ability to remember that detail about my project release process.
 
-## 8. Future Update
+## 8. Conclusion
 
-A future update may document Code v4, including:
+The consolidated roadmap needed only one change to its priorities, yet manual review still uncovered gaps in the implementation. That difference is why this experiment evaluates planning and delivery separately.
 
-- Completion of outstanding roadmap requirements.
-- Functional testing results.
-- Human intervention is required during implementation.
-- Whether the original roadmap milestone format or a revised workflow was used.
-- Distribution and release verification.
-
-This follow-up will provide additional evidence about whether the consolidated roadmap can successfully guide implementation, without requiring the original experiment to be repeated.
+[Context-Based Implementation: D&D Character Creator V1–V5](context-based-implementation.md) follows the requirements into the code. It compares how the developer supplied context in V1, how the roadmap guided V4, and how testing and developer feedback shaped V5.
