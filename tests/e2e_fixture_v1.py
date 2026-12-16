@@ -1,4 +1,5 @@
 """Generate and validate model-assisted first-draft fixture PDFs with Ollama."""
+# e2e: needs-ollama
 
 import argparse
 import ipaddress
@@ -16,10 +17,10 @@ import pymupdf as pdf
 
 ROOT = Path(__file__).resolve().parents[1]
 FIXTURES = ROOT / "tests/fixtures/character_notes/v1"
-OUTPUT = ROOT / "output/draft/test/character_sheets/v1"
-LOGS = ROOT / "output/draft/test/logs/e2e_fixture_v1"
-OLLAMA_URL = "http://127.0.0.1:11434"
-DEFAULT_MODEL = "qwen2.5:7b"
+OUTPUT = ROOT / "output/test/character_sheets/v1"
+LOGS = ROOT / "output/test/logs/e2e_fixture_v1"
+OLLAMA_URL = os.environ.get("OLLAMA_URL", "http://127.0.0.1:11434")  # shared by every e2e test
+DEFAULT_MODEL = os.environ.get("OLLAMA_MODEL", "qwen2.5:7b")
 sys.path.insert(0, str(ROOT / ".agents/skills/create-dnd-character-sheets/scripts"))
 
 from fill_base_sheet import (
@@ -37,6 +38,7 @@ from fill_base_sheet import (
     weapon_attack_rows,
     weapon_lines,
 )
+from sheet_text import break_text, clean_sheet_text  # notes without internal notes, laid out in short lines
 from layout_appendix import MIN_SIZE, appendix_height, render as render_appendix
 from normalize_classic_fields import register_widgets
 from pdf_spell_names import bold_spell_lines, bold_spell_lines_rich, is_spell_name_field
@@ -430,6 +432,8 @@ def render_fancy(data, note, base, destination):
                     spells_column = re.fullmatch(
                         r"Appendix_(?:DetailedSpells|SpellContinuation)_(?:Left|Right)", widget.field_name
                     )
+                    if not spells_column and widget.field_flags & pdf.PDF_TX_FIELD_IS_MULTILINE:
+                        values[widget.field_name] = break_text(values[widget.field_name])
                     if widget.field_flags & pdf.PDF_TX_FIELD_IS_MULTILINE and values[widget.field_name]:
                         size = widget.text_fontsize
                         while size > MIN_SIZE and appendix_height(values[widget.field_name], size, widget.rect.width) > widget.rect.height:
@@ -613,7 +617,9 @@ def assert_populated_fields(path, template):
             stored = widget.field_value not in (None, "", "Off")
             if stored != value:
                 problems.append(f"{name}: expected {'checked' if value else 'unchecked'}")
-        elif str(widget.field_value or "") != str(value).translate(PLAIN):
+        elif " ".join(str(widget.field_value or "").split()) != " ".join(
+                str(clean_sheet_text(value)[0] if isinstance(value, str) else value).translate(PLAIN).split()):
+            # Same words; fill_base_sheet only adds line breaks (break_text).
             problems.append(f"{name}: expected {value!r}, found {widget.field_value!r}")
     if problems:
         raise ValueError("PDF fields don't match the fixture notes: " + "; ".join(problems))

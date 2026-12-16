@@ -35,7 +35,7 @@ When a player names an expansion book or option, use the name and edition to ide
 
 Use remembered details as search leads. If the needed mechanic is still unverified, ask only for the relevant rule detail, a short excerpt, or a DM ruling. Keep only the affected choices or values pending and continue with the rest of the character. Offer a verified alternative if it helps the player move forward, and use it only if they accept or delegate that choice.
 
-Keep enough provenance to check each choice and derived value. Summarize rules in your own words and cite the relevant location.
+Keep enough provenance to check each choice and derived value. Summarize rules in your own words and cite the relevant location. While asking the creation questions, a well-known option from an approved book, such as a 2024 Player's Handbook background, can be cited by book and option name without a lookup; save lookups for mechanics that are unknown or in doubt. This doesn't apply to spell text, which always comes from a source.
 
 ### Third-party options
 

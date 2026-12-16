@@ -10,6 +10,7 @@ from tempfile import NamedTemporaryFile
 import pymupdf as pdf
 
 from citations import clean
+from sheet_text import spaced_markdown
 from file_safety import check_new_output, resume, source_for_draft, versions as numbered
 from review_inventory import inventory, large_text_review
 from calculate_character_data import CALCULATED_KEYS, calculate, calculate_ability_scores
@@ -82,7 +83,7 @@ def save_draft(path, text):
 
 def save_notes_draft(path, text, data=None):
     check_new_output(path, allow_existing=True)
-    text, data = clean(text), clean(data)
+    text, data = spaced_markdown(clean(text)), clean(data)
     if path.is_file() and path.read_bytes() != text.encode("utf-8"):
         raise ValueError(f"Draft already exists with different contents: {path}")
     if data is not None:

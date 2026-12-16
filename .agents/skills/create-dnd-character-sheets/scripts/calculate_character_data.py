@@ -248,7 +248,7 @@ def main():
     try:
         if not args.output:
             check_new_output(path, allow_existing=True)
-            parser.error("Use --output with a fresh path under output/draft/.")
+            parser.error("Use --output with a fresh path under output/character_notes/drafts/.")
         check_new_output(args.output)
         path = source_for_draft(path, args.output)
     except UnsafeWrite as error:

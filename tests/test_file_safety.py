@@ -1,4 +1,4 @@
-"""Originals in input/ are never changed; generated files are new numbered files in output/draft/."""
+"""Originals in input/ are never changed; generated files are new numbered drafts in output/<kind>/drafts/."""
 
 import os
 from pathlib import Path
@@ -33,8 +33,8 @@ class FileSafetyTest(unittest.TestCase):
 
     def test_init_creates_input_and_output_in_an_empty_folder(self):
         file_safety.init(self.root)
-        for folder in ("input/uploads", "output/draft/character_notes/.json", "output/draft/character_sheets/.fields",
-                       "output/draft/templates"):
+        for folder in ("input/uploads", "output/character_notes/drafts/.json", "output/character_sheets/drafts/.fields",
+                       "output/templates"):
             self.assertTrue((self.root / folder).is_dir(), folder)
 
     def test_store_upload_keeps_bytes_and_never_overwrites(self):
@@ -63,7 +63,7 @@ class FileSafetyTest(unittest.TestCase):
 
     def test_external_template_is_stored_before_drafting(self):
         source = self.upload("Custom.docx", b"player template")
-        draft = file_safety.new_version(source, self.root / "output/draft/templates/Custom.docx")
+        draft = file_safety.new_version(source, self.root / "output/templates/Custom.docx")
         draft.write_bytes(b"edited")
         self.assertEqual((self.root / "input/uploads/Custom.docx").read_bytes(), b"player template")
         self.assertEqual(source.read_bytes(), b"player template")
@@ -82,7 +82,7 @@ class FileSafetyTest(unittest.TestCase):
                 file_safety.check_new_output(self.root / folder / "Bo Character Notes_2.md")
 
     def test_refuses_to_replace_an_existing_file(self):
-        target = self.root / "output/draft/character_sheets/Bo Character Sheet - Default Classic_1.pdf"
+        target = self.root / "output/character_sheets/drafts/Bo Character Sheet - Default Classic_1.pdf"
         target.parent.mkdir(parents=True)
         target.write_bytes(b"v1")
         with self.assertRaises(file_safety.UnsafeWrite):
@@ -93,10 +93,10 @@ class FileSafetyTest(unittest.TestCase):
         nested = Path(self.temp.name) / "input" / "campaign"
         (nested / "output").mkdir(parents=True)
         os.chdir(nested)
-        file_safety.check_new_output(nested / "output/draft/Bo Character Notes_1.md")
+        file_safety.check_new_output(nested / "output/character_notes/drafts/Bo Character Notes_1.md")
 
     def test_versions_count_up_and_latest_is_current(self):
-        notes = self.root / "output/draft/character_notes/Bo Character Notes.md"
+        notes = self.root / "output/character_notes/drafts/Bo Character Notes.md"
         notes.parent.mkdir(parents=True)
         self.assertEqual(file_safety.next_version(notes).name, "Bo Character Notes_1.md")
         for number in (1, 2, 10):
@@ -111,7 +111,7 @@ class FileSafetyTest(unittest.TestCase):
 
     def test_word_file_starts_as_a_copy_of_the_template(self):
         template = SCRIPTS.parent / "assets/templates/Character Notes Template v2.docx"
-        target = self.root / "output/draft/character_notes/Bo Character Abilities.docx"
+        target = self.root / "output/character_notes/drafts/Bo Character Abilities.docx"
         copy = file_safety.new_version(template, target)
         self.assertEqual(copy.name, "Bo Character Abilities_1.docx")
         self.assertEqual(copy.read_bytes(), template.read_bytes())
@@ -119,7 +119,7 @@ class FileSafetyTest(unittest.TestCase):
     def test_notes_use_highest_number_before_legacy_current(self):
         from unittest.mock import patch
         from revise_character_notes import notes_revision_paths
-        folder = self.root / "output/draft/character_notes"
+        folder = self.root / "output/character_notes/drafts"
         folder.mkdir(parents=True)
         legacy = folder / "Bo Character Notes.md"
         legacy.write_text("legacy")
@@ -131,12 +131,12 @@ class FileSafetyTest(unittest.TestCase):
 
     def test_accept_only_the_approved_draft_with_player_filename(self):
         file_safety.init(self.root)
-        draft = self.root / "output/draft/character_sheets/Bo_1.pdf"
+        draft = self.root / "output/character_sheets/drafts/Bo_1.pdf"
         draft.write_bytes(b"approved")
         later = draft.with_name("Bo_2.pdf")
         later.write_bytes(b"pending")
         name = "Bo - campaign sheet.pdf"
-        saved = self.root / "output" / name
+        saved = self.root / "output/character_sheets" / name
         with self.assertRaises(file_safety.UnsafeWrite):
             file_safety.accept(draft, name, self.root)
         with self.assertRaises(file_safety.UnsafeWrite):
@@ -154,7 +154,7 @@ class FileSafetyTest(unittest.TestCase):
 
     def test_accept_rejects_invalid_sources_and_destinations(self):
         file_safety.init(self.root)
-        draft = self.root / "output/draft/Sheet_1.pdf"
+        draft = self.root / "output/character_sheets/drafts/Sheet_1.pdf"
         draft.write_bytes(b"draft")
         for source, name in [(draft, "../outside.pdf"), (draft, "Sheet.docx"),
                              (self.root / "input/uploads/Sheet_1.pdf", "Sheet.pdf"),
@@ -166,7 +166,7 @@ class FileSafetyTest(unittest.TestCase):
 
     def test_rejected_branch_and_player_edit(self):
         file_safety.init()
-        base = Path("output/draft/Bo.md")
+        base = Path("output/character_notes/drafts/Bo.md")
         a = file_safety.next_version(base)
         a.write_text("approved")
         name = "Bo final.md"
@@ -211,22 +211,24 @@ class FileSafetyTest(unittest.TestCase):
 
     def test_unrelated_target_changed_candidate_and_escape(self):
         file_safety.init()
-        path = Path("output/draft/A_1.md")
+        path = Path("output/character_notes/drafts/A_1.md")
         path.write_text("A")
         token = file_safety.review(path, "A.md")[0]
         path.write_text("changed")
         with self.assertRaises(ValueError):
             file_safety.accept(path, "A.md", approved=token)
-        Path("output/A.md").write_text("unrelated")
+        Path("output/character_notes/A.md").write_text("unrelated")
         with self.assertRaises(ValueError):
             file_safety.review(path, "A.md", reconciled=True)
-        Path("output/draft/redirect").symlink_to(self.root)
-        for location in ("source", "backup/out", "backups/output/draft/old", "output/other/name", "output/draft/redirect/x",
-                         "output/draft/../file", "output/draft/backups/file"):
+        Path("output/character_notes/drafts/redirect").symlink_to(self.root)
+        for location in ("source", "backup/out", "backups/output/character_notes/drafts/old", "output/other/name",
+                         "output/character_notes/drafts/redirect/x", "output/character_notes/drafts/../file",
+                         "output/character_notes/drafts/backups/file", "output/character_sheets/Sheet.pdf",
+                         "output/character_notes/Bo.md", "output/Bo.md"):
             for allow in (True, False):
                 with self.assertRaises(ValueError, msg=location):
                     file_safety.check_new_output(location, allow_existing=allow)
-        self.assertEqual(Path("output/A.md").read_text(), "unrelated")
+        self.assertEqual(Path("output/character_notes/A.md").read_text(), "unrelated")
 
     def test_citations_in_new_and_updated_notes(self):
         from citations import clean
@@ -235,7 +237,7 @@ class FileSafetyTest(unittest.TestCase):
         from fill_base_sheet import load_notes, sources
         file_safety.init()
         for number in (1, 2):
-            path = Path(f"output/draft/character_notes/Bo_{number}.md")
+            path = Path(f"output/character_notes/drafts/Bo_{number}.md")
             save_notes_draft(path, "## Sources\n- Handbook (2024), pp. 21–23\n- Guide (page 8)\n",
                              dict(name="Bo", layout="Default Modern", ac=14, reference="Guide, p. 30"))
             data, note = load_notes(path)

@@ -45,7 +45,7 @@ class TrackerTests(unittest.TestCase):
         values = dict(zip(HP + COINS, map(str, numbers)))
         for base in ("Classic", "Modern"):
             with self.subTest(base=base):
-                path = self.source.parent / "output/draft" / (base + "_1.pdf")
+                path = self.source.parent / "output/character_sheets/drafts" / (base + "_1.pdf")
                 data["layout"] = "Default " + base
                 projected = values_from_notes(data, "")
                 fixture.fill(base, {key: projected[key] for key in values}, path)
@@ -74,7 +74,7 @@ class TrackerTests(unittest.TestCase):
                            "coins_gp": {"rect": [10,80,60,110], "value": 145},
                            "coins_sp": {"rect": [70,80,120,110], "value": 8},
                            "coins_cp": {"rect": [130,80,180,110], "value": 2}}}
-        self.output = self.source.parent / "output/draft/character_sheets/Custom_1.pdf"
+        self.output = self.source.parent / "output/character_sheets/drafts/Custom_1.pdf"
         self.output.parent.mkdir(parents=True)
         prepare(self.source, self.output, plan)
         stored = self.source.parent / "input/uploads" / self.source.name
@@ -105,7 +105,7 @@ class TrackerTests(unittest.TestCase):
             prepare(self.source, self.output, plan)
 
     def test_reject_overlapping_boxes(self):
-        self.source = self.source.parent / "output/draft/base_1.pdf"
+        self.source = self.source.parent / "output/character_sheets/drafts/base_1.pdf"
         self.output = self.source.with_name("draft_1.pdf")
         fixture.fill("Modern", {}, self.source)
         with self.assertRaises(ValueError):

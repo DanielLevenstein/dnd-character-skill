@@ -1,4 +1,4 @@
-"""Fill the renamed Classic and Modern form widgets from Character Notes Markdown."""
+"""Fill the renamed Classic, Modern and Christmas form widgets from Character Notes Markdown."""
 
 import argparse
 import json
@@ -14,13 +14,16 @@ from citations import clean
 from file_safety import UnsafeWrite, check_new_output, source_for_draft, write_text
 from normalize_classic_fields import normalize, register_widgets
 from pdf_spell_names import bold_spell_lines, is_spell_name_field
+from sheet_text import break_text, check_sheet, clean_values
 
 TEMPLATES = Path(__file__).resolve().parents[1] / "assets/templates"
 TEMPLATE_NAMES = {"Classic": "2014", "Modern": "2024"}
+# Bundled base designs that are not official sheets: base name -> template file.
+EXTRA_BASES = {"Christmas": "Character Template Christmas v1.pdf"}
 # Exact JSON `layout` values: appendix style first, then base design. Fancy (Fancy v4 appendix)
 # and Dynamic (layout_appendix.py on the Dynamic template) are different layouts.
 LAYOUTS = ("Default Classic", "Default Modern", "Extended", "Extended Classic", "Extended Modern",
-           "Fancy Classic", "Fancy Modern", "Dynamic Classic", "Dynamic Modern", "Custom")
+           "Fancy Classic", "Fancy Modern", "Dynamic Classic", "Dynamic Modern", "Default Christmas", "Custom")
 SKILLS = tuple(SKILL_ABILITIES)
 CORE = {"character_name", "species", "background", "armor_class", "hit_points_max", "hit_points_current",
         "speed", "initiative", "proficiency_bonus", "passive_perception",
@@ -172,13 +175,16 @@ def spell_entries(note):
                     spell_level = (
                         0 if level_match[1].casefold() == "cantrip" else int(level_match[1])
                     )
-                else:
+                elif line.strip():  # blank lines only space the Markdown; the sheet keeps the line breaks
                     rules_lines.append(line)
             rules = "\n".join(rules_lines).strip()
             if granted:
                 # Shown at the end of the spell's appendix entry, so players see where it came from.
                 rules += "\n" + "\n".join(f"Granted by: {source}" for source in granted)
             if not rules or "|" not in rules.splitlines()[0]:
+                # A spell whose text is still pending keeps its name on the sheet; it is never dropped.
+                if spell_level is not None and re.search(r"^\s*Text pending\b", rules, re.M | re.I):
+                    yield heading, spell_level, rules, source_lines
                 continue
             if spell_level is None:
                 raise ValueError(
@@ -207,7 +213,7 @@ def sheet_spell_order(spells, prepared=None, *, unprepared=True):
 def base_sheet_spells(data, note):
     """The spells a base page prints: Classic lists every spell with its prepared circle,
     Modern has no prepared marker and lists only cantrips and prepared spells."""
-    return sheet_spell_order(spell_entries(note), data.get("prepared"), unprepared=base_for(data) == "Classic")
+    return sheet_spell_order(spell_entries(note), data.get("prepared"), unprepared=base_for(data) in ("Classic", "Christmas"))
 
 
 CASTING_TIMES = ("Action", "Bonus Action", "Reaction", "1 minute", "10 minutes", "1 hour",
@@ -247,6 +253,8 @@ def weapon_lines(note):
 
 
 def template_path(base):
+    if base in EXTRA_BASES:
+        return TEMPLATES / EXTRA_BASES[base]
     return TEMPLATES / f"dnd-5e-{TEMPLATE_NAMES[base]}-character-sheet-fillable.pdf"
 
 
@@ -257,7 +265,10 @@ def field_names(base):
 
 
 def base_for(data):
-    return "Classic" if data["layout"].endswith("Classic") else "Modern"
+    for base in ("Classic", *EXTRA_BASES):
+        if data["layout"].endswith(base):
+            return base
+    return "Modern"
 
 
 WEAPON_DICE = r"\d+d\d+(?:\s*[+\-−]\s*\d+)?"
@@ -307,7 +318,9 @@ def weapon_attack_rows(attacks):
 
 def values_from_notes(data, note):
     """Project known values. Keys absent from the result stay available for enrichment."""
-    base = base_for(data)
+    sheet = base_for(data)
+    # The Christmas sheet shares the Classic spell rows and slot counters; christmas_values() adjusts the rest.
+    base = "Classic" if sheet == "Christmas" else sheet
     keys = {
         "name": "character_name", "species": "species", "bg": "background", "xp": "experience_points",
         "ac": "armor_class", "hp": "hit_points_max", "speed": "speed", "size": "size",
@@ -395,7 +408,8 @@ def values_from_notes(data, note):
             values.update({f"armor_training_{training}": index in data["armor"]
                            for index, training in enumerate(("shields", "light", "medium", "heavy"), 12)})
     attacks = list(weapon_attack_rows(data.get("attacks") or []))
-    rows = 3 if base == "Classic" else 6
+    rows = 3 if sheet == "Classic" else 6
+    shown_attacks = attacks[:rows]
     if base == "Modern" and len(attacks) > rows and any(
         row and isinstance(row[0], str) and row[0].endswith(tuple(GRIP_LABELS.values())) for row in attacks
     ):
@@ -454,9 +468,80 @@ def values_from_notes(data, note):
         )
         if values.get(key) is None and not guarded:
             values[key] = value
-    names = field_names(base)
+    if sheet == "Christmas":
+        christmas_values(data, values, shown_attacks)
+    elif sheet == "Modern":
+        modern_treasure(data, values)
+    names = field_names(sheet)
     return {key: value for key, value in values.items() if key in names and value is not None}
 
+
+def christmas_values(data, values, attacks):
+    """Adjust the Classic projection to the Christmas sheet's own boxes."""
+    if data.get("cls") and data.get("level") is not None:
+        values["class_and_level"] = f'{data["cls"]} {data["level"]}'
+        values["subclass"] = data.get("sub")
+    values["character_name_2"] = data.get("name")
+    if data.get("edition"):
+        values["rules_edition"] = f'{data["edition"]} rules'
+    values.pop("inspiration", None)
+    if data.get("inspiration") is not None:
+        values["heroic_inspiration"] = bool(data["inspiration"])
+    values.pop("hit_dice_remaining", None)
+    if data.get("hd_spent") is not None:
+        values["hit_dice_spent"] = data["hd_spent"]
+    armor = ", ".join(training for index, training in enumerate(("Shields", "Light", "Medium", "Heavy"), 12)
+                      if index in (data.get("armor") or []))
+    weapons = "\n".join(line for line in (f"Armor: {armor}" if armor else None, data.get("arms")) if line)
+    for field, value in (("weapon_proficiencies", weapons), ("tool_proficiencies", data.get("tools")),
+                         ("languages", data.get("langs"))):
+        if value:
+            values[field] = value
+    # Three columns per attack row: keep the notes with the damage.
+    for idx, row in enumerate(attacks, 1):
+        if len(row) > 3 and row[3]:
+            values[f"attack_{idx}_damage"] = f"{row[2]}; {row[3]}" if row[2] else row[3]
+    if data.get("expertise") is not None:
+        expert = {re.sub(r"[^a-z]+", "_", skill.lower()) for skill in data["expertise"]}
+        values.update({f"{skill}_expertise": skill in expert for skill in SKILLS})
+    if data.get("casting"):
+        values["spellcasting_class"] = data.get("cls")
+    if data.get("attuned") is not None:
+        names = [item for item, _ in list(data["attuned"])[:3] if item]
+        values["attuned_items"] = ", ".join(names) or None
+    # The sheet has no boxes for these, so keep them in the nearest box instead of dropping them.
+    looks = ", ".join(f"{label} {data[key]}" for key, label in (
+        ("size", "Size"), ("age", "Age"), ("height", "Height"), ("weight", "Weight"), ("eyes", "Eyes"),
+        ("skin", "Skin"), ("hair", "Hair")) if data.get(key))
+    if looks:
+        values["appearance"] = "\n".join(part for part in (looks + ".", data.get("appearance")) if part)
+    extras = [(label, data.get(key)) for key, label in (
+        ("extra_features", "Other features"), ("treasure", "Treasure"), ("allies", "Allies"),
+        ("faction", "Faction"), ("faction_notes", "Faction notes")) if data.get(key) not in (None, "", "None", "None yet.")]
+    if extras:
+        values["backstory"] = "\n".join([*([values["backstory"]] if values.get("backstory") else []),
+                                         *(f"{label}: {text}" for label, text in extras)])
+    if "features_and_traits" not in values:
+        features = ("species_text", "class_text", "sub_text", "feat", "bg_text")
+        values["features_and_traits"] = "\n".join(data[k] for k in features if data.get(k)) or None
+
+
+
+def modern_treasure(data, values):
+    """The Modern sheet has no Treasure or Additional Features box. Daniel (2026-12-16): put the extra
+    items under Equipment; when that box is too small, the update appendix pages take the overflow.
+    Treasure already listed in the equipment is not repeated."""
+    gear = values.get("equipment") or ""
+    lines = []
+    for key, label in (("treasure", "Treasure"), ("extra_features", "Other features")):
+        text = data.get(key)
+        if text in (None, "", "None", "None yet."):
+            continue
+        if key == "treasure" and text.strip().rstrip(".").casefold() in gear.casefold():
+            continue
+        lines.append(f"{label}: {text}")
+    if lines:
+        values["equipment"] = "\n".join([gear, *lines] if gear else lines)
 
 
 def field_template(data, note):
@@ -497,7 +582,7 @@ def blank_fields(path, values):
 
 def missing_fields(data, note, values):
     base = base_for(data)
-    required = CORE | ({"class_and_level"} if base == "Classic" else {"character_class", "level"})
+    required = CORE | ({"class_and_level"} if base in ("Classic", "Christmas") else {"character_class", "level"})
     if data.get("casting"):
         required |= {"spellcasting_ability", "spell_save_dc", "spell_attack_bonus", "spell_slots_1_total"}
         for index, (_, rank, _, _) in enumerate(base_sheet_spells(data, note), 1):
@@ -518,9 +603,14 @@ def fill(base, values, destination, *, casting=False):
     if unknown:
         raise ValueError(f"Unknown {base} fields: {', '.join(sorted(unknown))}")
     values = clean(values)
+    # Final pass: the model's internal notes (provenance, open questions) stay in the notes, not on the sheet.
+    values = {key: value for key, value in clean_values(values)[0].items() if value != ""}
     destination = check_new_output(destination)
     destination.parent.mkdir(parents=True, exist_ok=True)
     with pdf.open(template) as doc, TemporaryDirectory(prefix=".base-sheet-", dir=destination.parent) as tmp:
+        if base == "Christmas" and not casting and not any(
+                key.startswith(("spell_level_", "spell_slots_")) for key in values):
+            doc.delete_page(2)
         if base == "Classic":
             if not casting and not any(key.startswith(("spell_level_", "spell_slots_")) for key in values):
                 doc.delete_page(2)
@@ -544,7 +634,10 @@ def fill(base, values, destination, *, casting=False):
                 else:
                     if isinstance(value, (bool, list, dict)) or value is None:
                         raise ValueError(f"{name} requires text or a number.")
-                    widget.field_value = str(value).translate(str.maketrans({"−": "-", "’": "'", "“": '"', "”": '"'}))
+                    text = str(value).translate(str.maketrans({"−": "-", "’": "'", "“": '"', "”": '"'}))
+                    if widget.field_flags & pdf.PDF_TX_FIELD_IS_MULTILINE and not spell_name:
+                        text = break_text(text)  # one entry per line, no walls of text (Daniel)
+                    widget.field_value = text
                     size = widget.text_fontsize or 10
                     width = max(1, widget.rect.width - 5)
                     if spell_name or not widget.field_flags & pdf.PDF_TX_FIELD_IS_MULTILINE:
@@ -564,11 +657,13 @@ def fill(base, values, destination, *, casting=False):
             with pdf.open(template) as source:
                 normalize(doc, source)
         else:
-            apply_checkbox_appearances(doc)
+            apply_checkbox_appearances(doc, printed_shapes=base in EXTRA_BASES)  # Christmas: match printed shapes
             register_widgets(doc)
             doc.need_appearances(False)
         candidate = Path(tmp) / destination.name
         doc.save(candidate, garbage=2, deflate=True)
+        if left := check_sheet(candidate):
+            raise ValueError(f"Internal notes are still on the sheet: {left}")
         with destination.open("xb") as stream:
             stream.write(candidate.read_bytes())
 

@@ -34,7 +34,7 @@ For multiclass builds, verify prerequisites and order-dependent starting profici
 Record the confirmed choices and verified rule inputs in a temporary working copy of the latest companion. Then run this from the skill directory before asking the next question:
 
 ```sh
-python3 scripts/calculate_character_data.py "WORKING.json" --output "output/draft/character_notes/.json/NAME Character Notes_N.json"
+python3 scripts/calculate_character_data.py "WORKING.json" --output "output/character_notes/drafts/.json/NAME Character Notes_N.json"
 ```
 
 Substitute the actual working folder’s lowercase `output/` path. Choose the next free number shared with the Markdown revision. The script writes a new companion and leaves the source unchanged. It refreshes calculated values from their inputs and leaves dependent values pending while inputs are missing. Use the computed values in the PDF field draft. Record current HP, temporary HP, spent Hit Dice, and expended spell slots as play state. Apply the full-HP starting rule only when creating a new character.

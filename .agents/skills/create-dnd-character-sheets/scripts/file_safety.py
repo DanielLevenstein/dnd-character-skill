@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""Keep player files safe: uploads go verbatim into input/, every generated file is a new numbered file in output/draft/.
+"""Keep player files safe: uploads go verbatim into input/, every generated file is a new numbered draft in
+output/character_sheets/drafts/ or output/character_notes/drafts/ (the main-branch layout, Daniel 2026-12-16).
 
 Commands (run from anywhere; --root defaults to the current working folder):
   init [FILE...]            Set up the working folder and store all supplied attachments before use.
@@ -33,7 +34,7 @@ from tempfile import TemporaryDirectory
 from pathlib import Path
 
 PROTECTED_DIRS = {"input", "uploads"}
-OUTPUT_DIRS = ("output/draft/character_notes/.json", "output/draft/character_sheets/.fields", "output/draft/templates", "output/draft/.logs", "output/draft/rules", "output/draft/.cache/dnd5eapi")
+OUTPUT_DIRS = ("output/character_notes/drafts/.json", "output/character_sheets/drafts/.fields", "output/templates", "output/.logs", "output/.rules", "output/.cache/dnd5eapi")
 VERSION = re.compile(r"^(?P<stem>.*)_(?P<n>\d+)$")
 
 
@@ -51,12 +52,24 @@ def protected(path):
     return None
 
 
+DRAFT_KINDS = ("character_sheets", "character_notes")
+
+
+def writable(rel):
+    """Generated files may go only to: output/<kind>/drafts/ (numbered drafts and their hidden companions),
+    output/templates/ (templates made from uploads), output/test/ (test runs) and hidden output folders
+    such as output/.logs/, output/.rules/, output/.cache/ and output/.approvals/. Approved copies go to
+    output/<kind>/ through accept only."""
+    return len(rel) >= 2 and ((rel[0] in DRAFT_KINDS and rel[1] == "drafts" and len(rel) >= 3)
+                              or rel[0] in ("templates", "test") or rel[0].startswith("."))
+
+
 def draft_root(path):
     """Reject traversal and redirected paths before creating even a directory."""
     path = Path(path).absolute()
     for parent in path.parents:
-        if parent.name == "draft" and parent.parent.name == "output":
-            root = parent.parent.parent
+        if parent.name == "output" and writable(path.relative_to(parent).parts):
+            root = parent.parent
             if (".." in path.parts or any(p.is_symlink() for p in (path, *path.parents)
                                           if str(p) not in ("/tmp", "/var"))
                     or any(x.lower() in {"input", "uploads", "backup", "backups"}
@@ -65,7 +78,7 @@ def draft_root(path):
                     or protected(path)):
                 break
             return root.resolve()
-    raise UnsafeWrite("Use a real path under output/draft/ only.")
+    raise UnsafeWrite("Use a real path under output/character_sheets/drafts/ or output/character_notes/drafts/ only.")
 
 
 def write_text(path, text, encoding="utf-8"):
@@ -84,7 +97,7 @@ def check_new_output(path, *, allow_existing=False):
     path = Path(path)
     folder = protected(path)
     if folder is not None:
-        raise UnsafeWrite(f"Refusing to write inside {folder}: originals are read-only. Save to output/draft/ instead.")
+        raise UnsafeWrite(f"Refusing to write inside {folder}: originals are read-only. Save to output/character_sheets/drafts/ or output/character_notes/drafts/ instead.")
     draft_root(path)
     if ".approvals" in path.parts:
         raise UnsafeWrite("Approval records are managed by accept only.")
@@ -137,7 +150,7 @@ def store_upload(source, root="."):
     source = Path(source)
     if not source.is_file():
         raise FileNotFoundError(f"Upload not found: {source}")
-    draft_root(Path(root) / "output/draft/probe")
+    draft_root(Path(root) / "output/.probe/probe")
     if Path(root).is_symlink() or ".." in Path(root).parts:
         raise UnsafeWrite("Use a real working folder.")
     folder = Path(root).absolute() / "input" / "uploads"
@@ -170,7 +183,7 @@ def source_for_draft(source, destination):
     """Archive external sources when creating a managed draft."""
     source = Path(source).resolve()
     root = draft_root(destination)
-    if (root / "input/uploads" in source.parents or root / "output/draft" in source.parents
+    if (root / "input/uploads" in source.parents or root / "output" in source.parents
             or Path(__file__).resolve().parents[1] / "assets" in source.parents):
         return source
     return store_upload(source, root)
@@ -207,9 +220,17 @@ def reject(path):
 
 
 def receipt_dir(root):
-    folder = root / "output/draft/.approvals"
+    folder = root / "output/.approvals"
     draft_root(folder / "record")
     return folder
+
+
+def current_folder(draft):
+    """The folder of the approved copy: output/<kind>/ for a draft in output/<kind>/drafts/ (as on main)."""
+    draft = Path(draft)
+    if draft.parent.name != "drafts" or draft.parent.parent.name not in DRAFT_KINDS:
+        raise UnsafeWrite("Only a draft in output/character_sheets/drafts/ or output/character_notes/drafts/ can be approved.")
+    return draft.parent.parent
 
 
 def fingerprint(source):
@@ -234,8 +255,8 @@ def resume(path):
         source = root / info["draft"]
         if source.parent != path.parent or split_version(source)[0] != stem or source.suffix != path.suffix:
             continue
-        target = root / "output" / info["name"]
-        if target.parent != root / "output" or target.is_symlink():
+        target = current_folder(source) / info["name"]
+        if target.parent != current_folder(source) or target.is_symlink():
             raise UnsafeWrite("Invalid accepted path.")
         if target.exists():
             revision(source)
@@ -261,7 +282,7 @@ def review(draft, name, root=".", *, reconciled=False):
         raise UnsafeWrite("Wrong workspace or rejected draft.")
     if not name or name.startswith(".") or Path(name).name != name or Path(name).suffix.lower() != source.suffix.lower():
         raise UnsafeWrite("Provide a filename with the draft's extension, without directories.")
-    target = workspace / "output" / name
+    target = current_folder(source) / name
     record = receipt_dir(workspace) / (hashlib.sha256(name.encode()).hexdigest() + ".json")
     draft_root(record)
     if target.is_symlink() or (target.exists() and (not target.is_file() or target.stat().st_nlink != 1)):
@@ -342,7 +363,7 @@ def init(root="."):
 
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("--root", type=Path, default=Path("."), help="Working folder that holds input/ and output/draft/")
+    parser.add_argument("--root", type=Path, default=Path("."), help="Working folder that holds input/ and output/")
     commands = parser.add_subparsers(dest="command", required=True)
     commands.add_parser("init").add_argument("files", nargs="*", type=Path)
     upload = commands.add_parser("store-upload")

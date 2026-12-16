@@ -50,7 +50,7 @@ class CalculationTests(unittest.TestCase):
             companion = Path(folder) / "new.json"
             companion.write_bytes(template.read_bytes())
             command = [sys.executable, str(SCRIPTS / "calculate_character_data.py"), str(companion),
-                       "--output", str(companion.parent / "output/draft/result_1.json")]
+                       "--output", str(companion.parent / "output/character_notes/drafts/result_1.json")]
             subprocess.run(command + ["--base-score", "strength", "15", "--base-score", "dexterity", "14"],
                            check=True, capture_output=True)
             saved = json.loads(Path(command[-1]).read_bytes())
@@ -65,7 +65,7 @@ class CalculationTests(unittest.TestCase):
             companion = Path(folder) / "draft.json"
             companion.write_bytes(fixture.read_bytes())
             command = [sys.executable, str(SCRIPTS / "calculate_character_data.py"), str(companion),
-                       "--output", str(companion.parent / "output/draft/result_1.json")]
+                       "--output", str(companion.parent / "output/character_notes/drafts/result_1.json")]
             result = subprocess.run(command + ["--base-score", "Dexterity", "14",
                                                "--base-score", "wisdom", "12"],
                                     check=True, capture_output=True, text=True)
@@ -74,7 +74,7 @@ class CalculationTests(unittest.TestCase):
             expected["ability_score_history"]["base_scores"][4] = 12
             self.assertEqual(json.loads(Path(command[-1]).read_bytes()), calculate(expected))
             self.assertEqual(json.loads(result.stdout)["changed"]["scores"], calculate(expected)["scores"])
-            command[-1] = str(companion.parent / "output/draft/result_2.json")
+            command[-1] = str(companion.parent / "output/character_notes/drafts/result_2.json")
             before = companion.read_bytes()
             failure = subprocess.run(command + ["--base-score", "wisdom", "11",
                                                 "--base-score", "unknown", "9"], capture_output=True)
@@ -139,7 +139,7 @@ class CalculationTests(unittest.TestCase):
     def test_numbered_companion_requires_new_destination(self):
         with TemporaryDirectory() as root:
             source = Path(root) / "Notes_1.json"
-            target = Path(root) / "output/draft/Notes_2.json"
+            target = Path(root) / "output/character_notes/drafts/Notes_2.json"
             source.write_text(json.dumps(self.data))
             original = source.read_bytes()
             command = [sys.executable, str(SCRIPTS / "calculate_character_data.py"), str(source)]
@@ -157,7 +157,7 @@ class CalculationTests(unittest.TestCase):
             companion.write_text(json.dumps(self.data), encoding="utf-8")
             prose.write_text("Character notes\n", encoding="utf-8")
             command = [sys.executable, str(SCRIPTS / "calculate_character_data.py"), str(companion),
-                       "--output", str(companion.parent / "output/draft/result_1.json")]
+                       "--output", str(companion.parent / "output/character_notes/drafts/result_1.json")]
             subprocess.run(command, check=True)
             result = Path(command[-1])
             self.assertEqual(json.loads(result.read_text()), calculate(self.data))
@@ -209,7 +209,7 @@ class CalculationTests(unittest.TestCase):
             )
             source.write_text("# Test character\n", encoding="utf-8")
             companion.write_text(json.dumps(calculate(self.data)), encoding="utf-8")
-            destination = source.parent / "output/draft/Character Notes_2.md"
+            destination = source.parent / "output/character_notes/drafts/Character Notes_2.md"
             review = {"updates": {"ability_score_history": {"increases": [new]}}, "questions": []}
             with self.assertRaisesRegex(ValueError, "remove a cited"):
                 apply_review(source, destination, review)

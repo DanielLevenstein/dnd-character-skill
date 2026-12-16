@@ -19,6 +19,8 @@ No code checks the notes: they are written by a model or come from another sourc
 4. The title is `# ` followed by the character's name, the same as the JSON `name`.
 5. After each answer, update the JSON first, then every notes section the answer affects, before recording it under Questions and Answers. Run the check before rendering any sheet.
 6. Questions and Answers is a short log, not a transcript. Each item is a bullet starting with `**Question**`, `**Player**`, `**Recorded**` or `**Default**`. A `**Player**` line quotes only words the player actually wrote. Anything chosen without an answer is a `**Default**` awaiting confirmation. Plain bullets are allowed for carry-forward notes, and `###` subheadings may group the log.
+7. Model Notes holds every note that is for you, not for the sheet: where a value came from (a photo, handwriting, a struck-through line), what is unconfirmed or still to look up, and what to ask the player or DM. One line per note, `- Entry: note`, where `Entry` is the entry's name as the sheet prints it (`- Love Bites: added by hand at level 8; source unconfirmed.`). Keep the same notes in the JSON `model_notes` list. Write the entry itself everywhere else (feature text, spell lists, Feats & Magic Items) without the note: `Love Bites: a third-party feat.`, not `Love Bites (handwritten): ...`. No script prints this section or key on a sheet. Remove a note once it is settled, and record the answer under Questions and Answers.
+8. Keep every line break visible in Markdown: Markdown viewers join two lines that have no blank line between them. Put a blank line between paragraphs, between `Label: value` lines and between feature entries; headings, list items (`- `), tables and fenced blocks need none. `scripts/sheet_text.py` `spaced_markdown()` does this, and `revise_character_notes.py` applies it when it saves notes. Exports drop the blank lines again (Daniel): PDF text boxes get one line per entry or paragraph (`break_text()`), and Word gets one paragraph per entry (see [file management](file-management.md)). In a sheet text box, start each named entry (`Hex Warrior: ...`) on its own line and keep paragraphs to a few sentences.
 
 ### Sections
 
@@ -33,6 +35,7 @@ No code checks the notes: they are written by a model or come from another sourc
 - **Feats & Magic Items**: feats, including origin feats, and magic items with their properties.
 - **Full Backstory**: the confirmed backstory in full, or `None.`.
 - **Sources**: one citation per line: books for the species, class, subclass, background and feats, DM approvals, and the SRD notice when SRD text is used.
+- **Model Notes**: the notes described in rule 7, or `None.`.
 - **Questions and Answers**: the short log described in rule 6.
 
 The sheets print the Character Abilities sections, Full Backstory and Sources in the appendices. From the summary they print only a closing `Ability score increases: ...` line (the class and background bonuses with their sources) at the end of the appendix Background box; base scores are never printed.
@@ -87,7 +90,7 @@ Ability lists are in the order Strength, Dexterity, Constitution, Intelligence, 
 | Key | Type | Required | Meaning |
 |---|---|---|---|
 | `name` | string | yes | Character name, the same as the notes title. |
-| `layout` | string | yes | Export layout: Default Classic, Default Modern, Extended, Extended Classic, Extended Modern, Fancy Classic, Fancy Modern, Dynamic Classic, Dynamic Modern or Custom. The base-first order (for example Classic Fancy) is also accepted and stored style-first. |
+| `layout` | string | yes | Export layout: Default Classic, Default Modern, Extended, Extended Classic, Extended Modern, Fancy Classic, Fancy Modern, Dynamic Classic, Dynamic Modern, Default Christmas or Custom. The base-first order (for example Classic Fancy) is also accepted and stored style-first. |
 | `edition` | string or null | yes | Rules edition, `2024` or `2014`. |
 | `species` | string or null | yes | Species and lineage. |
 | `cls` | string or null | yes | Class. |
@@ -170,3 +173,4 @@ Ability lists are in the order Strength, Dexterity, Constitution, Intelligence, 
 | `pending` | list | no | Open decisions that block a final sheet. |
 | `reviewed_pdf_fields` | object | no | Approved widget values by layout, kept for re-rendering. |
 | `declined_pdf_fields` | object | no | Optional PDF fields the player declined, by layout, with the player's quoted answer. |
+| `model_notes` | list | no | Notes for the model only, as `{"about": entry name, "note": text}` objects; the same notes as the Model Notes section. Never printed on a sheet. |

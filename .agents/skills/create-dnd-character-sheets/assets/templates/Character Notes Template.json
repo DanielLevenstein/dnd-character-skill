@@ -58,5 +58,6 @@
     "attack_profiles": null,
     "spell_slots": null,
     "walking_speed": null
-  }
+  },
+  "model_notes": []
 }

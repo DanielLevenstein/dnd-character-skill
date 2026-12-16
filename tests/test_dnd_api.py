@@ -129,3 +129,48 @@ class ClassLevelTests(unittest.TestCase):
 
     def test_noncaster(self):
         self.assertIn("No spellcasting", class_level_text({"name": "Fighter 1", "prof_bonus": 2}))
+
+
+class CertificateTests(unittest.TestCase):
+    """python.org Python on macOS has no CA store until Install Certificates runs."""
+
+    def setUp(self):
+        import os
+        import ssl
+        from unittest import mock
+        self.mock, self.ssl = mock, ssl
+        patcher = mock.patch.dict(os.environ, {}, clear=False)
+        patcher.start()
+        self.addCleanup(patcher.stop)
+        os.environ.pop("SSL_CERT_FILE", None)
+        os.environ.pop("SSL_CERT_DIR", None)
+
+    def paths(self, cafile, capath):
+        return self.ssl.DefaultVerifyPaths(cafile, capath, "", "", "", "")
+
+    def test_uses_certifi_when_python_has_no_certificates(self):
+        import dnd_api
+        try:
+            import certifi
+        except ImportError:
+            self.skipTest("certifi not installed")
+        with self.mock.patch.object(dnd_api.ssl, "get_default_verify_paths",
+                                    return_value=self.paths("/nonexistent/cert.pem", None)), \
+                self.mock.patch.object(dnd_api.ssl, "create_default_context") as create:
+            dnd_api.ssl_context()
+        create.assert_called_once_with(cafile=certifi.where())
+
+    def test_keeps_system_store_when_present(self):
+        import dnd_api
+        with self.mock.patch.object(dnd_api.ssl, "get_default_verify_paths",
+                                    return_value=self.paths(__file__, None)):
+            self.assertIsNone(dnd_api.ssl_context())
+
+    def test_certificate_failure_names_the_fix(self):
+        import urllib.error
+        import dnd_api
+        error = urllib.error.URLError("[SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed")
+        with self.mock.patch.object(dnd_api.urllib.request, "urlopen", side_effect=error):
+            with self.assertRaises(dnd_api.Unreachable) as raised:
+                dnd_api.fetch("spells/hold-monster")
+        self.assertIn("Install Certificates", str(raised.exception))

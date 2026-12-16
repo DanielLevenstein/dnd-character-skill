@@ -120,7 +120,7 @@ Formatting differences may occur between the PDF and Word versions of the same f
 The same rules apply in Claude Code, Codex, Claude chat and ChatGPT. Paths are relative to the folder the skill runs in (in Claude chat, the session's output folder).
 
 - **Your files are never changed.** Every file you give the skill (a sheet, a photo of a sheet, a Word file, notes, rules) is first copied exactly as it is into `input/uploads/`. You can also put character notes in `input/character_notes/` and campaign rules in `input/rules/`. The skill verifies the copy before reading it and keeps the stored original unchanged. Different uploads with the same filename get separate copies.
-- **Every draft gets a new number in `output/draft/`.** Notes go in `output/draft/character_notes/` (`<name> Character Notes_3.md`, with its JSON in `.json/`), sheets in `output/draft/character_sheets/` (`<name> Character Sheet - Default Classic_2.pdf`), and templates built from your files in `output/draft/templates/`. The highest number tracks draft history. Revisions start from your accepted copy and exclude rejected changes. Earlier numbers are never overwritten, so you can always go back.
+- **Every draft gets a new number.** Notes go in `output/character_notes/drafts/` (`<name> Character Notes_3.md`, with its JSON in `.json/`), sheets in `output/character_sheets/drafts/` (`<name> Character Sheet - Default Classic_2.pdf`), and templates built from your files in `output/templates/`. The highest number tracks draft history. Revisions start from your accepted copy and exclude rejected changes. Earlier numbers are never overwritten, so you can always go back.
 - **Word files come from a template.** Every Word file is a filled copy of a template: one built from a Word document you supply, so it keeps your headings, tables, layout and wording, or else the bundled [Extended Character Notes](dist/templates/Extended-Character-Notes.docx) template.
 - **Updating an existing character** starts by reading everything you supply, including handwritten changes on a photo of your sheet. The skill keeps the choices you already made, asks about anything unclear, and only offers options for genuinely new choices. Before saving, it shows a change summary with the source of every changed value.
 - **Nothing is published without your approval.** The skill uploads a file to Google Drive or anywhere else only after you approve that exact version, and adds it next to your existing files instead of replacing them.
@@ -129,9 +129,9 @@ After you approve a draft, the skill copies it directly into `output/` using you
 
 After choosing a PDF layout, the skill saves a separate field JSON with mapped values and any sheet-sized summaries. The first PDF draft keeps unsupported fields blank and comes with an offer to help fill relevant gaps.
 
-Player and DM questions appear in chat. The skill tracks open questions in a numbered `<character name> Character Feedback_N.md` file in `output/draft/character_notes/`. Ask for a Word copy if you want a downloadable document.
+Player and DM questions appear in chat. The skill tracks open questions in a numbered `<character name> Character Feedback_N.md` file in `output/character_notes/drafts/`. Ask for a Word copy if you want a downloadable document.
 
-Open the latest `output/draft/character_notes/<character name> Character Abilities_N.docx` to review your abilities. Edit your accepted copy in `output/`. To revise an existing appendix using your notes, ask for the specific changes you want, for example “Update the feats in my current Character Abilities document using the latest notes and keep the other sections as written.” Ask to rebuild from the raw notes when you want a fresh draft.
+Open the latest `output/character_notes/drafts/<character name> Character Abilities_N.docx` to review your abilities. Edit your accepted copy in `output/character_notes/`. To revise an existing appendix using your notes, ask for the specific changes you want, for example “Update the feats in my current Character Abilities document using the latest notes and keep the other sections as written.” Ask to rebuild from the raw notes when you want a fresh draft.
 
 Numbered PDF drafts use the version of the Character Abilities document they include. See the [extended character sheet workflow](.agents/skills/create-dnd-character-sheets/references/extended-character-sheet.md) for export and verification details.
 
@@ -143,10 +143,10 @@ From the repository root, run:
 
 ```sh
 python3 -m pip install -r requirements.txt
-tests/run_unit_tests.sh -v
+./run_unit_tests.sh -v
 ```
 
-`tests/run_unit_tests.sh` runs `python3 -m unittest discover -s tests` with the project's virtual environment when it finds one (`.venv1` or `.venv`); set `PYTHON` to use another interpreter.
+`run_unit_tests.sh` runs `python3 -m unittest discover -s tests` with the project's virtual environment when it finds one (`.venv1` or `.venv`); set `PYTHON` to use another interpreter.
 
 The tests fill and reopen both base layouts, rebuild and check the Modern Fancy download, verify the two static appendix references can be merged with either fillable base, and compare the PDF templates in the Claude ZIP with their source files. The tests use fixed inputs and require no model or credentials. They test the static references and PDF merge, while live character generation and model-rendered appendix content require a separate run.
 
@@ -156,13 +156,13 @@ Install Ollama, start its local server, and download the default model:
 
 ```sh
 ollama pull qwen2.5:7b
-tests/run_e2e_tests.sh
+./run_e2e_tests.sh
 ```
 
-`tests/run_e2e_tests.sh` checks that Ollama is reachable (set `OLLAMA_URL` to change it), runs `tests/e2e_fixture_v1.py` with any options you pass, then runs `tests/e2e_fixture_questions.py` on the v0 fixtures. It exits non-zero if either fails.
+`run_e2e_tests.sh` runs every `tests/e2e_*.py` in name order, so a new e2e test needs no edit to the script (`-k PATTERN` runs only matching files). All tests share `OLLAMA_URL` and `OLLAMA_MODEL` (default `qwen2.5:7b`). Tests marked `# e2e: needs-ollama` are skipped when Ollama isn't reachable, and a test can skip itself with exit code 77. `tests/e2e_level_up.py` reads Gaston's red-ink pages, so it needs a model that accepts images: it skips with a message when `OLLAMA_MODEL` can't, and `VISION_MODEL` picks a vision model for that test only. `--scripted` runs it without a model. `tests/e2e_release_features.py` checks uploads, templates from uploads, numbered drafts, the Christmas layout, Model Notes, Modern equipment and line breaks from a fresh temporary working folder. Run a test directly for its own options, such as `python3 tests/e2e_fixture_v1.py --fixture wired-wizard`.
 
-The runner uses `qwen2.5:7b` through the Ollama API on loopback only. It reads the v1 fixtures and accepts `--model`, `--ollama-url` (loopback URLs only), `--num-ctx`, `--timeout`, and repeatable `--fixture` options. Ollama summarizes existing sections for blank summary boxes. Fixtures with confirmed summaries or no source sections skip Ollama. First-draft PDFs are validated and saved under `output/draft/test/character_sheets/v1/`. Both PDF fixture runners print the path to any sheet retained for troubleshooting. Failed exports go into the `failed/` folder under the corresponding version and still count as failures. If appendix rendering fails after the base sheet is filled, the runner retains the base PDF. The logs under `output/draft/test/logs/e2e_fixture_v1/` include model timings and token counts when Ollama provides them. Extended exports include editable appendix fields.
+The runner uses `qwen2.5:7b` through the Ollama API on loopback only. It reads the v1 fixtures and accepts `--model`, `--ollama-url` (loopback URLs only), `--num-ctx`, `--timeout`, and repeatable `--fixture` options. Ollama summarizes existing sections for blank summary boxes. Fixtures with confirmed summaries or no source sections skip Ollama. First-draft PDFs are validated and saved under `output/test/character_sheets/v1/`. Both PDF fixture runners print the path to any sheet retained for troubleshooting. Failed exports go into the `failed/` folder under the corresponding version and still count as failures. If appendix rendering fails after the base sheet is filled, the runner retains the base PDF. The logs under `output/test/logs/e2e_fixture_v1/` include model timings and token counts when Ollama provides them. Extended exports include editable appendix fields.
 
-`tests/e2e_fixture_questions.py` generates the Stage 5 field questions for the v0 fixture characters and saves them under `output/draft/test/character_notes/v0/`. It reviews the latest matching sheet in `output/draft/test/character_sheets/v0/`, or a seed-based preview when there is none. Add `--live` to also test the local model's question wording.
+`tests/e2e_fixture_questions.py` generates the Stage 5 field questions for the v0 fixture characters and saves them under `output/test/character_notes/v0/`. It reviews the latest matching sheet in `output/test/character_sheets/v0/`, or a seed-based preview when there is none. Add `--live` to also test the local model's question wording.
 
 For direct base filling, start from the blank [character notes template](.agents/skills/create-dnd-character-sheets/assets/templates/Character%20Notes%20Template.md) (the field order of the Word Extended template) and follow the [character notes rules](.agents/skills/create-dnd-character-sheets/references/character-notes.md), which also fix the [JSON companion](.agents/skills/create-dnd-character-sheets/assets/templates/Character%20Notes%20Template.json) keys. Save the companion under the notes folder's `.json` subfolder with the same filename stem. The notes themselves are never checked by code. Run `python3 .agents/skills/create-dnd-character-sheets/scripts/fill_base_sheet.py --help` for export options.

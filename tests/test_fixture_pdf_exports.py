@@ -14,7 +14,7 @@ class FixturePDFExports(unittest.TestCase):
     def setUp(self):
         temporary = TemporaryDirectory()
         self.addCleanup(temporary.cleanup)
-        self.root = Path(temporary.name) / "output/draft"
+        self.root = Path(temporary.name) / "output/character_sheets/drafts"
         self.root.mkdir(parents=True)
 
     def render(self, slug):
@@ -43,7 +43,10 @@ class FixturePDFExports(unittest.TestCase):
             self.assertIn(tail, v1.shown_text(page, widget))
             self.assertTrue(v1.displays_bold_spell(page, widget, start.strip()))
             previous = document[page.number - 1]
-            self.assertIn("Tasha's Hideous Laughter", previous.get_text())
+            # Since blank lines in the notes no longer print (Daniel, 2026-12-16), Tasha's Hideous
+            # Laughter ends on this page too; it must still come before Phantasmal Force.
+            text = previous.get_text() + page.get_text()
+            self.assertLess(text.rindex("Tasha's Hideous Laughter"), text.index(start))
             self.assertNotIn(start, previous.get_text())
             page.delete_widget(widget)
             page.delete_widget(next(w for w in page.widgets() if w.field_value == start.strip()))

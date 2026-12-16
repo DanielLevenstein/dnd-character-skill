@@ -1,0 +1,27 @@
+{
+  "about": "Answer key for tests/fixtures/existing_sheets/gaston-level-9-handwritten/: every red mark, as a correct reading lists it. Matches the table in gaston-level-9-handwritten.md and MARKS in tests/build_handwritten_fixture.py.",
+  "marks": [
+    {"page": 1, "location": "top margin", "kind": "note", "field": "other", "item": "", "old": "", "new": "LEVEL 9!! (Dec session)"},
+    {"page": 1, "location": "Level", "kind": "change", "field": "level", "item": "", "old": "8", "new": "9"},
+    {"page": 1, "location": "XP", "kind": "change", "field": "xp", "item": "", "old": "34000", "new": "48000"},
+    {"page": 1, "location": "Hit Points, maximum", "kind": "change", "field": "hp_max", "item": "", "old": "67", "new": "75"},
+    {"page": 1, "location": "Hit Points, current", "kind": "change", "field": "hp_current", "item": "", "old": "47", "new": "75"},
+    {"page": 1, "location": "Hit Dice, max", "kind": "change", "field": "hit_dice_total", "item": "", "old": "8d8", "new": "9d8"},
+    {"page": 1, "location": "Hit Dice, spent", "kind": "change", "field": "hit_dice_spent", "item": "", "old": "6", "new": "0"},
+    {"page": 1, "location": "Proficiency Bonus", "kind": "change", "field": "proficiency_bonus", "item": "", "old": "+3", "new": "+4"},
+    {"page": 1, "location": "Weapons, first row", "kind": "change", "field": "attack_bonus", "item": "Longsword (pact)", "old": "+6", "new": "+7"},
+    {"page": 1, "location": "Class Features, margin", "kind": "add", "field": "class_feature", "item": "Contact Patron", "old": "", "new": "Contact Patron"},
+    {"page": 1, "location": "Class Features, margin", "kind": "add", "field": "class_feature", "item": "Gift of the Depths", "old": "", "new": "Gift of the Depths (7th invocation)"},
+    {"page": 1, "location": "beside Wisdom", "kind": "tentative", "field": "ability_score", "item": "Wisdom", "old": "12", "new": "13?"},
+    {"page": 1, "location": "bottom margin", "kind": "question", "field": "other", "item": "Love Bites", "old": "", "new": "ask DM: does Love Bites scale at 9?"},
+    {"page": 2, "location": "Spell Save DC", "kind": "change", "field": "spell_save_dc", "item": "", "old": "14", "new": "15"},
+    {"page": 2, "location": "Spell Attack Bonus", "kind": "change", "field": "spell_attack_bonus", "item": "", "old": "+6", "new": "+7"},
+    {"page": 2, "location": "Spell Slots, Level 4 total", "kind": "remove", "field": "spell_slots", "item": "4", "old": "2", "new": ""},
+    {"page": 2, "location": "Spell Slots, Level 5 total", "kind": "add", "field": "spell_slots", "item": "5", "old": "", "new": "2"},
+    {"page": 2, "location": "Prepared spells, next free row", "kind": "add", "field": "prepared_spell", "item": "Hold Monster", "old": "", "new": "5"},
+    {"page": 2, "location": "Equipment", "kind": "remove", "field": "equipment", "item": "15 ft. of rope", "old": "15 ft. of rope", "new": ""},
+    {"page": 2, "location": "Equipment, margin", "kind": "add", "field": "equipment", "item": "Ring of Swimming", "old": "", "new": "Ring of Swimming"},
+    {"page": 2, "location": "Equipment, margin", "kind": "add", "field": "equipment", "item": "50 ft silk rope", "old": "", "new": "50 ft silk rope"},
+    {"page": 2, "location": "Coins, GP", "kind": "change", "field": "gp", "item": "", "old": "136", "new": "211"}
+  ]
+}

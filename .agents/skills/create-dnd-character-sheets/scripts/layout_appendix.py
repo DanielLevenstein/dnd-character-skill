@@ -704,6 +704,13 @@ def render(spec, base_pdf, output):
     from citations import clean
     check_new_output(output)
     spec = clean(spec)
+    from sheet_text import break_text, clean_sheet_text
+    for page_spec in spec["pages"]:
+        for section in page_spec.get("sections", []):
+            if isinstance(section.get("text"), str):
+                section["text"] = clean_sheet_text(section["text"])[0]
+                if page_spec.get("kind") != "spells":  # spell text keeps its header line and source paragraphs
+                    section["text"] = break_text(section["text"])
     base_pdf = source_for_draft(base_pdf, output)
     with pdf.open(base_pdf) as document:
         base_spells = {

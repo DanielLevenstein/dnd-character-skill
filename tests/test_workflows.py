@@ -16,7 +16,7 @@ class Workflows(unittest.TestCase):
         tmp = TemporaryDirectory()
         self.addCleanup(tmp.cleanup)
         self.root = Path(tmp.name)
-        self.drafts = self.root / "output/draft"
+        self.drafts = self.root / "output/character_notes/drafts"
         self.drafts.mkdir(parents=True)
 
     def test_word_two_revisions(self):
@@ -101,4 +101,4 @@ class Workflows(unittest.TestCase):
         with pdf.open(output) as doc:
             self.assertIn(name, doc[0].get_text())
             self.assertTrue(any(w.field_name == "character_name" and not w.field_flags & 1 for w in doc[0].widgets()))
-        self.assertFalse((self.root / "output/Rowan.pdf").exists())
+        self.assertFalse((self.root / "output/character_sheets/Rowan.pdf").exists())

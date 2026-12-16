@@ -19,6 +19,21 @@ def unique_widget(page, name):
     return matches[0]
 
 
+def unlock(doc, widget):
+    """Clear the read-only flag wherever the field stores it.
+
+    PyMuPDF 2.x keeps /Ff on the parent field and Widget.update() does not
+    write it there, so clear it on the widget and every ancestor directly.
+    """
+    xref = widget.xref
+    while xref:
+        kind, value = doc.xref_get_key(xref, "Ff")
+        if kind == "int":
+            doc.xref_set_key(xref, "Ff", str(int(value) & ~pdf.PDF_FIELD_IS_READ_ONLY))
+        kind, parent = doc.xref_get_key(xref, "Parent")
+        xref = int(parent.split()[0]) if kind == "xref" else 0
+
+
 def prepare(source, destination, plan):
     """Use inspected field names or unrotated PDF rectangles. Never overwrite a file."""
     check_new_output(destination, allow_existing=True)
@@ -70,6 +85,7 @@ def prepare(source, destination, plan):
                 if "value" in spec:
                     widget.field_value = str(spec["value"])
                 widget.update()
+                unlock(doc, widget)
             expected[name] = widget.field_value or ""
 
         if plan.get("append_classic_backstory"):

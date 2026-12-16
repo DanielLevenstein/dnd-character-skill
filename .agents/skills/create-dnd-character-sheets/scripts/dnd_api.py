@@ -35,7 +35,9 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import re
+import ssl
 import sys
 import urllib.error
 import urllib.parse
@@ -83,6 +85,31 @@ def slug(name: str) -> str:
     return re.sub(r"[^a-z0-9]+", "-", text).strip("-")
 
 
+CERT_HINT = ("no trusted certificates found for Python. Run "
+             "'/Applications/Python 3.x/Install Certificates.command' "
+             "or 'pip install certifi'")
+
+
+def ssl_context() -> ssl.SSLContext | None:
+    """Default TLS context, or one built on certifi when Python has no CA store.
+
+    python.org builds on macOS ship without system certificates until
+    'Install Certificates.command' runs, so every HTTPS call fails with
+    CERTIFICATE_VERIFY_FAILED. Use certifi's bundle in that case.
+    """
+    if os.environ.get("SSL_CERT_FILE") or os.environ.get("SSL_CERT_DIR"):
+        return None
+    paths = ssl.get_default_verify_paths()
+    if (paths.cafile and Path(paths.cafile).exists()) or (
+            paths.capath and Path(paths.capath).is_dir() and any(Path(paths.capath).iterdir())):
+        return None
+    try:
+        import certifi
+    except ImportError:
+        return None
+    return ssl.create_default_context(cafile=certifi.where())
+
+
 def fetch(path: str, cache: Path | None = None) -> dict:
     """GET API/path as JSON, using an optional on-disk cache."""
     cached = cache / EDITION / (path.strip("/").replace("?", "__") + ".json") if cache else None
@@ -95,13 +122,15 @@ def fetch(path: str, cache: Path | None = None) -> dict:
                                      headers={"Accept": "application/json",
                                               "User-Agent": "create-dnd-character-sheets"})
     try:
-        with urllib.request.urlopen(request, timeout=30) as response:
+        with urllib.request.urlopen(request, timeout=30, context=ssl_context()) as response:
             data = json.load(response)
     except urllib.error.HTTPError as error:
         if error.code == 404:
             raise NotFound(path) from None
         raise Unreachable(f"{API}/{path}: HTTP {error.code}") from None
     except (urllib.error.URLError, TimeoutError, OSError) as error:
+        if "CERTIFICATE_VERIFY_FAILED" in str(error):
+            raise Unreachable(f"{API}/{path}: {CERT_HINT}") from None
         raise Unreachable(f"{API}/{path}: {error}") from None
     if cached:
         check_new_output(cached)
@@ -226,7 +255,7 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--edition", choices=sorted(APIS), default="2024",
                         help="Rules edition of the character (default 2024)")
-    parser.add_argument("--cache", type=Path, help="Directory to cache API responses, e.g. output/draft/.cache/dnd5eapi")
+    parser.add_argument("--cache", type=Path, help="Directory to cache API responses, e.g. output/.cache/dnd5eapi")
     sub = parser.add_subparsers(dest="command", required=True)
     spell = sub.add_parser("spell", help="Print sheet-ready spell entries")
     spell.add_argument("names", nargs="+")

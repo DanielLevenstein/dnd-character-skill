@@ -37,7 +37,7 @@ These paths are relative to the working folder in every environment; in chat, al
 
 Use the version number of the exact Character Abilities DOCX rendered into the PDF. If that DOCX has been changed since it was numbered, or has no number, save it as a new numbered version through the [versioning workflow](file-management.md#versioning-workflow) before exporting. Use the same appendix version for every layout rendered from that revision.
 
-Save the numbered PDF in `output/draft/character_sheets/`. If a sheet with that name and number already exists, use the next free number (`scripts/file_safety.py next-version`); never replace it. Follow the [versioning workflow](file-management.md#versioning-workflow) for approval, which is needed again for each new version, including when the only change is the layout.
+Save the numbered PDF in `output/character_sheets/drafts/`. If a sheet with that name and number already exists, use the next free number (`scripts/file_safety.py next-version`); never replace it. Follow the [versioning workflow](file-management.md#versioning-workflow) for approval, which is needed again for each new version, including when the only change is the layout.
 
 
 For fancy character sheet export default to using the latest version of the template. 
