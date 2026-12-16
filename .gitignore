@@ -12,3 +12,5 @@ __pycache__/
 
 # Holiday template builders: commit the finished template only (Daniel, 2026-12-16)
 /scripts/build_christmas_template.py
+
+/.env

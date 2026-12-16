@@ -128,7 +128,7 @@ class ReaderTests(unittest.TestCase):
             return "", {"marks": marks}
 
         with mock.patch.object(level_up, "ollama_chat", side_effect=chat):
-            marks = level_up.read_marks_ollama("http://x", "m", pages=level_up.MARKED["pencil"])
+            marks = level_up.read_marks_ollama("http://x", "m", reader="paired", pages=level_up.MARKED["pencil"])
         self.assertEqual({c[0] for c in calls}, {2})
         self.assertFalse(any(c[1] for c in calls), "the prompt must not mention ink color")
         self.assertEqual(level_up.score_marks(marks, key), {})
@@ -140,7 +140,7 @@ class ReaderRobustnessTests(unittest.TestCase):
             raise ValueError("Unterminated string starting at: line 289 column 7")
 
         with mock.patch.object(level_up, "ollama_chat", side_effect=chat):
-            marks = level_up.read_marks_ollama("http://x", "m", pages=level_up.MARKED["pencil"])
+            marks = level_up.read_marks_ollama("http://x", "m", reader="paired", pages=level_up.MARKED["pencil"])
         self.assertEqual(marks, [])
 
     def test_question_mark_value_is_tentative_and_answers_are_cached(self):
@@ -157,9 +157,9 @@ class ReaderRobustnessTests(unittest.TestCase):
 
         from tempfile import TemporaryDirectory
         with TemporaryDirectory() as cache, mock.patch.object(level_up, "ollama_chat", side_effect=chat):
-            marks = level_up.read_marks_ollama("http://x", "m", pages=level_up.MARKED["pencil"], cache=cache)
+            marks = level_up.read_marks_ollama("http://x", "m", reader="paired", pages=level_up.MARKED["pencil"], cache=cache)
             first = len(calls)
-            level_up.read_marks_ollama("http://x", "m", pages=level_up.MARKED["pencil"], cache=cache)
+            level_up.read_marks_ollama("http://x", "m", reader="paired", pages=level_up.MARKED["pencil"], cache=cache)
         wisdom = [m for m in marks if m["field"] == "ability_score"]
         self.assertEqual([m["kind"] for m in wisdom], ["tentative"])
         self.assertEqual(len(calls), first)  # second run answered from the cache

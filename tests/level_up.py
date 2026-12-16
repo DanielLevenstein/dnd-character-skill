@@ -3,7 +3,7 @@
 Three steps, kept apart so a failure says which one broke:
 
 1. Read the marks. Live: a vision model on Ollama lists every handwritten mark (read_marks_ollama),
-   one enlarged area at a time, next to the same area of the level 8 sheet (tests/sheet_marks.py).
+   one enlarged area at a time, subtracting the print of the level 8 sheet (tests/sheet_marks.py).
    The marks are found by comparing with the previous sheet, not by ink color. Scripted: the answer key in tests/fixtures/existing_sheets/gaston-level-9-marks.json.
    score_marks() compares a reading with the answer key: missed, misread and extra marks.
 2. Apply them (apply_marks). Handwritten values win; values that follow from the new proficiency
@@ -11,7 +11,7 @@ Three steps, kept apart so a failure says which one broke:
    change nothing and go to model_notes. Spell text comes from the API, never from a model.
 3. Compare the result with the expected level 9 record (compare_with_expected).
 
-Used by tests/e2e_level_up.py (live, in run_e2e_tests.sh) and tests/test_level_up.py (scripted, unit tests).
+Used by tests/e2e_handwriting.py, tests/e2e_level_up.py and tests/test_level_up.py (scripted, unit tests).
 """
 
 import base64
@@ -118,6 +118,15 @@ def apply_marks(data, note, marks, *, spell_markdown, prepared_limit):
         by_field.setdefault((mark["kind"], mark["field"]), []).append(mark)
     get = lambda kind, field: by_field.get((kind, field), [])  # noqa: E731
 
+    levels = set()
+    for mark in get("change", "level"):
+        value = str(mark["new"]).strip()
+        if not re.fullmatch(r"[0-9]{1,2}", value) or not 1 <= int(value) <= 20:
+            raise ValueError(f"Invalid character level {value!r}, check the Level box")
+        levels.add(int(value))
+    if len(levels) > 1:
+        raise ValueError(f"Conflicting character levels {sorted(levels)}")
+
     for field, key in (("level", "level"), ("xp", "xp"), ("hp_max", "hp"), ("hp_current", "current_hp"),
                        ("hit_dice_spent", "hd_spent"), ("gp", "gp"), ("sp", "sp"), ("cp", "cp")):
         for mark in get("change", field):
@@ -164,6 +173,8 @@ def apply_marks(data, note, marks, *, spell_markdown, prepared_limit):
     for kind in ("remove", "change", "add"):
         for mark in get(kind, "spell_slots"):
             level = _int(mark["item"])
+            if not 1 <= level <= 9:
+                raise ValueError(f"Invalid spell slot level {level}")
             slots += [0] * (level - len(slots))
             slots[level - 1] = 0 if kind == "remove" else _int(mark["new"])
     if slots != data.get("slots"):
@@ -334,7 +345,8 @@ def read_marks_ollama(url, model, *, timeout=180, log=None, reader="compare", pa
                       crops_dir=None, cache=None):
     """Ask a vision model on a local Ollama to list every handwritten mark.
 
-    reader="compare" (default): the areas that differ from the previous sheet (any ink), one call per
+    reader="compare" (default): transcribe only changed ink and use the previous record for print.
+    reader="paired": the areas that differ from the previous sheet (any ink), one call per
     area, with the same area before the marks beside it. Falls back to tone contrast for a page that doesn't
     line up with the previous sheet.
     reader="contrast": as for a photo that doesn't line up: areas found by tone contrast against the
@@ -355,7 +367,11 @@ def read_marks_ollama(url, model, *, timeout=180, log=None, reader="compare", pa
     for folder in (crops_dir, cache):
         if folder:
             Path(folder).mkdir(parents=True, exist_ok=True)
-    layout = page_boxes() if reader == "compare" else None
+    layout = page_boxes() if reader in ("compare", "paired") else None
+    if reader == "compare":
+        from fill_base_sheet import load_notes
+        from sheet_marks import changed_mask, isolate_writing, lines_up
+        previous, previous_note = load_notes(LEVEL_8)
     marks = []
     if log:  # written as each area is read, so a crash or timeout keeps what was read
         Path(log).write_text(f"model: {model}\nreader: {reader}\n\n", encoding="utf-8")
@@ -375,21 +391,42 @@ def read_marks_ollama(url, model, *, timeout=180, log=None, reader="compare", pa
             old, areas = None, contrast_regions(image, number)
         else:
             areas = regions(image, old, number, boxes)
+        mask = changed_mask(old, image) if reader == "compare" and lines_up(old, image) else None
         for index, area in enumerate(areas, 1):
-            now, then = crops(image, old, area)
-            images = [png64(now)] + ([png64(then)] if then else [])
             target = area.target
-            prompt = area_prompt(number, outlined=bool(area.pixels), compared=bool(then), target=target)
+            if mask is not None:
+                now, strikes = isolate_writing(mask, area)
+                then = None
+                label = target.label if target else "margin"
+                prompt = (f"Transcribe the handwriting in the {label} on page {number}. "
+                          "Copy only visible characters. Return an empty list if unreadable. "
+                          "One string per line, in reading order. Do not explain or add labels.")
+                if target and target.field == "hit_dice_total":
+                    prompt += " The value is dice notation, a count followed by d and the die size."
+                elif target and target.field == "level":
+                    prompt += " Read the single character level (one or two digits)."
+                elif target and target.field == "prepared_spell":
+                    prompt += " Include both the level digit on the left and the spell name."
+                elif target and target.field not in ("equipment", "class_feature"):
+                    prompt += " This is a single numeric value. Preserve any trailing question mark."
+                schema = {"type": "object", "properties": {"lines": {"type": "array", "items": {"type": "string"}}},
+                          "required": ["lines"], "additionalProperties": False}
+            else:
+                now, then = crops(image, old, area)
+                prompt = area_prompt(number, outlined=bool(area.pixels), compared=bool(then), target=target)
+                schema = mark_schema(target)
+            images = [png64(im) for im in (now, then) if im is not None]
             started = time.monotonic()
             where = f"page {number} area {index}/{len(areas)} {area.box}" + (f" [{target.label}]" if target else "")
-            if crops_dir:
+            if crops_dir and now is not None:
                 now.save(Path(crops_dir) / f"page{number}-area{index:02d}-now.png")
                 if then:
                     then.save(Path(crops_dir) / f"page{number}-area{index:02d}-before.png")
-            schema = mark_schema(target)
             digest = hashlib.sha256((model + prompt + json.dumps(schema) + "".join(images)).encode()).hexdigest()[:24]
             cached = Path(cache) / f"{digest}.json" if cache else None
-            if cached and cached.exists():
+            if not images:  # strike only, nothing to transcribe
+                content, answer = '{"lines":[]}', {"lines": []}
+            elif cached and cached.exists():
                 content = cached.read_text(encoding="utf-8")
                 answer, where = json.loads(content), where + " (cached)"
             else:
@@ -399,23 +436,122 @@ def read_marks_ollama(url, model, *, timeout=180, log=None, reader="compare", pa
                     note(f"{where}: SKIPPED, {error}")
                     print(f"  {where}: skipped ({error})", file=sys.stderr, flush=True)
                     continue
-                if cached:
-                    cached.write_text(content, encoding="utf-8")
+            note(f"{where}: {content}")
             found = answer.get("marks", [])
-            if target:  # the box decides the field; the model only reads what is written
+            if mask is not None:
+                try:
+                    found = interpret_writing(area, answer["lines"], strikes, previous, previous_note)
+                except ValueError as error:
+                    note(f"{where}: {error}, retrying original crop")
+                    cached = None  # The retry uses a different image and prompt.
+                    print(f"  {where}: {error}, retrying original crop", file=sys.stderr, flush=True)
+                    original = image.crop(area.padded(image.size, pad=6))
+                    original = original.resize((original.width * 6, original.height * 6), Image.LANCZOS)
+                    if crops_dir:
+                        original.save(Path(crops_dir) / f"page{number}-area{index:02d}-retry.png")
+                    try:
+                        content, answer = ollama_chat(
+                            url, model, prompt + " Ignore printed and crossed-out values.",
+                            [png64(original)], schema, timeout=timeout)
+                        note(f"{where} retry: {content}")
+                        found = interpret_writing(area, answer["lines"], strikes, previous, previous_note)
+                    except ValueError as retry_error:
+                        note(f"{where}: SKIPPED, {retry_error}")
+                        print(f"  {where}: skipped ({retry_error})", file=sys.stderr, flush=True)
+                        continue
+            elif target:  # the box decides the field; the model only reads what is written
                 found = [{**m, "field": target.field, "item": target.item or m.get("item", ""),
                           "location": target.label} for m in found]
+            if cached and images and not cached.exists():
+                cached.write_text(content, encoding="utf-8")
             found = [m for m in found if (m.get("new") or m.get("old") or "").strip()]
             for mark in found:  # a short value with a question mark is never a change
                 new = str(mark.get("new", "")).strip()
                 if new.endswith("?") and len(new) <= 6 and mark.get("kind") not in ("question", "note"):
                     mark["kind"] = "tentative"
-            note(f"{where}: {content}")
             print(f"  {where}: {len(found)} mark(s), {time.monotonic() - started:.0f}s", file=sys.stderr, flush=True)
             marks += [{"page": number, **m} for m in found]
     marks = unique_marks(marks)
     note("\n" + json.dumps(marks, indent=2))
     return marks
+
+
+def struck_equipment(data, note, strikes):
+    """Match strokes to word centers on the original print, including wrapped items."""
+    from tempfile import TemporaryDirectory
+    import pymupdf
+    from fill_base_sheet import base_for, fill, values_from_notes
+
+    with TemporaryDirectory() as tmp:
+        path = Path(tmp) / "output/character_sheets/drafts/Previous_1.pdf"
+        fill(base_for(data), values_from_notes(data, note), path, casting=True)
+        with pymupdf.open(path) as doc:
+            words = doc[1].get_text("words")
+    scale = FIXTURE_DPI / 72
+    crossed = []
+    for left, top, right, bottom, word, *_ in words:
+        x, y = (left + right) * scale / 2, (top + bottom) * scale / 2
+        if any(a <= x <= c and b - 4 <= y <= d + 4 for a, b, c, d in strikes):
+            crossed.append(word)
+    items = [item.strip() for item in " ".join(crossed).strip(",. ").split(",")]
+    gear = {norm(item): item.strip() for item in data["gear"].rstrip(".").split(",")}
+    if not all(norm(item) in gear for item in items):
+        raise ValueError(f"Unresolved equipment strike through {crossed!r}")
+    return [gear[norm(item)] for item in items]
+
+
+def interpret_writing(area, lines, strikes, data, note):
+    """Use the printed box and stroke geometry for meaning. Only transcription comes from OCR."""
+    target = area.target
+    field = target.field if target else "other"
+    location = target.label if target else "margin"
+    lines = [line.strip() for line in lines if line.strip()]
+
+    def mark(kind, new, item="", old=""):
+        return dict(location=location, field=field, kind=kind, item=item, old=str(old), new=new)
+
+    if field == "other":
+        return [mark("question" if line.endswith("?") else "note", line) for line in lines]
+    if field in ("equipment", "class_feature"):
+        removed = struck_equipment(data, note, strikes) if field == "equipment" and strikes else []
+        result = [mark("remove", "", item, item) for item in removed]
+        for line in lines:
+            text = line.lstrip("+ ").strip()
+            if text:
+                result.append(mark("add", text, text.split(" (")[0]))
+        return result
+    text = " ".join(lines)
+    if field == "prepared_spell":
+        match = re.fullmatch(r"([1-9])\s*(.+)", text)
+        if not match:
+            raise ValueError(f"Expected a spell level and name in {location}, read {text!r}")
+        return [mark("add", match[1], match[2].strip())]
+    text = re.sub(r"\s+", "", text)
+    if field == "level" and not re.fullmatch(r"(?:[1-9]|1[0-9]|20)", text):
+        raise ValueError(f"Invalid {location} reading {text!r}")
+    if field == "hit_dice_total" and not re.fullmatch(r"[1-9]\d*[dD][1-9]\d*", text):
+        raise ValueError(f"Invalid {location} reading {text!r}")
+    if field == "spell_slots":
+        level = int(target.item)
+        old = data["slots"][level - 1] if level <= len(data["slots"]) else 0
+        if strikes and not text and old:
+            return [mark("remove", "", target.item, old)]
+        return [mark("change" if old else "add", text, target.item, old or "")] if text else []
+    if not text:
+        return []
+    item = target.item
+    if field == "attack_bonus":
+        item, old = data["attacks"][int(target.group) - 1][:2]
+    elif field == "ability_score":
+        old = data["scores"][ABILITIES.index(item.lower())]
+    else:
+        key = {"hp_max": "hp", "hp_current": "current_hp", "hit_dice_spent": "hd_spent",
+               "proficiency_bonus": "pb", "spell_save_dc": "dc", "spell_attack_bonus": "attack"}.get(field, field)
+        old = data[key]
+    pattern = r"\d+[dD]\d+" if field == "hit_dice_total" else r"[+-]?\d+"
+    if not re.fullmatch(pattern, text.removesuffix("?")):
+        raise ValueError(f"Invalid {location} reading {text!r}")
+    return [mark("tentative" if text.endswith("?") else "change", text, item, old)]
 
 
 def mark_schema(target=None):

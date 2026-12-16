@@ -2,7 +2,7 @@
 
 Every step calls the skill's own command-line scripts by path, from a new, empty working folder (no
 repository files in it), with the player's files arriving as uploads. Nothing here needs a model;
-the handwriting reading is covered by tests/e2e_level_up.py with a live vision model.
+the handwriting reading is covered by tests/e2e_handwriting.py with a live vision model.
 
     python3 tests/e2e_release_features.py
 

@@ -302,3 +302,41 @@ def main():
 
 if __name__ == "__main__":
     main()
+
+
+def isolate_writing(mask, area):
+    """Separate thin cross-outs from writing on a registered 150 dpi scan.
+
+    Split components at empty columns too, since a digit can be just one pixel
+    away from the end of a strike. Return page coordinates for the strikes.
+    """
+    import re
+    from PIL import ImageOps
+
+    ink = mask.crop(area.box)
+    strikes = []
+    for part in group(ink, area.page, join=False, reach_px=CELL):
+        left, top, right, bottom = part.box
+        piece = ink.crop(part.box)
+        a, b, c, d = piece.getbbox()
+        # A line crossing print can have gaps where the two shades coincide.
+        spans = [(a, c)] if d - b <= 14 else [
+            run.span() for run in re.finditer(b"\x01+", bytes(piece.getprojection()[0]))]
+        for start, stop in spans:
+            x, end = left + start, left + stop
+            if end - x < 36:
+                continue
+            strip = ink.crop((x, top, end, bottom))
+            _, y, _, low = strip.getbbox()
+            if low - y > 14:
+                continue
+            x0, y0 = area.box[:2]
+            strikes.append((x0 + x, y0 + top + y, x0 + end, y0 + top + low))
+            ink.paste(0, (x, top + y, end, top + low))
+    remaining = group(ink, area.page, join=False, reach_px=PIECE)
+    if not remaining:
+        return None, strikes
+    bounds = union(part.box for part in remaining)
+    text = ImageOps.invert(ink.crop(bounds).convert("L"))
+    text = ImageOps.expand(text, border=12, fill=255)
+    return text.resize((4 * text.width, 4 * text.height), Image.LANCZOS), strikes

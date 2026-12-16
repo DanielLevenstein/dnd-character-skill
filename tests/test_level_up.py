@@ -1,12 +1,14 @@
 """Scripted run of Gaston's level 8 to 9 update: the answer key's reading of the red marks, applied
 to the level 8 record, must give the expected level 9 record and sheet. No model and no network;
-tests/e2e_level_up.py runs the same steps with a live vision model and the live API."""
+tests/e2e_level_up.py exercises the live API. Handwriting is scored separately."""
 
 import re
 import sys
 from pathlib import Path
 from tempfile import TemporaryDirectory
 import unittest
+from unittest import mock
+import json
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tests"))
@@ -35,6 +37,92 @@ class LevelUpTests(unittest.TestCase):
         cls.expected, _ = load_notes(EXPECTED)
         cls.new, cls.new_note, cls.changes = apply_marks(cls.old, cls.old_note, answer_key(),
                                                          spell_markdown=cached_spell, prepared_limit=class_table)
+
+    def test_invalid_or_conflicting_levels_never_reach_the_api(self):
+        for values in (["9", "48000"], ["8", "9"], ["9d8"], ["0"]):
+            marks = [dict(kind="change", field="level", new=value) for value in values]
+            lookup = mock.Mock()
+            with self.subTest(values=values), self.assertRaisesRegex(ValueError, "level"):
+                apply_marks(self.old, self.old_note, marks, spell_markdown=lookup, prepared_limit=lookup)
+            lookup.assert_not_called()
+
+    def test_isolated_handwriting_in_both_inks_without_export(self):
+        import e2e_handwriting as runner
+
+        # Only the strings visible in the isolated crops, no operations or field IDs.
+        readings = [
+            ["LEVEL 9!! (Dec session)"], ["9"], ["75"], ["0"], ["48000"], ["75"], ["9d8"],
+            ["+4"], ["+7"], ["13?"], ["+ Contact Patron", "+ Gift of the Depths (7th invocation)"],
+            ["ask DM: does Love Bites scale at 9?"], ["15"], ["+7"], ["2"], ["5 Hold Monster"],
+            ["+ Ring of Swimming", "+ 50 ft silk rope"], ["211"],
+        ]
+        responses = iter(readings * 2)
+
+        def transcribe(url, model, prompt, images, schema, timeout):
+            self.assertEqual(len(images), 1)
+            answer = {"lines": next(responses)}
+            return json.dumps(answer), answer
+
+        with TemporaryDirectory() as tmp, mock.patch.object(runner, "OUTPUT", Path(tmp)), \
+                mock.patch.object(runner, "can_read_images", return_value=True), \
+                mock.patch("level_up.ollama_chat", side_effect=transcribe) as chat:
+            self.assertEqual(runner.main(["--no-cache"]), 0)
+            self.assertEqual(chat.call_count, 2 * len(readings))
+            reports = list(Path(tmp).glob("*.json"))
+            self.assertEqual(len(reports), 2)
+            for report in reports:
+                reading = json.loads(report.read_text())
+                self.assertEqual(score_marks(reading["marks"], answer_key()), {})
+            self.assertFalse(list(Path(tmp).glob("*.pdf")))
+
+    def test_reviewed_changes_export_once_without_vision(self):
+        import e2e_level_up as runner
+
+        with TemporaryDirectory() as tmp, mock.patch.object(runner, "OUTPUT", Path(tmp)), \
+                mock.patch("level_up.ollama_chat", side_effect=AssertionError("unexpected OCR")), \
+                mock.patch.object(runner, "live_spell", cached_spell), \
+                mock.patch.object(runner, "live_prepared_limit", class_table):
+            self.assertEqual(runner.main([]), 0)
+            sheets = list(Path(tmp).glob("*.pdf"))
+            self.assertEqual(len(sheets), 1)
+            for sheet in sheets:
+                values = sheet_values(sheet)
+                self.assertIn("Hold Monster", values.values())
+                self.assertNotIn("15 ft. of rope", values["equipment"])
+                self.assertIn("flask of fire breathing", values["equipment"])
+
+    def test_uncertain_readings_retry_then_finish_scoring_without_export(self):
+        import e2e_handwriting as runner
+
+        # Red's implausible level recovers. Dice and pencil's level stay unreadable.
+        levels = iter(["1234567890?", "9", "?", "?"])
+        dice = iter(["?d18", "?d18", "9d8"])
+
+        def transcribe(url, model, prompt, images, schema, timeout):
+            if "in the Level on" in prompt:
+                value = next(levels)
+            elif "in the Hit Dice, max on" in prompt:
+                value = next(dice)
+            elif "in the Spells," in prompt:
+                value = "5 Hold Monster"
+            else:
+                value = "1"
+            answer = {"lines": [value]}
+            return json.dumps(answer), answer
+
+        with TemporaryDirectory() as tmp, mock.patch.object(runner, "OUTPUT", Path(tmp)), \
+                mock.patch.object(runner, "can_read_images", return_value=True), \
+                mock.patch("level_up.ollama_chat", side_effect=transcribe), \
+                mock.patch("level_up.apply_marks") as apply:
+            self.assertEqual(runner.main(["--no-cache"]), 1)
+            apply.assert_not_called()
+            logs = list(Path(tmp).glob("*.txt"))
+            self.assertEqual(len(logs), 2)
+            for log in logs:
+                text = log.read_text()
+                problem = "Hit Dice, max reading '?d18'" if "red_" in log.name else "Level reading '?'"
+                self.assertIn(f"SKIPPED, Invalid {problem}", text)
+                self.assertIn("page 2 area 7/7", text)
 
     def test_answer_key_scores_itself_perfectly(self):
         self.assertEqual(score_marks(answer_key(), answer_key()), {})
