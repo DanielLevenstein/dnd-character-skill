@@ -28,9 +28,10 @@ A checked item records only the behavior or evidence it names. A local implement
 ### 3. Reconcile existing characters before progression
 
 - [x] Add handwritten update instructions, a [simulated sheet](tests/fixtures/existing_sheets/character-level-up.md) and separate [review criteria](tests/fixtures/existing_sheets/Gaston-level-up.md).
+- [ ] Test multiple versions of the same character sheet on the released v5 model. Supply an approved copy, a newer draft and a rejected revision. Confirm which version the player wants to use, preserve all originals and verify that rejected changes stay out of the next draft.
 - [ ] Run a live update with conflicting sources. Identify which record supplies character facts, formatting and version history. Account for every annotation, correction and strikeout. Ask about ambiguous choices and show old and proposed values, sources and destinations.
 - [x] Replay Gaston’s transcribed changes with simulated confirmation. Check the printed level 7 and handwritten level 8 changes. Confirm level and HP before applying benefits once. Preserve live trackers, Staggering Smite, Love Bites and unidentified items. Leave tentative Wisdom changes open.
-- [ ] Verify handwriting recognition separately with a photo. The simulated sheet tests interpretation only.
+- [ ] Verify [handwriting recognition](docs/bugs/live-level-up-handwriting.md) separately with a photo. Accuracy remains open and is outside the v5 commit criteria. Continue to require player review before advancement.
 
 ### 4. Remove page numbers from citations
 
