@@ -13,7 +13,8 @@ from two conversations reached the implementation roadmap. This report
 examines what the coding agents implemented and what players received.
 
 V2 and V3 are summarized briefly because of inconsistencies in the
-`ROADMAP.md` used for code generation. The [detailed experiment results](full-experiment-results.md)
+`ROADMAP.md` used for code generation. 
+The [detailed experiment results](initial_context_transfer_findings.md)
 cover both versions.
 
 ## Purpose

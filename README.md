@@ -172,3 +172,9 @@ The runner uses `qwen2.5:7b` through the Ollama API on loopback only. It reads t
 `tests/e2e_fixture_questions.py` generates the Stage 5 field questions for the v0 fixture characters and saves them under `output/test/character_notes/v0/`. It reviews the latest matching sheet in `output/test/character_sheets/v0/`, or a seed-based preview when there is none. Add `--live` to also test the local model's question wording.
 
 For direct base filling, start from the blank [character notes template](.agents/skills/create-dnd-character-sheets/assets/templates/Character%20Notes%20Template.md) (the field order of the Word Extended template) and follow the [character notes rules](.agents/skills/create-dnd-character-sheets/references/character-notes.md), which also fix the [JSON companion](.agents/skills/create-dnd-character-sheets/assets/templates/Character%20Notes%20Template.json) keys. Save the companion under the notes folder's `.json` subfolder with the same filename stem. The notes themselves are never checked by code. Run `python3 .agents/skills/create-dnd-character-sheets/scripts/fill_base_sheet.py --help` for export options.
+
+## What we learned from the character update experiment
+
+An early version kept every draft but could bring back a change the player had rejected. Another test supplied handwritten notes as text, leaving image recognition untested. V5 separates reading the sheet, confirming the current character with the player and applying a level-up. That distinction matters when a player has already written the new level on the sheet.
+
+The [V1–V5 implementation report](docs/analysis/context-based-implementation.md) explains how these issues surfaced and why passing source tests still left players with an older ZIP. The [experiment overview](docs/analysis/README.md) covers how the team transferred requirements between coding sessions.
