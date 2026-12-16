@@ -128,7 +128,7 @@ The [player requirements](../specs/requirements-extraction-v1.md) call for an im
 
 ### 5.3 Implementation details diverged between environments
 
-The developer used separate starting trees. The [v1 change summary](../changes/changes-v1.md) was available to the v2 agent, but the underlying v1 implementation was absent. Code v1 included file safety and handwritten review. Code v2 introduced editable trackers and targeted document preservation. Code v3 combined selected behavior from both.
+The developer used separate starting trees. The [v1 change summary](https://github.com/DanielLevenstein/dnd-character-skill/blob/350f3f7f65f8afaf38b84f5e291fe24ebca80f9e/docs/changes/changes-v1.md) was available to the v2 agent, but the underlying v1 implementation was absent. Code v1 included file safety and handwritten review. Code v2 introduced editable trackers and targeted document preservation. Code v3 combined selected behavior from both.
 
 This difference supports the developer’s concern that a reader could mistake documented changes for locally available functionality. The evidence does not reveal whether the model made that assumption or how many implementation gaps it explains.
 

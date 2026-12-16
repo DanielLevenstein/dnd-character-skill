@@ -5,6 +5,7 @@ Newest first. Every change to the skill, its templates, scripts, tests, docs or 
 ## Unreleased (uncommitted)
 
 ### 2026-12-16
+- Rewrote the [character consistency change lists](docs/changes/) as dated entries linked to the commits on each branch. Added v0 and v5 and preserved the original v1 analysis for the experiment reports.
 - Rebuilt the v5 skill ZIP and Christmas download from source. Handwriting accuracy is outside the v5 commit criteria. Testing multiple versions of one character sheet remains open on the released v5 model.
 - Documented the one-way release process in AGENTS.md. Historical downloads cannot be used to restore working sources.
 - Added the standalone Christmas v1 PDF to blank sheet generation and release verification.

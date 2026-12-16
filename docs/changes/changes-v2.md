@@ -1,38 +1,16 @@
-# Character consistency v2 branch changes
+# Change List
 
-[Branch comparison](https://github.com/DanielLevenstein/dnd-character-skill/compare/d72cb9c...83b60d7) · 2026-12-14
+## [Character consistency v2](https://github.com/DanielLevenstein/dnd-character-skill/tree/experiment/character-consistency-v2)
 
-The v2 experiment adds editable HP and currency trackers and documents how to update a player's existing sheets. The comparison covers one commit on `experiment/character-consistency-v2` (`83b60d7`) since `feature/character-consistency` (`d72cb9c`). It spans eight files, with 247 insertions and five deletions.
+[Compare `d72cb9c` to `83b60d7`](https://github.com/DanielLevenstein/dnd-character-skill/compare/d72cb9cf033750a372964eed7e6e865774b3a0d9...83b60d7a20a1f124567e4ba4d19103aa86189f02) · [Original tracker test notes](https://github.com/DanielLevenstein/dnd-character-skill/blob/83b60d7a20a1f124567e4ba4d19103aa86189f02/docs/changes/changes-v2.md)
 
-## Editable HP and currency
+v2 started from `feature/character-consistency` independently of [v1](changes-v1.md).
 
-- The Character Notes JSON template adds `temp_hp`, `cp`, `sp`, `ep` and `pp` alongside the existing gold field. Unknown values stay blank. A confirmed zero displays as zero.
-- The [export instructions](../../.agents/skills/create-dnd-character-sheets/references/sheet-export.md#editable-trackers) require independent maximum and temporary HP fields, separate from current HP, and one editable field per denomination shown.
-- For custom PDFs, [editable_trackers.py](../../.agents/skills/create-dnd-character-sheets/scripts/editable_trackers.py) uses a reviewed map of field names or page coordinates. It can unlock fields, place editable boxes over printed values and split a shared currency box. An opaque background hides printed values without removing the underlying text.
-- Appending Classic page two requires an explicit request. The original pages remain in the draft.
+### 2026-12-14
 
-## Changes to skill instructions
-
-The [skill](../../.agents/skills/create-dnd-character-sheets/SKILL.md) separates maintenance questions from new-character dialogue. These instructions guide model behavior and still need live verification.
-
-- **Existing Word documents.** [Edit a copy](../../.agents/skills/create-dnd-character-sheets/references/file-management.md#existing-word-documents) and preserve styles, tables and page structure. Treat formatting examples as layout references only. Ask before replacing a document if preservation fails.
-- **Rules and sources.** [Carry forward source approvals](../../.agents/skills/create-dnd-character-sheets/references/rule-lookup.md#third-party-options) and ask before consulting an unapproved third-party book. Keep named choices when an API search fails. Verify the correct edition and leave only dependent mechanics pending.
-- **Recalculation.** Resolve conflicting annotations with the player. Check whether imported totals already include each confirmed increase, equipment modifier or temporary effect before applying it.
-
-## Verification and open work
-
-All three [tracker tests](../../tests/test_editable_trackers.py) passed on December 14, 2026. They cover bundled Classic and Modern sheets, a synthetic custom first page with Classic page two, and rejection of overlapping boxes.
-
-Run from the repository root with the project environment active.
-
-```sh
-python -m unittest discover -s tests -p test_editable_trackers.py
-```
-
-The [roadmap](../../ROADMAP.md) leaves three checks open.
-
-1. Verify Gaston’s actual Word formatting and custom PDF fields, including preservation of the first page when appending Classic page two.
-2. Exercise third-party permissions, edition-specific lookups and recalculation in a live update.
-3. Run fresh creation separately and check dialogue, layout selection, spell states, full sourced appendix text, draft review, overflow and editability.
-
-See [v3 changes](changes-v3.md) for upload intake, approved copies and the handwritten level-up test.
+- **Made HP and coins independently editable** ([`83b60d7`](https://github.com/DanielLevenstein/dnd-character-skill/commit/83b60d7a20a1f124567e4ba4d19103aa86189f02))
+  - Added temporary HP and the four missing coin denominations to the Character Notes JSON template. A confirmed zero stays visible. An unknown amount stays blank.
+  - Added a custom PDF tool that uses a reviewed field map to split shared trackers. It reopens the result and checks for missing, locked or linked fields and changed values.
+  - Required an explicit request before appending Classic page two. Added guidance for preserving Word styles, tables and page layout when editing a copy.
+  - Kept maintenance questions out of new-character conversations. Added instructions to confirm conflicting annotations and check whether imported totals already include a bonus.
+  - Recorded three passing tracker tests for bundled and synthetic sheets. Gaston’s actual documents and live rules lookups remained open.
