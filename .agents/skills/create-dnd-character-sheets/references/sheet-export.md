@@ -55,13 +55,15 @@ At the end of Stage 4, before the [first draft](#first-draft), show the five lay
 
 Skip the table and template confirmation when the request or the saved JSON `layout` already identifies the requested layout and variant.
 
+
 | Layout       | Variants          | Appendix                                  | What you get                                                        |
-|--------------|-------------------|-------------------------------------------|---------------------------------------------------------------------|
+| ------------ | ----------------- | ----------------------------------------- | ------------------------------------------------------------------- |
 | **Default**  | Classic or Modern | None                                      | Fillable official 2014 or 2024 sheet                                |
 | **Extended** | Word, PDF         | Standard layout with an editable appendix | Editable Word sheet, or a PDF with an editable appendix             |
 | **Fancy**    | Classic or Modern | Fancy layout, editable                    | Base sheet with an editable Fancy appendix                          |
 | **Dynamic**  | Classic or Modern | Fillable template, one field per spell    | Base sheet with an editable appendix and a separate field per spell |
-| **Custom**   | Word or PDF       | Added on request                          | Your own Word layout, or your uploaded PDF filled in                |
+| **Christmas** | One design       | None                                      | Fillable three-page holiday sheet (character, story & gear, spells) |
+| **Custom**   | Word or PDF       | None                                      | Your own Word layout, or your uploaded PDF filled in                |
 
 > Which layout would you like me to use?
 > If you select a custom PDF template, you have to upload the template you would like me to populate.
@@ -71,6 +73,8 @@ When repopulating, correcting, or regenerating a sheet, preserve its existing Cl
 
 Fancy and Dynamic are separate layouts. Never substitute one for the other.
 
+Christmas and custom templates are whole sheets: never append an Extended, Fancy or Dynamic appendix to them (Daniel). Content that doesn't fit stays in the notes, or the player can choose a bundled layout with an appendix instead. Save Christmas as `"layout": "Default Christmas"`; `fill_base_sheet.py` fills it like Classic and Modern, with the same [style rules](template-style.md).
+
 - **Fancy** appends pages from `Character Template Fancy.v4.pdf` and fills them with the [Fancy appendix workflow](editable-appendix.md).
 - **Dynamic** renders with `scripts/layout_appendix.py` (`"template": "dynamic"`) in the v2 flowing layout (`Appendix Template Dynamic v2.pdf`): Character Abilities, the spell levels one after another, each under its full "Detailed Spells - Level N" header, then Backstory and Sources. Each spell gets its own name and description fields. `Appendix Template Dynamic v1.pdf` (one page per level) is the blank standalone download. Its Character Abilities page borrows the Fancy boxes (Racial Abilities, Background, Class Abilities, Feats & Magic Items) through each section's `box` key. Follow the [Dynamic spell workflow](dynamic-spells.md) for full spell descriptions and editable slot trackers.
 
@@ -78,7 +82,7 @@ Keep any fillable fields on the base sheet in both.
 
 When delivering **Character Abilities.docx**, including for Custom Word, explain that the player can use it on its own in Microsoft Word or customize it, export it as a PDF and append it to a base character sheet.
 
-For Custom Word, apply the [existing document workflow](file-management.md#existing-word-documents) to the supplied example or current document before selecting a bundled fallback. Keep the selected notes and abilities deliverables editable.
+For Custom Word, follow the [existing document workflow](file-management.md#existing-word-documents) and build a template from the player's example document as described in [Word templates](file-management.md#word-templates), fill a numbered copy of it with the current character's confirmed information, and return it as an editable Character Abilities `.docx`. Keep the example's formatting, section order, tables, terminology and purpose-specific fields; don't replace them with generic inputs.
 
 The template filenames below are relative to [assets/templates](../assets/templates/). Older template versions are bundled too: when a template has several versions, use the one named below, which is the latest, unless the player asks for an older version. Use `Appendix Template Extended.docx` to create Character Abilities when no current abilities document or applicable player-supplied Word template is available.
 
@@ -92,7 +96,8 @@ The template filenames below are relative to [assets/templates](../assets/templa
 | **Fancy Modern**    | Fancy Modern Character Sheet (PDF)                         | `dnd-5e-2024-character-sheet-fillable.pdf`; `Character Template Fancy.v4.pdf` for the appendix;                                                                     |
 | **Dynamic Classic** / **Dynamic Modern** | Dynamic Character Sheet (PDF), Character Abilities (Word) | Use the selected or existing Modern or Classic base PDF. Render with `layout_appendix.py` in the v2 flowing layout (`Appendix Template Dynamic v2.pdf`). |
 | **Custom Word**     | Character Abilities (Word), Character Notes (Word)         | Player-supplied example for Character Abilities if supplied, otherwise `Appendix Template Extended.docx`; `Character Notes Template v2.docx` for Character Notes                |
-| **Custom PDF**      | Completed character sheet (PDF)                            | Player-supplied PDF template                                                                                                                                        |
+| **Default Christmas** | Christmas Character Sheet (PDF)                          | `Character Template Christmas v1.pdf` (no appendix)                                                                                                                 |
+| **Custom PDF**      | Completed character sheet (PDF)                            | Template made from the player's upload by `scripts/sheet_templates.py` (no appendix)                                                                                |
 
 ## Select Classic base pages
 
