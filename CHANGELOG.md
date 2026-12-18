@@ -1,5 +1,11 @@
 # develop
 
+- 2026-12-18 — `develop` — Added Rambling Ranger to verify multiline field limits and complete journal text across two appendix pages. Restored Complex Captions data, adapted Word exports to the revised appendix headings and separated fixture warnings from passes and failures.
+
+- 2026-12-18 — `develop` — Set an 8 pt recommended minimum and 6 pt absolute floor for populated text. Added guidance for individual table cells, linked overflow notes and the Complex Captions Word and Modern PDF release checks. Preserved the wider Character Notes spell column.
+
+- 2026-12-18 — `develop` — Added separate Word and PDF template font checks and saved export comparisons. Release now checks both formats before replacing downloads. Preserved Word table font settings during population, retained 8 pt Notes spell rows, and matched Weapons spacing to Armor. Confirmed both font suites block deliberately altered releases. PDF auto-fit below 6 pt is reported separately. Live model exports remain unverified.
+
 - 2026-12-18 — `develop` — Added standalone Character Notes v3 and Character Abilities v2 downloads and checks that both match the templates bundled with the skill.
 
 - 2026-12-18 — `develop` — Switched new Character Abilities documents to Appendix Template Extended v2. Treat sample wording as formatting guidance, retain spell column labels and keep Equipment details below the heading. Verified nine spell tables for Word Warrior and seven for Unprepared Practitioner. Visual pagination remains unchecked.

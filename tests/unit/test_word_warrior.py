@@ -14,8 +14,6 @@ def read(path):
 
 
 class WordWarriorTest(unittest.TestCase):
-    output = None
-
     def assert_equipment_body_text(self, notes):
         paragraphs = notes.findall(".//{*}p")
         heading, = [p for p in paragraphs if "".join(p.itertext()) == "Equipment:"]
@@ -46,9 +44,12 @@ class WordWarriorTest(unittest.TestCase):
         self.assertEqual(paragraphs.count("Granted By: Wizard"), len(expected))
 
     def test_both_word_documents(self):
-        data = json.loads(warrior.FIXTURE.read_text())
         with TemporaryDirectory() as folder:
-            notes, abilities = map(read, warrior.generate(self.output or Path(folder)))
+            self.check_documents(warrior.generate(Path(folder)))
+
+    def check_documents(self, paths):
+        data = json.loads(warrior.FIXTURE.read_text())
+        notes, abilities = map(read, paths)
         self.assert_equipment_body_text(notes)
         tables = notes.findall(".//{*}tbl")
         self.assertEqual(len(tables), 5)
@@ -79,10 +80,12 @@ class WordWarriorTest(unittest.TestCase):
 
     def test_unused_table_is_omitted(self):
         with TemporaryDirectory() as folder:
-            paths = warrior.generate(self.output or Path(folder), include_unprepared=False)
-            for path in paths:
-                self.assertTrue(path.name.startswith("Unprepared Practitioner Character "))
-            notes, abilities = map(read, paths)
+            self.check_without_unprepared(warrior.generate(Path(folder), include_unprepared=False))
+
+    def check_without_unprepared(self, paths):
+        for path in paths:
+            self.assertTrue(path.name.startswith("Unprepared Practitioner Character "))
+        notes, abilities = map(read, paths)
         self.assert_equipment_body_text(notes)
         data = json.loads(warrior.FIXTURE.read_text())
         data["unprepared"] = []

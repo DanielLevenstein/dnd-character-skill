@@ -1,0 +1,8 @@
+{
+  "name": "Complex Captions",
+  "weapon": "Quarterstaff",
+  "weapon_notes": "Versatile. Use 1d6 - 1 bludgeoning damage with one hand or 1d8 - 1 with two hands. The copper band marks the end used as an arcane focus.",
+  "spell": "Shield",
+  "casting_time": "Reaction. Cast when you are hit by an attack roll or targeted by Magic Missile, before resolving the damage.",
+  "spell_notes": "V, S. Keep one hand free for the gesture. The ward lasts until the start of your next turn, including against the triggering attack."
+}

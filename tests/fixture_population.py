@@ -6,7 +6,6 @@ import os
 from pathlib import Path
 import re
 import sys
-import unittest
 from tempfile import TemporaryDirectory
 from urllib.error import HTTPError, URLError
 from unittest.mock import patch
@@ -14,7 +13,10 @@ from unittest.mock import patch
 
 import pymupdf as pdf
 
+import word_warrior
 from unit.test_word_warrior import WordWarriorTest
+from unit.test_complex_captions import ComplexCaptionsTest
+from unit.test_rambling_ranger import RamblingRangerTest
 from local_ollama import DEFAULT_MODEL, OLLAMA_URL, ROOT, ask_ollama, ollama_endpoint, result_json
 
 FIXTURES = ROOT / "tests/fixtures/character_notes/v1"
@@ -23,6 +25,9 @@ LOGS = ROOT / "output/test/logs/fixture_exports"
 sys.path.insert(0, str(ROOT / ".agents/skills/create-dnd-character-sheets/scripts"))
 
 import fill_base_sheet
+from font_limits import PREFERRED_SIZE
+from check_pdf_fonts import check_pdf_fonts
+from check_word_fonts import ABILITIES, NOTES, check_word_fonts
 from fill_base_sheet import (
     base_for,
     blank_fields,
@@ -394,7 +399,7 @@ def render_fancy(data, note, base, destination):
                     if widget.field_flags & pdf.PDF_TX_FIELD_IS_MULTILINE and values[widget.field_name]:
                         size = widget.text_fontsize
                         while size > MIN_SIZE and appendix_height(values[widget.field_name], size, widget.rect.width) > widget.rect.height:
-                            size -= 0.5
+                            size = max(MIN_SIZE, size - 0.5)
                         if spells_column and appendix_height(values[widget.field_name], size, widget.rect.width) > widget.rect.height:
                             name = values[widget.field_name].splitlines()[0]
                             raise ValueError(f"Spell {name!r} cannot fit in a full Fancy spell column.")
@@ -562,8 +567,17 @@ PLAIN = str.maketrans({"\u2212": "-", "\u2019": "'", "\u201c": '"', "\u201d": '"
 def assert_populated_fields(path, template):
     """Every PDF field the fixture notes populate must be stored in the export with that value."""
     expected = {name: value for name, value in template["fields"].items() if value is not None}
+    with pdf.open(fill_base_sheet.template_path(base_for(template))) as blank:
+        expected = fill_base_sheet.table_values(blank, expected)
     with pdf.open(path) as document:
         widgets = {widget.field_name: widget for page in document for widget in page.widgets() or ()}
+        for column in ("class_features", "subclass_features"):
+            if "Table notes\n" not in str(expected.get(column, "")):
+                continue
+            page = document[0]
+            if not contains_complete_text(expected[column].translate(PLAIN),
+                                          shown_text(page, widgets[column])):
+                raise ValueError("Table notes were clipped below the attacks table")
     problems = []
     for name, value in sorted(expected.items()):
         widget = widgets.get(name)
@@ -636,12 +650,12 @@ def save_numbered_file(candidate, output, stem):
             continue
 
 
-def save_failed_pdf(candidate, output, stem):
+def save_failed_export(candidate, output, stem):
     if candidate.is_file():
         failed = output / "failed"
         failed.mkdir(parents=True, exist_ok=True)
         destination = save_numbered_file(candidate, failed, stem)
-        print(f"Saved PDF for troubleshooting: {destination}", file=sys.stderr, flush=True)
+        print(f"Saved file for troubleshooting: {destination}", file=sys.stderr, flush=True)
 
 
 def verify_summary(path, summary):
@@ -656,15 +670,15 @@ def verify_summary(path, summary):
     raise ValueError("Missing backstory widget")
 
 
-def run_fixture(args, fixture, workspace, log_path, *, output=None, warn=None):
+def run_fixture(args, fixture, workspace, log_path, *, output=None, warn=None, font_warnings=None):
     """Populate one fixture. Live summaries require a successful model call and visible text."""
     data, note = load_notes(fixture)
     if data["layout"] == "Custom":
-        return run_christmas_fixture(args, data, note, workspace, log_path, output, warn)
-    return populate(args, data, note, workspace, log_path, output, warn)
+        return run_christmas_fixture(args, data, note, workspace, log_path, output, warn, font_warnings)
+    return populate(args, data, note, workspace, log_path, output, warn, font_warnings)
 
 
-def run_christmas_fixture(args, data, note, workspace, log_path, output, warn):
+def run_christmas_fixture(args, data, note, workspace, log_path, output, warn, font_warnings=None):
     """Bind the v2 form filler to the inspected holiday sheet for this noncaster."""
     if data.get("template") != "Character Template Christmas v1.pdf" or data.get("casting"):
         raise ValueError("Expected a noncasting Christmas fixture")
@@ -690,10 +704,10 @@ def run_christmas_fixture(args, data, note, workspace, log_path, output, warn):
                              f'Ki Points (Focus Points): {data["focus_remaining"]} / {data["level"]}')
     # Only the template lookup changes. The real field projection, fill and readback still run.
     with patch.object(fill_base_sheet, "template_path", return_value=template):
-        return populate(args, data, note, workspace, log_path, output, warn)
+        return populate(args, data, note, workspace, log_path, output, warn, font_warnings)
 
 
-def populate(args, data, note, workspace, log_path, output, warn):
+def populate(args, data, note, workspace, log_path, output, warn, font_warnings=None):
     template = field_template(data, note)
     live = getattr(args, "live_summary", False)
     if live:
@@ -735,6 +749,14 @@ def populate(args, data, note, workspace, log_path, output, warn):
             candidate = styled
         if live:
             verify_summary(candidate, supplement["backstory"])
+        source = fill_base_sheet.template_path(base_for(data))
+        small = check_pdf_fonts(source, candidate)
+        if font_warnings is not None:
+            font_warnings.extend(small)
+        elif small:
+            print(f"WARN {stem}: {len(small)} fields below preferred {PREFERRED_SIZE} pt: "
+                  f"{', '.join(small[:3])}", file=sys.stderr)
+
         for step, action in (("first draft validation", lambda: validate_pdf(candidate, data, note)),
                              ("first draft populated fields", lambda: assert_populated_fields(candidate, draft))):
             try:
@@ -745,27 +767,39 @@ def populate(args, data, note, workspace, log_path, output, warn):
                 warn.append(f"{step}: {error}")
                 print(f"WARN {step}: {error}", file=sys.stderr, flush=True)
     except (OSError, RuntimeError, ValueError):
-        save_failed_pdf(candidate, output, stem)
+        save_failed_export(candidate, output, stem)
         raise
     return save_numbered_file(candidate, output, stem)
 
 
-WORD_FIXTURES = {
-    "word-warrior": "test_both_word_documents",
-    "unprepared-practitioner": "test_unused_table_is_omitted",
-}
+DOCUMENT_FIXTURES = ("word-warrior", "unprepared-practitioner", "complex-captions", "rambling-ranger")
 
 
-def run_word_fixture(slug, workspace):
-    test = WordWarriorTest(WORD_FIXTURES[slug])
-    test.output = workspace
-    if not unittest.TextTestRunner(verbosity=2).run(test).wasSuccessful():
-        raise ValueError(f"{slug} checks failed")
-    documents = sorted(workspace.glob("*.docx"))
-    if len(documents) != 2:
-        raise ValueError("Expected both Character Notes and Character Abilities")
-    return ", ".join(str(save_numbered_file(path, OUTPUT, path.stem))
-                     for path in documents)
+def export_documents(slug, workspace):
+    if slug == "rambling-ranger":
+        return RamblingRangerTest().export_and_check(workspace)
+    if slug == "complex-captions":
+        return ComplexCaptionsTest().export_and_check(workspace)
+    include_unprepared = slug == "word-warrior"
+    documents = word_warrior.generate(workspace, include_unprepared=include_unprepared)
+    checks = WordWarriorTest()
+    if include_unprepared:
+        checks.check_documents(documents)
+    else:
+        checks.check_without_unprepared(documents)
+    for template, path in zip((NOTES, ABILITIES), documents, strict=True):
+        check_word_fonts(template, path)
+    return documents
+
+
+def run_document_fixture(slug, workspace):
+    try:
+        documents = export_documents(slug, workspace)
+    except Exception as error:
+        for path in workspace.iterdir():
+            save_failed_export(path, OUTPUT, path.stem)
+        raise ValueError(str(error)) from error
+    return ", ".join(str(save_numbered_file(path, OUTPUT, path.stem)) for path in documents)
 
 
 def main():
@@ -775,7 +809,7 @@ def main():
         for path in sorted(FIXTURES.glob("*.md"))
         if path.is_file()
     }
-    choices = [*fixtures, *WORD_FIXTURES]
+    choices = [*fixtures, *DOCUMENT_FIXTURES]
     parser.add_argument(
         "--ollama-url",
         default=os.getenv("OLLAMA_URL", OLLAMA_URL),
@@ -820,30 +854,39 @@ def main():
     OUTPUT.mkdir(parents=True, exist_ok=True)
     LOGS.mkdir(parents=True, exist_ok=True)
     selected = args.fixture or (["barbra-bard"] if args.live_summary else choices)
-    if args.live_summary and WORD_FIXTURES.keys() & set(selected):
-        parser.error("--live-summary only supports PDF fixtures.")
+    if args.live_summary and set(DOCUMENT_FIXTURES) & set(selected):
+        parser.error("--live-summary requires a character notes PDF fixture.")
     print("PDF population with live summaries" if args.live_summary else "Fixture population from saved fields", flush=True)
+    warnings = 0
     passed = 0
     failed = 0
     with TemporaryDirectory(prefix=".fixture-population-", dir=OUTPUT) as temporary:
         run_root = Path(temporary)
         for slug in selected:
+            font_warnings = []
             workspace = run_root / slug
             workspace.mkdir(exist_ok=True)
             try:
-                if slug in WORD_FIXTURES:
-                    destination = run_word_fixture(slug, workspace)
+                if slug in DOCUMENT_FIXTURES:
+                    destination = run_document_fixture(slug, workspace)
                 else:
                     log_path = LOGS / f"{slug}_{next_number(LOGS, slug, '.log')}.log"
-                    destination = run_fixture(args, fixtures[slug], workspace, log_path)
+                    destination = run_fixture(args, fixtures[slug], workspace, log_path,
+                                              font_warnings=font_warnings)
             except (OSError, RuntimeError, ValueError) as error:
                 failed += 1
                 print(f"FAIL {slug}: {error}", file=sys.stderr, flush=True)
             else:
-                passed += 1
-                print(f"PASS {slug}: {destination}", flush=True)
+                if font_warnings:
+                    warnings += 1
+                    examples = ", ".join(font_warnings[:3])
+                    print(f"WARN {slug}: {len(font_warnings)} below {PREFERRED_SIZE} pt "
+                          f"({examples}) — {destination}", flush=True)
+                else:
+                    passed += 1
+                    print(f"PASS {slug}: {destination}", flush=True)
 
-    print(f"Results: {passed} passed, {failed} failed.")
+    print(f"Results: {passed} passed, {warnings} warnings, {failed} failed.")
     return 1 if failed else 0
 
 

@@ -151,14 +151,14 @@ Install dependencies with `python3 -m pip install -r requirements.txt` and run t
 | Command | Coverage | Model required |
 |---|---|---|
 | `./run_unit_tests.sh` | Tests in `tests/unit/`, including calculations, template checks, PDF regressions and scoring logic | No |
-| `./run_fixture_population_tests.sh` | Populate and reopen nine PDFs and four Word documents using saved character data | No |
+| `./run_fixture_population_tests.sh` | Populate and reopen nine full PDFs, two focused PDFs and six Word documents using saved character data | No |
 | `./run_fixture_population_tests.sh --live-summary` | Generate a fresh summary from an existing story and check it in a PDF | Local Ollama |
 | `./run_release_tests.sh` | Verify a temporary release, run packaged unit and fixture population tests, and check six preset field reviews | No |
 | `./run_performance_tests.sh` | Time four verified PDF exports and write a JSON report | No |
 | `./run_performance_tests.sh --updates` | Measure character data processing and score updates | No |
 | `./run_performance_tests.sh --codex` | Run four isolated character-update scenarios with the configured Codex account | Codex CLI |
 | `./run_performance_tests.sh --questions creation` | Measure individual turns of the scored conversation | Local Ollama |
-| `./run_question_generation_tests.sh` | Four-turn creation, Saint Nicolas inference and context probe | Local Ollama |
+| `./run_live_model_tests.sh` | Four-turn creation, Saint Nicolas inference and context probe | Local Ollama |
 | `python3 tests/skill_probe.py --chat` | Manual interview | Local llama.cpp |
 
 Use `./run_unit_tests.sh -v` to list individual results or `-k LiveRunnerTests` to check the scorer with simulated replies. The unit runner blocks Python socket connections and direct Codex, Ollama and llama.cpp launches in the test process.
@@ -177,7 +177,7 @@ The runner prints the path of each JSON report under `output/test/performance/`.
 
 ### Question generation and player choices
 
-Start Ollama with a locally installed model. The default is `qwen2.5:7b`. Run only the multi-turn test with `./run_question_generation_tests.sh --creation`. Use `--case` repeatedly to combine cases, or omit selectors for the full suite. Set `--model`, `--num-ctx`, `--timeout` or a loopback `--ollama-url` to change the defaults. The runner also reads `OLLAMA_MODEL` and `OLLAMA_URL`.
+Start Ollama with a locally installed model. The default is `qwen2.5:7b`. Run only the multi-turn test with `./run_live_model_tests.sh --creation`. Use `--case` repeatedly to combine cases, or omit selectors for the full suite. Set `--model`, `--num-ctx`, `--timeout` or a loopback `--ollama-url` to change the defaults. The runner also reads `OLLAMA_MODEL` and `OLLAMA_URL`.
 
 The [creation scenario](tests/fixtures/creation.json) sends the complete skill and question template. Each new turn includes the model's actual previous replies. The scorer checks corrections to level, name and background, carries forward confirmed choices, and checks that the weapon stays open, becomes confirmed and is later withdrawn. It checks the question topic using keywords, including an immediately preceding choice when the question asks “Which one?”. It also checks explicit standard arrays in the reply. The expected state and scoring rules stay out of the conversation. Review the printed replies for tone and quality.
 
@@ -187,9 +187,20 @@ A full pass requires six live responses across three cases. Exit code 1 means a 
 
 `python3 release_skill.py` runs `test_agent_templates.py` before generation and `test_distribution_templates.py` before publishing. The latter checks each newly generated PDF and any additional PDFs the release will leave in the destination. A failing test stops the release before downloads are replaced.
 
+The same release runs `test_word_fonts.py` and `test_pdf_fonts.py` before replacing any downloads. The Word checks cover Character Notes v3 and Character Abilities v2, including empty cells, headings, body text and populated spell rows. The PDF checks compare each source layout and its downloads with the reviewed page text and field styles in [pdf-fonts.json](tests/fixtures/pdf-fonts.json). Each page lists visible font and size counts and field groups. A `#` in a group stands for a number. Review intentional layout changes before updating these expectations.
+
+The fixture runner checks the saved files against the templates. All three Word fixtures use the same PASS or FAIL summary as the PDFs. A matching export only establishes that the fixture writer preserved formatting. To check files created by a model, run the following commands from the skill folder with the actual output paths.
+
+```sh
+python3 scripts/check_word_fonts.py --notes "Character Notes.docx" --abilities "Character Abilities.docx"
+python3 scripts/check_pdf_fonts.py Modern "Character Sheet.pdf"
+```
+
+Use `Classic`, `Modern` or `Christmas` for the editable base. The PDF check allows the renderer’s normal auto-fit and bold spell names. Sizes below 8 pt produce a readability warning. Sizes below 6 pt fail validation. Review generated appendix pages and viewer-specific font substitutions visually.
+
 Run `./run_release_tests.sh` from the repository root. It builds a temporary candidate from source, compares every ZIP entry with source, checks the six blank PDFs and both Word downloads, and runs the unit suite and saved fixtures against the extracted skill. It leaves `dist/` and prior exports untouched. The temporary files disappear on exit.
 
-Word Warrior and Unprepared Practitioner check Character Notes and Character Abilities with and without unprepared spells. The nine v1 characters test PDF rendering and field values. A fixture that needs a model summary fails with the missing keys. The six v0 characters test preset questions against fresh previews. This mode does not evaluate conversation quality, model-generated notes or live rules.
+Word Warrior and Unprepared Practitioner check Character Notes and Character Abilities with and without unprepared spells. Complex Captions checks weapon and spell overflow in both formats. The nine v1 characters test PDF rendering and field values. A fixture that needs a model summary fails with the missing keys. The six v0 characters test preset questions against fresh previews. This mode does not evaluate conversation quality, model-generated notes or live rules.
 
 ### Interactive offline interview
 
@@ -201,19 +212,25 @@ Chat loads the complete `SKILL.md` and question template into one llama.cpp conv
 
 ### Saint Nicolas inference test
 
-Run `python3 tests/skill_probe.py --saint-nicolas --qwen-gguf` for a server-free CPU run, or `./run_question_generation_tests.sh --saint-nicolas` for local Ollama. The model receives the full `SKILL.md`, a scripted exchange and a response format. Only the scorer reads the expected answers in [saint-nicolas.json](tests/fixtures/saint-nicolas.json).
+Run `python3 tests/skill_probe.py --saint-nicolas --qwen-gguf` for a server-free CPU run, or `./run_live_model_tests.sh --saint-nicolas` for local Ollama. The model receives the full `SKILL.md`, a scripted exchange and a response format. Only the scorer reads the expected answers in [saint-nicolas.json](tests/fixtures/saint-nicolas.json).
 
 The player accepts a suggested subclass, corrects the level from 5 to 10 and leaves a weapon undecided. The scorer checks the final decisions, default edition, unarmored AC, proficiency bonus, remaining Focus Points, export deferral and presence of a question. Review the printed reply for question quality. This tests one inferred response to a fixed history. It does not build a PDF. A missing model, malformed response or wrong result fails the command. Run this separately from the model-free release check.
 
 ### Local model check
 
-Run `./run_question_generation_tests.sh --probe` with Ollama running and Qwen 2.5 7B installed. To run on CPU without a server, use `python3 tests/skill_probe.py --qwen-gguf` with llama.cpp installed. It reads the local Ollama copy of qwen2.5:7b. You can also supply a Qwen2.5 Instruct GGUF path after the flag.
+Run `./run_live_model_tests.sh --probe` with Ollama running and Qwen 2.5 7B installed. To run on CPU without a server, use `python3 tests/skill_probe.py --qwen-gguf` with llama.cpp installed. It reads the local Ollama copy of qwen2.5:7b. You can also supply a Qwen2.5 Instruct GGUF path after the flag.
 
 The probe sends all of `SKILL.md` with random codes at both ends and a level 5 ranger request. It checks code recall and looks for 2024, ranger and a question mark in the reply. Inspect the printed answer for quality. A failure can reflect instruction following or truncation. Adjust `--num-ctx` (default 16384) to compare. This single turn excludes linked references, tool calls and prior conversation.
 
 ### Fixture population
 
-Run `./run_fixture_population_tests.sh` for all 11 fixtures. The runner saves numbered copies of the nine PDFs and four Word documents together in `output/test/character_sheets/v1/`.
+Run `./run_fixture_population_tests.sh` for all 13 fixtures. The runner saves numbered copies of the nine full PDFs, two focused PDFs and six Word documents together in `output/test/character_sheets/v1/`.
+
+Each fixture counts once as passed, warning or failed. A warning means the exported file passed validation with text below the preferred 8 pt. Failures take precedence and return a nonzero exit status.
+
+Run `./run_fixture_population_tests.sh --fixture rambling-ranger` to verify that a fixed backstory field rejects oversized text and the full journal survives across editable appendix pages. The fixture uses a saved summary in the base sheet.
+
+Run `./run_fixture_population_tests.sh --fixture complex-captions` to check long weapon notes, spell casting times and spell notes in both Word documents and a focused Modern PDF. The checks follow the table references to the full text.
 
 Each Word fixture generates and reopens Character Notes and Character Abilities. Use `--fixture word-warrior` to check unprepared rituals or `--fixture unprepared-practitioner` to check that the unused table and spell section disappear. To run both together, use
 

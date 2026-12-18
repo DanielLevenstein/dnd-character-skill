@@ -4,20 +4,39 @@ from pathlib import Path
 from xml.dom.minidom import parseString
 from zipfile import ZipFile
 
+import pymupdf as pdf
+
 ROOT = Path(__file__).resolve().parents[1]
 TEMPLATES = ROOT / ".agents/skills/create-dnd-character-sheets/assets/templates"
 FIXTURE = ROOT / "tests/fixtures/word-warrior.json"
+CAPTIONS = FIXTURE.with_name("complex-captions.json")
 OUTPUT = ROOT / "output/test/character_notes"
 DOCUMENT = "word/document.xml"
 
 
 def write(p, value):
-    """Keep the template paragraph style, replacing only its inline content."""
+    """Carry font settings from placeholder text or an empty cell's paragraph mark."""
     doc = p.ownerDocument
+    # Keep the font and size, without copying a label's bold or character style.
+    fonts = {}
+    for parent in p.childNodes:
+        if parent.nodeName not in ("w:pPr", "w:r"):
+            continue
+        for props in parent.getElementsByTagName("w:rPr"):
+            for item in props.childNodes:
+                if item.nodeName in ("w:rFonts", "w:sz", "w:szCs"):
+                    fonts[item.nodeName] = item.cloneNode(True)
+        if parent.nodeName == "w:r" and parent.getElementsByTagName("w:t"):
+            break
     for node in list(p.childNodes):
         if node.nodeName != "w:pPr":
             p.removeChild(node)
     run = p.appendChild(doc.createElement("w:r"))
+    if fonts:
+        props = run.appendChild(doc.createElement("w:rPr"))
+        for key in ("w:rFonts", "w:sz", "w:szCs"):
+            if key in fonts:
+                props.appendChild(fonts[key])
     for i, line in enumerate(value.split("\n")):
         if i:
             run.appendChild(doc.createElement("w:br"))
@@ -40,7 +59,30 @@ def paragraph(anchor, value, style=None, new_page=False):
     return p
 
 
+def fits_cell(text, width, size):
+    """Allow two wrapped lines in a compact row, reserving the cell margins."""
+    line = ""
+    count = 1
+    for word in text.split():
+        if pdf.get_text_length(word, fontsize=size) > width:
+            return False
+        trial = f"{line} {word}" if line else word
+        if pdf.get_text_length(trial, fontsize=size) > width:
+            count += 1
+            line = word
+        else:
+            line = trial
+    return count <= 2 and "\n" not in text
+
+
 def rows(table, values):
+    anchor = table.nextSibling
+    headers = ["".join(t.firstChild.data for t in c.getElementsByTagName("w:t") if t.firstChild).strip()
+               for c in table.getElementsByTagName("w:tr")[0].getElementsByTagName("w:tc")]
+    spell = headers[0] == "Spell Level"
+    title = {"Weapon": "Weapon notes", "Armor": "Armor notes"}.get(headers[0], "Table notes")
+    details = []
+
     blank = table.getElementsByTagName("w:tr")[-1]
     # Cloned rows and paragraphs must not reuse the template's Word IDs.
     for node in [blank, *blank.getElementsByTagName("w:p")]:
@@ -49,9 +91,22 @@ def rows(table, values):
                 node.removeAttribute(key)
     for row in values:
         copy = table.insertBefore(blank.cloneNode(True), blank)
-        for cell, value in zip(copy.getElementsByTagName("w:tc"), row, strict=True):
+        label = row[1 if spell else 0]
+        for cell, header, value in zip(copy.getElementsByTagName("w:tc"), headers, row, strict=True):
+            width = int(cell.getElementsByTagName("w:tcW")[0].getAttribute("w:w")) / 20 - 12
+            sizes = cell.getElementsByTagName("w:sz")
+            size = int(sizes[0].getAttribute("w:val")) / 2 if sizes else 10
+            if not fits_cell(value, width, size):
+                marker = f"[{len(details) + 1}]"
+                details.append(f"{marker} {label} — {header}: {value}")
+                lead = value.partition(". ")[0]
+                value = f"{lead} {marker}" if fits_cell(f"{lead} {marker}", width, size) else marker
             write(cell.getElementsByTagName("w:p")[0], value)
     table.removeChild(blank)
+    if details:
+        paragraph(anchor, "Spell notes" if spell else title, "Heading5")
+        for text in details:
+            paragraph(anchor, text)
 
 
 def notes(doc, data):
@@ -70,7 +125,7 @@ def notes(doc, data):
     write(p[4], f"Ability Score Calculation\nBase Ability Scores\n{stats(base)}\nClass / ancestry bonuses: None\nBackground: +2 INT, +1 WIS")
     paragraph(p[6], "Proficiency +2    •    Initiative +4    •    Passive Perception 13    •    Speed 30 ft.")
     rows(weapons, [("Dagger (2)", "+4", "1d4 + 2", "Piercing", "20/60 ft."),
-                   ("Quarterstaff", "+1", "1d6 − 1", "Bludgeoning", "1d8 − 1 (2H)"),
+                   ("Quarterstaff", "+1", "1d6 − 1", "Bludgeoning", data.get("weapon_notes", "1d8 − 1 (2H)")),
                    ("Fire Bolt", "+5", "1d10", "Fire", "120 ft."),
                    ("Ray of Frost", "+5", "1d8", "Cold", "60 ft.")])
     rows(armor, [("Unarmored", "10 + 2 DEX = 12", "Robe"),
@@ -107,7 +162,7 @@ def duplicate(template, anchor):
 
 def spell_block(anchor, templates, spell, group):
     name, time, distance, duration, components, description = spell
-    heading, table, source = [duplicate(node, anchor) for node in templates]
+    heading, table, detail, source = [duplicate(node, anchor) for node in templates]
     write(heading, name)
     heading.getElementsByTagName("w:pPr")[0].appendChild(anchor.ownerDocument.createElement("w:keepNext"))
     level = "0" if group == "cantrips" else "1"
@@ -115,26 +170,38 @@ def spell_block(anchor, templates, spell, group):
         components += " • Ritual"
     rows(table, [(level, name, time, distance, duration, components)])
     write(source, "Granted By: Wizard")
-    paragraph(anchor, description)
+    write(detail, description)
 
 
 def abilities(doc, data):
     body = doc.getElementsByTagName("w:body")[0]
-    # Only top-level paragraphs are section anchors. Table cells have their own paragraphs.
-    (title, racial, traits, features, proficiencies, spells, cantrips, cantrip_name,
-     cantrip_source, prepared, level, spell_name, spell_source, unprepared,
-     page_break, background, details, feats, backstory) = [
-        node for node in body.childNodes if node.nodeName == "w:p"
-    ]
-    cantrip_table, level_table = doc.getElementsByTagName("w:tbl")
-    cantrip_block = (cantrip_name, cantrip_table, cantrip_source)
-    leveled_block = (spell_name, level_table, spell_source)
+    nodes = [node for node in body.childNodes if node.nodeName in ("w:p", "w:tbl")]
+    headings = {"".join(t.firstChild.data for t in node.getElementsByTagName("w:t")
+                        if t.firstChild).strip().rstrip(":").casefold(): node
+                for node in nodes if node.nodeName == "w:p"}
+
+    def after(heading):
+        return nodes[nodes.index(headings[heading]) + 1]
+
+    def spell_template(table):
+        i = nodes.index(table)
+        return nodes[i - 1], table, nodes[i + 1], nodes[i + 2]
+
+    title = nodes[0]
+    traits = after("racial abilities")
+    proficiencies = after("class features")
+    background = headings["background features"]
+    details = after("background features")
+    prepared, level = headings["prepared spells"], headings["level 1"]
+    unprepared = headings["unprepared spells"]
+    page_break = after("unprepared spells")
+    cantrip_block, leveled_block = map(spell_template, doc.getElementsByTagName("w:tbl"))
     write(title, data["name"] + " | Character Abilities")
     write(traits, "Dwarf | Medium, 30 ft.\n" + "\n".join(data["species_features"]))
     write(proficiencies, "Wizard | Level 1 | Subclass at level 3\nSaves: INT, WIS • Skills: Arcana, Investigation"
           "\nWeapons: Simple weapons • Armor training: None")
     for text in data["class_features"]:
-        paragraph(spells, text)
+        paragraph(background, text)
     for spell in data["cantrips"]:
         spell_block(prepared, cantrip_block, spell, "cantrips")
     for spell in data["prepared"]:
@@ -150,7 +217,8 @@ def abilities(doc, data):
         body.removeChild(node)
     write(details, "Guard grants +2 Intelligence, +1 Wisdom, Athletics, Perception and dice set proficiency."
           "\nLanguages: Common, Dwarvish and Elvish")
-    paragraph(backstory, data["feat"] + " No magic items.")
+    write(after("feats"), data["feat"])
+    write(after("magic items"), "No magic items.")
     end = doc.getElementsByTagName("w:sectPr")[-1]
     paragraph(end, data["appearance"])
     paragraph(end, data["story"])
@@ -158,8 +226,15 @@ def abilities(doc, data):
     paragraph(end, data["sources"])
 
 
-def generate(output=OUTPUT, *, include_unprepared=True):
+def generate(output=OUTPUT, *, include_unprepared=True, captions=None):
     data = json.loads(FIXTURE.read_text())
+    if captions:
+        data["story"] = data["story"].replace(data["name"], captions["name"])
+        data["name"] = captions["name"]
+        data["weapon_notes"] = captions["weapon_notes"]
+        spell, = [row for row in data["prepared"] if row[0] == captions["spell"]]
+        spell[1] = captions["casting_time"]
+        spell[4] = captions["spell_notes"]
     if not include_unprepared:
         name = "Unprepared Practitioner"
         data["story"] = data["story"].replace(data["name"], name)

@@ -1,5 +1,6 @@
 """Regression coverage for saved fixture PDFs without a model server."""
 
+from io import StringIO
 from pathlib import Path
 import json
 import re
@@ -16,6 +17,26 @@ class FixturePDFExports(unittest.TestCase):
         temporary = TemporaryDirectory()
         self.addCleanup(temporary.cleanup)
         self.root = Path(temporary.name)
+
+    def test_summary_counts_each_fixture_once(self):
+        def export(args, fixture, workspace, log_path, *, font_warnings):
+            if fixture.stem != "fighting-fred":
+                font_warnings.extend(["equipment", "appearance"])
+            if fixture.stem == "wired-wizard":
+                raise ValueError("clipped text")
+            return fixture.stem
+
+        argv = ["fixture_population", "--fixture", "fighting-fred", "--fixture", "barbra-bard",
+                "--fixture", "wired-wizard"]
+        with (patch.object(v1, "OUTPUT", self.root), patch.object(v1, "LOGS", self.root),
+              patch.object(v1, "run_fixture", export), patch("sys.argv", argv),
+              patch("sys.stdout", new_callable=StringIO) as out, patch("sys.stderr", new_callable=StringIO)):
+            self.assertEqual(v1.main(), 1)
+            self.assertEqual(out.getvalue().splitlines()[-1], "Results: 1 passed, 1 warnings, 1 failed.")
+            self.assertEqual(out.getvalue().count("WARN "), 1)
+            del argv[-2:]
+            self.assertEqual(v1.main(), 0)
+            self.assertEqual(out.getvalue().splitlines()[-1], "Results: 1 passed, 1 warnings, 0 failed.")
 
     def render(self, slug):
         data, note = v1.load_notes(v1.FIXTURES / f"{slug}.md")

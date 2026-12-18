@@ -39,8 +39,8 @@ def run_template_test(module: str, **paths: Path) -> None:
     env = os.environ.copy()
     env.update({key: str(path) for key, path in paths.items()})
     print(f"Checking {module}.py", file=sys.stderr, flush=True)
-    subprocess.run([sys.executable, "-m", "unittest", "-v", module],
-                   cwd=ROOT / "tests/unit", env=env, check=True)
+    subprocess.run([sys.executable, "-m", "unittest", "-v", f"unit.{module}"],
+                   cwd=ROOT / "tests", env=env, check=True)
 
 
 def main() -> None:
@@ -63,6 +63,11 @@ def main() -> None:
         ], check=True, stdout=subprocess.DEVNULL)
         run_template_test("test_distribution_templates", DND_TEST_DOWNLOADS=templates_dir,
                           DND_TEST_EXISTING=destination / "templates")
+        run_template_test("test_word_fonts", DND_TEST_DOWNLOADS=templates_dir)
+        run_template_test("test_pdf_fonts", DND_TEST_DOWNLOADS=templates_dir,
+                          DND_TEST_EXISTING=destination / "templates", DND_FANCY_TEMPLATE=args.template)
+        run_template_test("test_complex_captions")
+        run_template_test("test_rambling_ranger")
         package_skill(staging / archive_name)
 
         (destination / 'templates').mkdir(exist_ok=True)

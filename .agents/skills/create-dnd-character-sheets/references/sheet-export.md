@@ -73,7 +73,7 @@ When repopulating, correcting, or regenerating a sheet, preserve its existing Cl
 
 Fancy and Dynamic are separate layouts. Never substitute one for the other.
 
-Christmas and custom templates are whole sheets: never append an Extended, Fancy or Dynamic appendix to them (Daniel). Content that doesn't fit stays in the notes, or the player can choose a bundled layout with an appendix instead. Save Christmas as `"layout": "Default Christmas"`; `fill_base_sheet.py` fills it like Classic and Modern, with the same [style rules](template-style.md).
+Christmas and custom templates are whole sheets: never append an Extended, Fancy, or Dynamic appendix to them (Daniel). Content that doesn't fit stays in the notes, or the player can choose a bundled layout with an appendix instead. Save Christmas as `"layout": "Default Christmas"`; `fill_base_sheet.py` fills it like Classic and Modern, with the same [style rules](template-style.md).
 
 - **Fancy** appends pages from `Character Template Fancy.v4.pdf` and fills them with the [Fancy appendix workflow](editable-appendix.md).
 - **Dynamic** renders with `scripts/layout_appendix.py` (`"template": "dynamic"`) in the v2 flowing layout (`Appendix Template Dynamic v2.pdf`): Character Abilities, the spell levels one after another, each under its full "Detailed Spells - Level N" header, then Backstory and Sources. Each spell gets its own name and description fields. `Appendix Template Dynamic v1.pdf` (one page per level) is the blank standalone download. Its Character Abilities page borrows the Fancy boxes (Racial Abilities, Background, Class Abilities, Feats & Magic Items) through each section's `box` key. Follow the [Dynamic spell workflow](dynamic-spells.md) for full spell descriptions and editable slot trackers.
@@ -82,7 +82,7 @@ Keep any fillable fields on the base sheet in both.
 
 When delivering **Character Abilities.docx**, including for Custom Word, explain that the player can use it on its own in Microsoft Word or customize it, export it as a PDF and append it to a base character sheet.
 
-For Custom Word, follow the [existing document workflow](file-management.md#existing-word-documents) and build a template from the player's example document as described in [Word templates](file-management.md#word-templates), fill a numbered copy of it with the current character's confirmed information, and return it as an editable Character Abilities `.docx`. Keep the example's formatting, section order, tables, terminology and purpose-specific fields; don't replace them with generic inputs.
+For Custom Word, follow the [existing document workflow](file-management.md#existing-word-documents) and build a template from the player's example document as described in [Word templates](file-management.md#word-templates), fill a numbered copy of it with the current character's confirmed information, and return it as an editable Character Abilities `.docx`. Keep the example's formatting, section order, tables, terminology, and purpose-specific fields; don't replace them with generic inputs.
 
 The template filenames below are relative to [assets/templates](../assets/templates/). Older template versions are bundled too: when a template has several versions, use the one named below, which is the latest, unless the player asks for an older version. Use `Appendix Template Extended v2.docx` to create Character Abilities when no current abilities document or applicable player-supplied Word template is available.
 
@@ -110,6 +110,20 @@ Always include Classic template page 1. Treat page 2 (character background, appe
 ## Review full pages before final PDF delivery
 
 A wholly empty or redundant page may be omitted from the final PDF if it contains no unique character information, required fields, usable trackers, or continuation content and the player did not request it. Preserve required base pages and intentional page breaks for retained content. Review the rendered pages and editable controls together. After removal, rebuild the form index, fix page numbering where applicable, and reopen the export to verify the remaining content and field editability.
+
+## Handle table overflow
+
+Use 8 pt as the recommended minimum for populated text and 6 pt as the absolute minimum. Preserve the template’s font and column widths. Check each cell independently in every table, including weapons and spells. A wider Notes column still serves as a quick reference. Keep full spell descriptions in the detailed spell section.
+
+When a value would clip, require scrolling, or crowd the row, leave a concise identifier and a matching marker in the cell. In Word, add a freeform section immediately below the affected table before the next section. Give it a separate heading and put each marked detail in a normal body paragraph naming the row and column. Preserve the full approved wording. In a fixed PDF use the freeform area below the table when available, or point to a labeled continuation. Verify every reference and its full visible text after saving. If the details cannot fit, report the field and resolve the overflow before delivery.
+
+## Check font consistency on completed exports
+
+Run these checks from the skill folder on the actual saved documents before delivery. Preserve the formatting of player-supplied layouts separately.
+
+- For the bundled Word layouts, run `python3 scripts/check_word_fonts.py --notes "NOTES.docx" --abilities "ABILITIES.docx"`. Omit the flag for a document you did not create. Preserve the source paragraph and run fonts, including the point size on the blank row when adding spell entries.
+- For a bundled editable base PDF, run `python3 scripts/check_pdf_fonts.py Modern "SHEET.pdf"` after merging. Use `Classic` or `Christmas` for those bases. Review warnings below 8 pt. A size below 6 pt fails the check. Keep approved text intact.
+- Correct unexpected font changes in the working copy and recheck it. These checks complement visual inspection of the rendered pages. If a check cannot run, report what remains unverified.
 
 ## Verify the base PDF
 
@@ -159,7 +173,7 @@ For a custom PDF, inspect a working copy first. Run [editable_trackers.py](../sc
 
 Use the actual values and geometry. Include coins_ep and coins_pp where present. Omit shared_coins unless splitting a reviewed shared box. Use an opaque matching RGB background only inside a printed value area. This masks visible marks and leaves the underlying source content intact. Never cover labels or artwork. For differently arranged pages or complex backgrounds, prepare the fields with PDF tools and run the same checks. Ask before changing layout if no safe space exists.
 
-Only on an explicit request to append Classic page two to an existing sheet, set `append_classic_backstory` to true. Keep page one, populate the new fields from confirmed data and preserve existing pages. Reopen the saved draft, compare rendered pages and change each tracker on a disposable copy. Verify distinct edits persist without ghost values, clipped text, lost styling or linked fields. Resolve failures before delivery.
+Only on an explicit request to append Classic page two to an existing sheet, set `append_classic_backstory` to true. Keep page one, populate the new fields from confirmed data, and preserve existing pages. Reopen the saved draft, compare rendered pages, and change each tracker on a disposable copy. Verify distinct edits persist without ghost values, clipped text, lost styling, or linked fields. Resolve failures before delivery.
 
 ### Preserve the supplied template
 
