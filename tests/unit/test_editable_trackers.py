@@ -3,7 +3,7 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 import unittest
 
-import pdf_population as fixture
+import fixture_population as fixture
 from editable_trackers import COINS, HP, prepare, pdf
 from fill_base_sheet import TEMPLATES, values_from_notes
 

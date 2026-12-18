@@ -1,4 +1,4 @@
-"""Populate and verify PDFs from saved characters. Use --live-summary to test backstory summarization."""
+"""Populate and verify PDF and Word documents from saved characters. Use --live-summary to test backstory summarization."""
 
 import argparse
 import json
@@ -6,6 +6,7 @@ import os
 from pathlib import Path
 import re
 import sys
+import unittest
 from tempfile import TemporaryDirectory
 from urllib.error import HTTPError, URLError
 from unittest.mock import patch
@@ -13,6 +14,7 @@ from unittest.mock import patch
 
 import pymupdf as pdf
 
+from unit.test_word_warrior import WordWarriorTest
 from local_ollama import DEFAULT_MODEL, OLLAMA_URL, ROOT, ask_ollama, ollama_endpoint, result_json
 
 FIXTURES = ROOT / "tests/fixtures/character_notes/v1"
@@ -623,9 +625,10 @@ def render_pdf(data, note, values, workspace):
     return candidate
 
 
-def save_numbered_pdf(candidate, output, stem):
+def save_numbered_file(candidate, output, stem):
     while True:
-        destination = output / f"{stem}_{next_number(output, stem, '.pdf')}.pdf"
+        number = next_number(output, stem, candidate.suffix)
+        destination = output / f"{stem}_{number}{candidate.suffix}"
         try:
             os.link(candidate, destination)
             return destination
@@ -637,7 +640,7 @@ def save_failed_pdf(candidate, output, stem):
     if candidate.is_file():
         failed = output / "failed"
         failed.mkdir(parents=True, exist_ok=True)
-        destination = save_numbered_pdf(candidate, failed, stem)
+        destination = save_numbered_file(candidate, failed, stem)
         print(f"Saved PDF for troubleshooting: {destination}", file=sys.stderr, flush=True)
 
 
@@ -744,7 +747,25 @@ def populate(args, data, note, workspace, log_path, output, warn):
     except (OSError, RuntimeError, ValueError):
         save_failed_pdf(candidate, output, stem)
         raise
-    return save_numbered_pdf(candidate, output, stem)
+    return save_numbered_file(candidate, output, stem)
+
+
+WORD_FIXTURES = {
+    "word-warrior": "test_both_word_documents",
+    "unprepared-practitioner": "test_unused_table_is_omitted",
+}
+
+
+def run_word_fixture(slug, workspace):
+    test = WordWarriorTest(WORD_FIXTURES[slug])
+    test.output = workspace
+    if not unittest.TextTestRunner(verbosity=2).run(test).wasSuccessful():
+        raise ValueError(f"{slug} checks failed")
+    documents = sorted(workspace.glob("*.docx"))
+    if len(documents) != 2:
+        raise ValueError("Expected both Character Notes and Character Abilities")
+    return ", ".join(str(save_numbered_file(path, OUTPUT, path.stem))
+                     for path in documents)
 
 
 def main():
@@ -754,6 +775,7 @@ def main():
         for path in sorted(FIXTURES.glob("*.md"))
         if path.is_file()
     }
+    choices = [*fixtures, *WORD_FIXTURES]
     parser.add_argument(
         "--ollama-url",
         default=os.getenv("OLLAMA_URL", OLLAMA_URL),
@@ -779,13 +801,13 @@ def main():
     parser.add_argument(
         "--fixture",
         action="append",
-        choices=fixtures,
+        choices=choices,
         help="Run only the named fixture; repeat to select multiple fixtures.",
     )
     parser.add_argument("--live-summary", action="store_true",
                         help="Require a new Ollama backstory summary. Defaults to Barbra Bard.")
     args = parser.parse_args()
-    if not fixtures:
+    if not fixtures and not args.fixture:
         parser.error(f"No Markdown fixtures found in {FIXTURES}.")
     if args.live_summary and args.num_ctx < 2048:
         parser.error("--num-ctx must be at least 2048.")
@@ -797,19 +819,23 @@ def main():
 
     OUTPUT.mkdir(parents=True, exist_ok=True)
     LOGS.mkdir(parents=True, exist_ok=True)
-    selected = args.fixture or (["barbra-bard"] if args.live_summary else list(fixtures))
-    print("PDF population with live summaries" if args.live_summary else "PDF population from saved fields")
+    selected = args.fixture or (["barbra-bard"] if args.live_summary else choices)
+    if args.live_summary and WORD_FIXTURES.keys() & set(selected):
+        parser.error("--live-summary only supports PDF fixtures.")
+    print("PDF population with live summaries" if args.live_summary else "Fixture population from saved fields", flush=True)
     passed = 0
     failed = 0
-    with TemporaryDirectory(prefix=".pdf-population-", dir=OUTPUT) as temporary:
+    with TemporaryDirectory(prefix=".fixture-population-", dir=OUTPUT) as temporary:
         run_root = Path(temporary)
         for slug in selected:
-            fixture = fixtures[slug]
-            log_path = LOGS / f"{slug}_{next_number(LOGS, slug, '.log')}.log"
             workspace = run_root / slug
-            workspace.mkdir()
+            workspace.mkdir(exist_ok=True)
             try:
-                destination = run_fixture(args, fixture, workspace, log_path)
+                if slug in WORD_FIXTURES:
+                    destination = run_word_fixture(slug, workspace)
+                else:
+                    log_path = LOGS / f"{slug}_{next_number(LOGS, slug, '.log')}.log"
+                    destination = run_fixture(args, fixtures[slug], workspace, log_path)
             except (OSError, RuntimeError, ValueError) as error:
                 failed += 1
                 print(f"FAIL {slug}: {error}", file=sys.stderr, flush=True)

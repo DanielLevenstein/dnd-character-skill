@@ -19,9 +19,17 @@ def verify_candidate(candidate):
     actual = {path.name for path in templates.glob("*.pdf")}
     if actual != expected:
         raise ValueError(f"Unexpected or missing downloads: {actual ^ expected}")
-    with ZipFile(templates / "Extended-Character-Notes.docx") as document:
-        if document.testzip() or ElementTree.fromstring(document.read("word/document.xml")).find("{*}body") is None:
-            raise ValueError("Invalid Word download")
+    word_templates = {
+        "Extended-Character-Notes.docx": "Character Notes Template v3.docx",
+        "Extended-Character-Abilities.docx": "Appendix Template Extended v2.docx",
+    }
+    for download, source in word_templates.items():
+        path = templates / download
+        if path.read_bytes() != (SKILL / "assets/templates" / source).read_bytes():
+            raise ValueError(f"Incorrect Word template for {download}")
+        with ZipFile(path) as document:
+            if document.testzip() or ElementTree.fromstring(document.read("word/document.xml")).find("{*}body") is None:
+                raise ValueError(f"Invalid Word download: {download}")
 
     files = {"LICENSE.txt": ROOT / "LICENSE.txt", "SKILL.md": SKILL / "SKILL.md"}
     for folder in ("assets/examples", "assets/templates", "references", "scripts"):
@@ -50,7 +58,7 @@ def main():
         failed = []
         for name, command in [
             ("unit tests and blank downloads", ["tests/run_unit.py"]),
-            ("PDF population", ["tests/pdf_population.py"]),
+            ("Fixture population", ["tests/fixture_population.py"]),
             ("preset field questions", ["tests/fixture_questions.py"]),
         ]:
             print(f"== {name}", flush=True)

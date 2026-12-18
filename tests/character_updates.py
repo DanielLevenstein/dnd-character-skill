@@ -6,7 +6,7 @@ import subprocess
 import sys
 from time import perf_counter
 
-from pdf_population import FIXTURES, ROOT
+from fixture_population import FIXTURES, ROOT
 import calculate_character_data as calculator
 
 SKILL = ROOT / ".agents/skills/create-dnd-character-sheets"

@@ -4,7 +4,7 @@ from types import SimpleNamespace
 import unittest
 from unittest.mock import patch
 
-import pdf_population as exports
+import fixture_population as exports
 import skill_probe
 
 

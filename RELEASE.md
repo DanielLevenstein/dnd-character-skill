@@ -8,7 +8,7 @@
 ## Downloads
 
 The skill ZIP and blank templates are under `dist/`. 
-[Download the skill](dist/create-dnd-character-sheets.zip) · [Browse the seven blank templates](dist/templates/README.md)
+[Download the skill](dist/create-dnd-character-sheets.zip) · [Browse the blank templates](dist/templates/README.md)
 
 # v0.2.0 Template Revamp
 Added a question set for a model to ensure consistent behavior between runs.

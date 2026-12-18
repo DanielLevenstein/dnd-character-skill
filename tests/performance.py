@@ -14,7 +14,7 @@ from time import perf_counter
 
 import character_updates
 import codex_updates
-import pdf_population as pdf
+import fixture_population as pdf
 import run_question_generation as questions
 from local_ollama import DEFAULT_MODEL, OLLAMA_URL, ask_ollama, chat_body, ollama_endpoint
 

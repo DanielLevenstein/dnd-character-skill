@@ -7,7 +7,7 @@ import re
 import sys
 from tempfile import TemporaryDirectory
 
-import pdf_population as fixtures_v1
+import fixture_population as fixtures_v1
 from local_ollama import DEFAULT_MODEL, OLLAMA_URL, ask_ollama, result_json
 from field_questions import default_questions, model_prompt, question_targets, save_questions
 from fill_base_sheet import base_for, field_template, fill, load_notes

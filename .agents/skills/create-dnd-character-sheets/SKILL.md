@@ -12,7 +12,7 @@ During creation, once the character has a name, copy the blank notes and compani
 
 ## Generate blank character sheets
 
-For blank sheets, use the [bundled generator](scripts/generate_blank_sheets.py). Run `python3 scripts/generate_blank_sheets.py --output-dir OUTPUT_DIRECTORY` from the skill folder using Python with PyMuPDF installed. When the script cannot run, follow the [blank template versions and manual assembly instructions](assets/templates/README.md#template-versions-for-blank-character-sheets). Return the requested files from the generated Classic and Modern Default, Fancy, and Dynamic PDFs and the Word Character Notes template.
+For blank sheets, use the [bundled generator](scripts/generate_blank_sheets.py). Run `python3 scripts/generate_blank_sheets.py --output-dir OUTPUT_DIRECTORY` from the skill folder using Python with PyMuPDF installed. When the script cannot run, follow the [blank template versions and manual assembly instructions](assets/templates/README.md#template-versions-for-blank-character-sheets). Return the requested files from the generated Classic and Modern Default, Fancy, and Dynamic PDFs and the Word Character Notes and Character Abilities templates.
 
 # Maintain an existing character
 
@@ -80,6 +80,7 @@ Keep prepared and unprepared spells apart, as the [character notes rules](refere
 
 - **Modern base page** (Default Modern and the base of every Modern layout) and **Fancy appendix**: cantrips and prepared spells only. Unprepared spells are left off.
 - **Classic base page**: every spell, with the prepared circle filled for prepared spells only.
+- **Word exports** use [Appendix Template Extended v2](assets/templates/Appendix%20Template%20Extended%20v2.docx) for new Character Abilities documents unless a player template applies. Follow the [spell table instructions](assets/templates/README.md#appendix-template-extended-v2docx). You may omit the Unprepared Spells heading and table when the character has no unprepared spells. Keep the corresponding Markdown group and JSON list for validation.
 - **Extended appendix**: cantrips and prepared spells by level, then the unprepared spells in their own `Level N Spells (Not Prepared)` sections.
 - **Dynamic appendix**: every spell by level, prepared before unprepared within each level.
 

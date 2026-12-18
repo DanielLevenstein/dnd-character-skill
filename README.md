@@ -23,6 +23,7 @@ Download and fill these templates directly.
   - [Modern Dynamic Sheet](dist/templates/Modern-Dynamic-Sheet.pdf)
 - **Word character sheet & appendix:** an editable character sheet in DOCX format that works on its own or as a character sheet appendix.
   - [Extended Character Notes](dist/templates/Extended-Character-Notes.docx)
+  - [Extended Character Abilities](dist/templates/Extended-Character-Abilities.docx)
 <details>
 <summary>🎄 Christmas character sheet preview</summary>
 
@@ -127,7 +128,7 @@ The same rules apply in Claude Code, Codex, Claude chat and ChatGPT. Paths are r
 
 - **Your files are never changed.** Every file you give the skill (a sheet, a photo of a sheet, a Word file, notes, rules) is first copied exactly as it is into `input/uploads/`. You can also put character notes in `input/character_notes/` and campaign rules in `input/rules/`. The skill verifies the copy before reading it and keeps the stored original unchanged. Different uploads with the same filename get separate copies.
 - **Every draft gets a new number.** Notes go in `output/character_notes/drafts/` (`<name> Character Notes_3.md`, with its JSON in `.json/`), sheets in `output/character_sheets/drafts/` (`<name> Character Sheet - Default Classic_2.pdf`), and templates built from your files in `output/templates/`. The highest number tracks draft history. Revisions start from your accepted copy and exclude rejected changes. Earlier numbers are never overwritten, so you can always go back.
-- **Word files come from a template.** Every Word file is a filled copy of a template: one built from a Word document you supply, so it keeps your headings, tables, layout and wording, or else the bundled [Extended Character Notes](dist/templates/Extended-Character-Notes.docx) template.
+- **Word files come from a template.** Every Word file is a filled copy of a template: one built from a Word document you supply, so it keeps your headings, tables, layout and wording, or else the bundled [Character Notes](dist/templates/Extended-Character-Notes.docx) and [Character Abilities](dist/templates/Extended-Character-Abilities.docx) templates.
 - **Updating an existing character** starts by reading everything you supply, including handwritten changes on a photo of your sheet. The skill keeps the choices you already made, asks about anything unclear, and only offers options for genuinely new choices. Before saving, it shows a change summary with the source of every changed value.
 - **Nothing is published without your approval.** The skill uploads a file to Google Drive or anywhere else only after you approve that exact version, and adds it next to your existing files instead of replacing them.
 
@@ -150,9 +151,9 @@ Install dependencies with `python3 -m pip install -r requirements.txt` and run t
 | Command | Coverage | Model required |
 |---|---|---|
 | `./run_unit_tests.sh` | Tests in `tests/unit/`, including calculations, template checks, PDF regressions and scoring logic | No |
-| `./run_pdf_population_tests.sh` | Populate and reopen nine PDFs using saved character data | No |
-| `./run_pdf_population_tests.sh --live-summary` | Generate a fresh summary from an existing story and check it in a PDF | Local Ollama |
-| `./run_release_tests.sh` | Verify a temporary release, run packaged unit and PDF population tests, and check six preset field reviews | No |
+| `./run_fixture_population_tests.sh` | Populate and reopen nine PDFs and four Word documents using saved character data | No |
+| `./run_fixture_population_tests.sh --live-summary` | Generate a fresh summary from an existing story and check it in a PDF | Local Ollama |
+| `./run_release_tests.sh` | Verify a temporary release, run packaged unit and fixture population tests, and check six preset field reviews | No |
 | `./run_performance_tests.sh` | Time four verified PDF exports and write a JSON report | No |
 | `./run_performance_tests.sh --updates` | Measure character data processing and score updates | No |
 | `./run_performance_tests.sh --codex` | Run four isolated character-update scenarios with the configured Codex account | Codex CLI |
@@ -186,9 +187,9 @@ A full pass requires six live responses across three cases. Exit code 1 means a 
 
 `python3 release_skill.py` runs `test_agent_templates.py` before generation and `test_distribution_templates.py` before publishing. The latter checks each newly generated PDF and any additional PDFs the release will leave in the destination. A failing test stops the release before downloads are replaced.
 
-Run `./run_release_tests.sh` from the repository root. It builds a temporary candidate from source, compares every ZIP entry with source, checks the six blank PDFs and Word download, and runs the unit suite and saved fixtures against the extracted skill. It leaves `dist/` and prior exports untouched. The temporary files disappear on exit.
+Run `./run_release_tests.sh` from the repository root. It builds a temporary candidate from source, compares every ZIP entry with source, checks the six blank PDFs and both Word downloads, and runs the unit suite and saved fixtures against the extracted skill. It leaves `dist/` and prior exports untouched. The temporary files disappear on exit.
 
-The nine v1 characters test PDF rendering and field values. A fixture that needs a model summary fails with the missing keys. The six v0 characters test preset questions against fresh previews. This mode does not evaluate conversation quality, model-generated notes or live rules.
+Word Warrior and Unprepared Practitioner check Character Notes and Character Abilities with and without unprepared spells. The nine v1 characters test PDF rendering and field values. A fixture that needs a model summary fails with the missing keys. The six v0 characters test preset questions against fresh previews. This mode does not evaluate conversation quality, model-generated notes or live rules.
 
 ### Interactive offline interview
 
@@ -210,15 +211,23 @@ Run `./run_question_generation_tests.sh --probe` with Ollama running and Qwen 2.
 
 The probe sends all of `SKILL.md` with random codes at both ends and a level 5 ranger request. It checks code recall and looks for 2024, ranger and a question mark in the reply. Inspect the printed answer for quality. A failure can reflect instruction following or truncation. Adjust `--num-ctx` (default 16384) to compare. This single turn excludes linked references, tool calls and prior conversation.
 
-### PDF population
+### Fixture population
 
-Run `./run_pdf_population_tests.sh --fixture saint-nicolas` to generate the Christmas test sheet. The [saved notes](tests/fixtures/character_notes/v1/saint-nicolas.md) and companion use the corrected level and unspent Focus Points. The weapon remains undecided. Only the PDF fixture includes the joke about one level of exhaustion. This test binds the v2 Custom form filler to a temporary copy of the holiday template, omits the unused spell page and checks the printed page count. The packaged v2 renderer still lacks native `Default Christmas` layout selection. The separate Saint Nicolas inference test continues to score the model response.
+Run `./run_fixture_population_tests.sh` for all 11 fixtures. The runner saves numbered copies of the nine PDFs and four Word documents together in `output/test/character_sheets/v1/`.
 
-Run `./run_pdf_population_tests.sh` or select one character with `--fixture barbra-bard`. The nine v1 fixtures contain all required field values. The test checks the saved values, appearance and appendix content after opening the generated PDF. Missing summaries with source text fail this mode.
+Each Word fixture generates and reopens Character Notes and Character Abilities. Use `--fixture word-warrior` to check unprepared rituals or `--fixture unprepared-practitioner` to check that the unused table and spell section disappear. To run both together, use
+
+```bash
+./run_fixture_population_tests.sh --fixture word-warrior --fixture unprepared-practitioner
+```
+
+Run `./run_fixture_population_tests.sh --fixture saint-nicolas` to generate the Christmas test sheet. The [saved notes](tests/fixtures/character_notes/v1/saint-nicolas.md) and companion use the corrected level and unspent Focus Points. The weapon remains undecided. Only the PDF fixture includes the joke about one level of exhaustion. This test binds the v2 Custom form filler to a temporary copy of the holiday template, omits the unused spell page and checks the printed page count. The packaged v2 renderer still lacks native `Default Christmas` layout selection. The separate Saint Nicolas inference test continues to score the model response.
+
+Select individual PDFs with `--fixture barbra-bard` or repeat `--fixture` to combine characters. The nine v1 PDF fixtures contain all required field values. The test checks the saved values, appearance and appendix content after opening the generated PDF. Missing summaries with source text fail this mode.
 
 For Classic and Modern, [fill_base_sheet.py](.agents/skills/create-dnd-character-sheets/scripts/fill_base_sheet.py) reads the form's widget names. Its `values_from_notes()` function maps companion keys such as `ac` to `armor_class`, `gear` to `equipment`, and `summary` to `backstory`. The field draft lists the layout's actual fields. The renderer matches each value by name. Custom templates require an inspection of the supplied form.
 
-Use `./run_pdf_population_tests.sh --live-summary` to test the model-dependent step. It withholds Barbra's saved summary in memory and gives Ollama only the full backstory and a request to populate `backstory`. Use `--fixture` to choose another character with a full story. The test requires a model response, rejects extra keys and checks the returned summary is stored and visible. Review the prose for accuracy. The test leaves source notes intact.
+Use `./run_fixture_population_tests.sh --live-summary` to test the model-dependent step. It withholds Barbra's saved summary in memory and gives Ollama only the full backstory and a request to populate `backstory`. Use `--fixture` to choose another character with a full story. The test requires a model response, rejects extra keys and checks the returned summary is stored and visible. Review the prose for accuracy. The test leaves source notes intact.
 
 Numbered PDFs go under `output/test/character_sheets/v1/`. Failed renders are retained under `failed/` when available. Live summary logs go under `output/test/logs/fixture_exports/`.
 

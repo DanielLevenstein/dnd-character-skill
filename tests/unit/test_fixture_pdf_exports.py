@@ -8,7 +8,7 @@ from types import SimpleNamespace
 import unittest
 from unittest.mock import patch
 
-import pdf_population as v1
+import fixture_population as v1
 
 
 class FixturePDFExports(unittest.TestCase):
