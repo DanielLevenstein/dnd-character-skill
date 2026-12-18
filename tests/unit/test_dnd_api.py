@@ -7,7 +7,7 @@ import sys
 import unittest
 
 
-SCRIPTS = Path(__file__).resolve().parents[1] / ".agents/skills/create-dnd-character-sheets/scripts"
+SCRIPTS = Path(__file__).resolve().parents[2] / ".agents/skills/create-dnd-character-sheets/scripts"
 sys.path.insert(0, str(SCRIPTS))
 
 from dnd_api import CASTING_TIMES as API_CASTING_TIMES, class_level_text, spell_entry, spell_markdown, split_casting_time

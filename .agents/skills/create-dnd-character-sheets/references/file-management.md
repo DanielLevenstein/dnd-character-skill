@@ -6,8 +6,8 @@ Use the bundled templates below. Their paths resolve from the skill directory co
 
 - [2014 fillable character sheet](../assets/templates/dnd-5e-2014-character-sheet-fillable.pdf)
 - [2024 fillable character sheet](../assets/templates/dnd-5e-2024-character-sheet-fillable.pdf)
-- [Word character notes template](../assets/templates/Character%20Notes%20Template.docx)
-- [Word appendix template](../assets/templates/Appendix%20Template%20Extended.docx)
+- [Word character notes template](../assets/templates/Character%20Notes%20Template%20v3.docx)
+- [Word appendix template](../assets/templates/Appendix%20Template%20Extended%20v2.docx)
 - Extended PDF appendix layout reference at `assets/templates/Appendix Template Extended.pdf`
 - Previous fillable Fancy v2 appendix at `assets/templates/Character Template Fancy.v2.pdf`
 - Default fillable Fancy v4 appendix at `assets/templates/Character Template Fancy.v4.pdf`
@@ -67,3 +67,13 @@ Give the player actionable feedback directly in chat as it arises. Group open qu
 Use the running Character Notes file during character creation. For consolidated review feedback, keep one Markdown record per character. Use `output/character_notes/$CHARACTER_NAME Character Feedback.md` in every environment. Update the record as questions are answered so it reflects what is still open.
 
 When the player asks for a Word copy, convert the current record to `$CHARACTER_NAME Character Feedback.docx` and provide a download link. Keep the Markdown file as the source.
+
+## Word templates
+
+Treat bundled sample text as formatting examples. Replace it with confirmed character information, adapt labels to the character and omit unused examples. Preserve the paragraph and run styles, heading levels, table layout and breaks on the working copy. Fill body paragraphs below headings, including Equipment. When a section needs more entries, duplicate a matching formatted paragraph, row or spell block. If a heading has no body placeholder, insert a body paragraph beneath it. Never append the details to the heading itself.
+
+## Existing Word documents
+
+For maintenance, start from a copy of the player's own DOCX for each supplied document. Keep its headings, paragraph styles, run formatting, tables, headers, footers, page breaks and section order. Edit only affected runs and cells. Never rebuild the document from extracted plain text. A formatting-only example supplies no character facts. Remove its sample data on the copy. Use the bundled template for a missing document or at the player's request. Ask before any substitution if preservation fails.
+
+For Extended, preserve the existing notes as the appendix source when selected. Restructure them for Dynamic only by request. Reopen and render the result, compare unchanged sections and check that updated text fits and remains editable. Keep the original and follow the normal draft approval workflow.

@@ -9,6 +9,7 @@ from tempfile import TemporaryDirectory
 import pymupdf as pdf
 
 from calculate_character_data import ABILITIES, GRIP_LABELS, SKILL_ABILITIES, attack_name
+from font_limits import MIN_SIZE, PREFERRED_SIZE
 from checkbox_appearances import apply_checkbox_appearances
 from normalize_classic_fields import normalize, register_widgets
 from pdf_spell_names import bold_spell_lines, is_spell_name_field
@@ -507,6 +508,94 @@ def missing_fields(data, note, values):
     return required - values.keys()
 
 
+def available_size(widget, text):
+    """Measure before applying the font floor so overflow can be relocated."""
+    size = widget.text_fontsize or 10
+    width = max(1, widget.rect.width - 5)
+    spell = is_spell_name_field(widget.field_name)
+    if spell or not widget.field_flags & pdf.PDF_TX_FIELD_IS_MULTILINE:
+        if len(text.splitlines()) > 1:
+            return 0
+        length = pdf.get_text_length(text, fontname="hebo" if spell else "helv", fontsize=size)
+        return min(size, size * width / max(length, 1))
+    font = pdf.Font("helv")
+    while size >= MIN_SIZE:
+        lines = sum(max(1, int(font.text_length(line, fontsize=size) / width) + 1)
+                    for line in text.splitlines())
+        if lines * size * 1.22 <= widget.rect.height - 4:
+            return size
+        if size == MIN_SIZE:
+            break
+        size = max(MIN_SIZE, size - 0.5)
+    return 0
+
+
+def fitted_size(widget, text):
+    size = available_size(widget, text)
+    if size < MIN_SIZE:
+        raise ValueError(f"{widget.field_name} cannot fit at {MIN_SIZE} pt. Move the extra text "
+                         "to a labeled freeform section or continuation page.")
+    return size
+
+
+def table_values(document, values):
+    """Keep the JSON intact. Use the Modern freeform box below attacks for keyed details."""
+    if not any(name.startswith(("attack_", "spell_")) for name in values):
+        return values
+    fields = {w.field_name: w for page in document for w in page.widgets(types=[pdf.PDF_WIDGET_TYPE_TEXT])}
+    if "class_features" not in fields:
+        return values
+    result = values.copy()
+    details = []
+    note_keys = {}
+    timing = {"Bonus Action": "BA", "Action or Ritual": "A/R", "Reaction": "React.",
+              "1 minute": "1 min", "10 minutes": "10 min"}
+    for name, value in sorted(values.items()):
+        match = re.fullmatch(r"(attack|spell)_(\d+)_(.+)", name)
+        if not match or name not in fields or not isinstance(value, str) or not value:
+            continue
+        size = available_size(fields[name], value)
+        if size >= PREFERRED_SIZE:
+            continue
+        group, index, column = match.groups()
+        if column == "casting_time" and value in timing:
+            short = timing[value]
+            line = f"{short} = {value}"
+        elif column == "notes" or size < MIN_SIZE:
+            label = values.get(f"{group}_{index}_name") or f"{group.title()} {index}"
+            key = f"{'W' if group == 'attack' else 'S'}{int(index)}"
+            if column == "notes":
+                key = note_keys.setdefault((group, value), key)
+            else:
+                key += column[0].upper()
+            short = f"[{key}]"
+            if column == "notes":
+                first = value.split(". ")[0]
+                if len(first) < len(value) and available_size(fields[name], f"{first} {short}") >= PREFERRED_SIZE:
+                    short = f"{first} {short}"
+                line = f"[{key}] {value}"
+            else:
+                title = column.replace("_", " ")
+                line = f"[{key}] {title}: {value}" if column == "name" else f"[{key}] {label} ({title}): {value}"
+        else:
+            continue
+        result[name] = short
+        if line not in details:
+            details.append(line)
+    if details:
+        original = result.get("class_features") or ""
+        notes = "\n".join(["Table notes", *details])
+        combined = "\n".join(filter(None, [original, notes]))
+        # The second Class Features column can hold a separate block when unused.
+        if (original and "subclass_features" in fields and not result.get("subclass_features")
+                and available_size(fields["class_features"], combined) < PREFERRED_SIZE
+                and available_size(fields["subclass_features"], notes) >= PREFERRED_SIZE):
+            result["subclass_features"] = notes
+        else:
+            result["class_features"] = combined
+    return result
+
+
 def fill(base, values, destination, *, casting=False):
     template = template_path(base)
     unknown = values.keys() - field_names(base)
@@ -524,6 +613,7 @@ def fill(base, values, destination, *, casting=False):
                 doc.delete_page(1)
             elif values.get("character_name"):
                 values = {**values, "background_character_name": values["character_name"]}
+        values = table_values(doc, values)
         for page in doc:
             for widget in page.widgets():
                 name = widget.field_name
@@ -539,18 +629,7 @@ def fill(base, values, destination, *, casting=False):
                     if isinstance(value, (bool, list, dict)) or value is None:
                         raise ValueError(f"{name} requires text or a number.")
                     widget.field_value = str(value).translate(str.maketrans({"−": "-", "’": "'", "“": '"', "”": '"'}))
-                    size = widget.text_fontsize or 10
-                    width = max(1, widget.rect.width - 5)
-                    if spell_name or not widget.field_flags & pdf.PDF_TX_FIELD_IS_MULTILINE:
-                        font = "hebo" if spell_name else "helv"
-                        length = pdf.get_text_length(widget.field_value, fontname=font, fontsize=size)
-                        widget.text_fontsize = min(size, size * width / max(length, 1))
-                    else:
-                        font = pdf.Font("helv")
-                        while size > 6 and (sum(max(1, int(font.text_length(line, fontsize=size) / width) + 1)
-                                    for line in widget.field_value.splitlines()) * size * 1.22 > widget.rect.height - 4):
-                            size -= 0.5
-                        widget.text_fontsize = size
+                    widget.text_fontsize = fitted_size(widget, widget.field_value)
                 widget.update()
                 if spell_name and widget.field_value:
                     bold_spell_lines(page, widget, (widget.field_value,))
@@ -563,6 +642,15 @@ def fill(base, values, destination, *, casting=False):
             doc.need_appearances(False)
         candidate = Path(tmp) / destination.name
         doc.save(candidate, garbage=2, deflate=True)
+        for column in ("class_features", "subclass_features"):
+            if "Table notes\n" not in str(values.get(column, "")):
+                continue
+            with pdf.open(candidate) as saved:
+                page = saved[0]
+                notes = next(w for w in page.widgets() if w.field_name == column)
+                visible = "".join(page.get_textbox(notes.rect).split())
+                if "".join(notes.field_value.split()) not in visible:
+                    raise ValueError("Table notes are clipped. Move details to a continuation page.")
         candidate.replace(destination)
 
 

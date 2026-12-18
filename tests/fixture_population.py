@@ -1,7 +1,6 @@
-"""Generate and validate model-assisted first-draft fixture PDFs with Ollama."""
+"""Populate and verify PDF and Word documents from saved characters. Use --live-summary to test backstory summarization."""
 
 import argparse
-import ipaddress
 import json
 import os
 from pathlib import Path
@@ -9,19 +8,26 @@ import re
 import sys
 from tempfile import TemporaryDirectory
 from urllib.error import HTTPError, URLError
-from urllib.parse import urlsplit
-from urllib.request import ProxyHandler, Request, build_opener
+from unittest.mock import patch
+
 
 import pymupdf as pdf
 
-ROOT = Path(__file__).resolve().parents[1]
+import word_warrior
+from unit.test_word_warrior import WordWarriorTest
+from unit.test_complex_captions import ComplexCaptionsTest
+from unit.test_rambling_ranger import RamblingRangerTest
+from local_ollama import DEFAULT_MODEL, OLLAMA_URL, ROOT, ask_ollama, ollama_endpoint, result_json
+
 FIXTURES = ROOT / "tests/fixtures/character_notes/v1"
 OUTPUT = ROOT / "output/test/character_sheets/v1"
-LOGS = ROOT / "output/test/logs/e2e_fixture_v1"
-OLLAMA_URL = "http://127.0.0.1:11434"
-DEFAULT_MODEL = "qwen2.5:7b"
+LOGS = ROOT / "output/test/logs/fixture_exports"
 sys.path.insert(0, str(ROOT / ".agents/skills/create-dnd-character-sheets/scripts"))
 
+import fill_base_sheet
+from font_limits import PREFERRED_SIZE
+from check_pdf_fonts import check_pdf_fonts
+from check_word_fonts import ABILITIES, NOTES, check_word_fonts
 from fill_base_sheet import (
     base_for,
     blank_fields,
@@ -112,37 +118,6 @@ def next_number(folder, stem, suffix):
     return max(numbers, default=0) + 1
 
 
-def ollama_endpoint(value):
-    parsed = urlsplit(value)
-    if (
-        parsed.scheme != "http"
-        or not parsed.hostname
-        or parsed.username is not None
-        or parsed.password is not None
-        or parsed.path not in ("", "/")
-        or parsed.query
-        or parsed.fragment
-    ):
-        raise ValueError("Ollama URL must be a plain HTTP loopback origin.")
-    hostname = parsed.hostname.casefold()
-    try:
-        loopback = hostname == "localhost" or ipaddress.ip_address(hostname).is_loopback
-    except ValueError:
-        loopback = False
-    if not loopback:
-        raise ValueError("Ollama URL must resolve to localhost or a loopback address.")
-    try:
-        port = parsed.port
-    except ValueError as error:
-        raise ValueError(f"Invalid Ollama port in {value!r}.") from error
-    if port == 0:
-        raise ValueError(f"Invalid Ollama port in {value!r}.")
-    if hostname == "localhost":
-        hostname = "127.0.0.1"
-    host = f"[{hostname}]" if ":" in hostname else hostname
-    return f"http://{host}:{port or 11434}/api/chat"
-
-
 def summary_sources(note, template):
     fields = template["fields"]
     return {
@@ -163,7 +138,8 @@ def _validate_model_fields(result, requested):
         raise ValueError("Ollama must return exactly the requested summary fields.")
     validated = {}
     for name, value in fields.items():
-        if not isinstance(value, str) or value.strip().casefold() in {"", "text", "string", "null", "none", "n/a"}:
+        if (not isinstance(value, str) or not normalized(value)
+                or value.strip().casefold() in {"text", "string", "null", "none", "n/a"}):
             raise ValueError(f"Ollama returned an invalid summary for {name}.")
         validated[name] = value.strip()
     return validated
@@ -171,8 +147,7 @@ def _validate_model_fields(result, requested):
 
 def run_ollama(url, model, timeout, num_ctx, sources, log_path):
     if not sources:
-        log_path.write_text("Ollama skipped: no blank summary fields with source text.\n", encoding="utf-8")
-        return {}
+        raise ValueError("Live summary test requires source text")
 
     endpoint = ollama_endpoint(url)
     properties = {name: {"type": "string"} for name in sources}
@@ -218,16 +193,8 @@ def run_ollama(url, model, timeout, num_ctx, sources, log_path):
         f"requested summary fields: {', '.join(sources)}\n",
         encoding="utf-8",
     )
-    request = Request(
-        endpoint,
-        data=json.dumps(payload, ensure_ascii=False).encode("utf-8"),
-        headers={"Content-Type": "application/json"},
-        method="POST",
-    )
-    opener = build_opener(ProxyHandler({}))
     try:
-        with opener.open(request, timeout=timeout) as response:
-            response_body = response.read()
+        envelope = ask_ollama(url, payload, timeout)
     except HTTPError as error:
         detail = error.read().decode("utf-8", errors="replace")
         with log_path.open("a", encoding="utf-8") as log:
@@ -247,9 +214,8 @@ def run_ollama(url, model, timeout, num_ctx, sources, log_path):
         ) from error
 
     try:
-        envelope = json.loads(response_body)
+        result = result_json(envelope)
         content = envelope["message"]["content"]
-        result = json.loads(content)
     except (json.JSONDecodeError, KeyError, TypeError, UnicodeDecodeError) as error:
         raise ValueError(
             f"Ollama returned an invalid JSON response. See {log_path}."
@@ -274,7 +240,7 @@ def validate_pdf(path, data, note):
             raise ValueError("Generated PDF is empty or repaired.")
         pages = list(document)
         base = base_for(data)
-        with pdf.open(template_path(base)) as template:
+        with pdf.open(fill_base_sheet.template_path(base)) as template:
             # Classic may omit its optional pages. Modern always retains both base pages.
             required_pages = template.page_count if base == "Modern" else 1
             if len(pages) < required_pages or (
@@ -331,7 +297,7 @@ def validate_pdf(path, data, note):
                 if not displays_bold_spell(page, widget, widget.field_value):
                     raise ValueError(f"Spell {widget.field_value!r} must display in bold on the base sheet.")
 
-        if not data["layout"].startswith("Default"):
+        if data["layout"] != "Custom" and not data["layout"].startswith("Default"):
             if data["layout"].startswith("Fancy"):
                 text = " ".join(page.get_text() for page in pages)
                 spell_fields = [
@@ -433,7 +399,7 @@ def render_fancy(data, note, base, destination):
                     if widget.field_flags & pdf.PDF_TX_FIELD_IS_MULTILINE and values[widget.field_name]:
                         size = widget.text_fontsize
                         while size > MIN_SIZE and appendix_height(values[widget.field_name], size, widget.rect.width) > widget.rect.height:
-                            size -= 0.5
+                            size = max(MIN_SIZE, size - 0.5)
                         if spells_column and appendix_height(values[widget.field_name], size, widget.rect.width) > widget.rect.height:
                             name = values[widget.field_name].splitlines()[0]
                             raise ValueError(f"Spell {name!r} cannot fit in a full Fancy spell column.")
@@ -601,8 +567,17 @@ PLAIN = str.maketrans({"\u2212": "-", "\u2019": "'", "\u201c": '"', "\u201d": '"
 def assert_populated_fields(path, template):
     """Every PDF field the fixture notes populate must be stored in the export with that value."""
     expected = {name: value for name, value in template["fields"].items() if value is not None}
+    with pdf.open(fill_base_sheet.template_path(base_for(template))) as blank:
+        expected = fill_base_sheet.table_values(blank, expected)
     with pdf.open(path) as document:
         widgets = {widget.field_name: widget for page in document for widget in page.widgets() or ()}
+        for column in ("class_features", "subclass_features"):
+            if "Table notes\n" not in str(expected.get(column, "")):
+                continue
+            page = document[0]
+            if not contains_complete_text(expected[column].translate(PLAIN),
+                                          shown_text(page, widgets[column])):
+                raise ValueError("Table notes were clipped below the attacks table")
     problems = []
     for name, value in sorted(expected.items()):
         widget = widgets.get(name)
@@ -655,7 +630,7 @@ def render_pdf(data, note, values, workspace):
     base = workspace / "base.pdf"
     candidate = workspace / "character-sheet.pdf"
     fill(base_for(data), values, base, casting=bool(data.get("casting")))
-    if data["layout"].startswith("Default"):
+    if data["layout"] == "Custom" or data["layout"].startswith("Default"):
         return base
     if data["layout"].startswith("Fancy"):
         render_fancy(data, note, base, candidate)
@@ -664,9 +639,10 @@ def render_pdf(data, note, values, workspace):
     return candidate
 
 
-def save_numbered_pdf(candidate, output, stem):
+def save_numbered_file(candidate, output, stem):
     while True:
-        destination = output / f"{stem}_{next_number(output, stem, '.pdf')}.pdf"
+        number = next_number(output, stem, candidate.suffix)
+        destination = output / f"{stem}_{number}{candidate.suffix}"
         try:
             os.link(candidate, destination)
             return destination
@@ -674,34 +650,80 @@ def save_numbered_pdf(candidate, output, stem):
             continue
 
 
-def save_failed_pdf(candidate, output, stem):
+def save_failed_export(candidate, output, stem):
     if candidate.is_file():
         failed = output / "failed"
         failed.mkdir(parents=True, exist_ok=True)
-        destination = save_numbered_pdf(candidate, failed, stem)
-        print(f"Saved PDF for troubleshooting: {destination}", file=sys.stderr, flush=True)
+        destination = save_numbered_file(candidate, failed, stem)
+        print(f"Saved file for troubleshooting: {destination}", file=sys.stderr, flush=True)
 
 
-def run_fixture(args, fixture, workspace, log_path, *, output=None, warn=None):
-    """Render one fixture. With a warn list, model and check failures are recorded there and the
-    sheet is still saved whenever a PDF could be rendered."""
+def verify_summary(path, summary):
+    expected = summary.translate(PLAIN)
+    with pdf.open(path) as document:
+        for page in document:
+            for widget in page.widgets():
+                if widget.field_name == "backstory":
+                    if widget.field_value != expected or not contains_complete_text(expected, shown_text(page, widget)):
+                        raise ValueError("Generated backstory summary is missing or clipped")
+                    return
+    raise ValueError("Missing backstory widget")
+
+
+def run_fixture(args, fixture, workspace, log_path, *, output=None, warn=None, font_warnings=None):
+    """Populate one fixture. Live summaries require a successful model call and visible text."""
     data, note = load_notes(fixture)
+    if data["layout"] == "Custom":
+        return run_christmas_fixture(args, data, note, workspace, log_path, output, warn, font_warnings)
+    return populate(args, data, note, workspace, log_path, output, warn, font_warnings)
+
+
+def run_christmas_fixture(args, data, note, workspace, log_path, output, warn, font_warnings=None):
+    """Bind the v2 form filler to the inspected holiday sheet for this noncaster."""
+    if data.get("template") != "Character Template Christmas v1.pdf" or data.get("casting"):
+        raise ValueError("Expected a noncasting Christmas fixture")
+    source = fill_base_sheet.TEMPLATES / data["template"]
+    template = workspace / "christmas.pdf"
+    with pdf.open(source) as document:
+        if document.page_count != 3 or not any(w.field_name == "spellcasting_class" for w in document[2].widgets()):
+            raise ValueError("Expected a three-page Christmas sheet with spells last")
+        document.delete_page(2)
+        for page in document:
+            # This template prints a fixed page count in its header.
+            count, = page.search_for("of 3", clip=pdf.Rect(0, 0, page.rect.width, 70))
+            page.add_redact_annot(pdf.Rect(count.x1 - 3, count.y0, count.x1, count.y1), fill=False)
+            page.apply_redactions(images=0, graphics=0)
+            page.insert_text((count.x1 - 4.5, count.y0 + 8), "2", fontsize=8,
+                             color=pdf.sRGB_to_pdf(1203256))
+        register_widgets(document)
+        document.save(template)
+    custom = data["reviewed_pdf_fields"]["Custom"]
+    custom.update(character_name_2=data["name"], rules_edition=str(data["edition"]),
+                  class_and_level=f'{data["cls"]} {data["level"]}',
+                  conditions=f'Exhaustion {data["exhaustion"]}: Every house on Earth, one night.\n'
+                             f'Ki Points (Focus Points): {data["focus_remaining"]} / {data["level"]}')
+    # Only the template lookup changes. The real field projection, fill and readback still run.
+    with patch.object(fill_base_sheet, "template_path", return_value=template):
+        return populate(args, data, note, workspace, log_path, output, warn, font_warnings)
+
+
+def populate(args, data, note, workspace, log_path, output, warn, font_warnings=None):
     template = field_template(data, note)
-    try:
-        supplement = run_ollama(
-            args.ollama_url,
-            args.model,
-            args.timeout,
-            args.num_ctx,
-            summary_sources(note, template),
-            log_path,
-        )
-    except (OSError, RuntimeError, ValueError, KeyError, TypeError) as error:
-        if warn is None:
-            raise
-        warn.append(f"first draft model fill: {error}")
-        print(f"WARN first draft model fill: {error}", file=sys.stderr, flush=True)
-        supplement = {}
+    live = getattr(args, "live_summary", False)
+    if live:
+        # Withhold the saved answer only in this in-memory draft.
+        template = {**template, "fields": template["fields"].copy()}
+        if "backstory" in template["fields"]:
+            template["fields"]["backstory"] = None
+    sources = summary_sources(note, template)
+    if live and "backstory" not in sources:
+        raise ValueError("Live summary requires a Full Backstory and a backstory widget")
+    if not live and sources:
+        raise ValueError(f"Offline fixture needs saved summaries for {sorted(sources)}")
+    supplement = {}
+    if live:
+        supplement = run_ollama(args.ollama_url, args.model, args.timeout, args.num_ctx,
+                                {"backstory": sources["backstory"]}, log_path)
     draft = {"layout": template["layout"], "fields": template["fields"].copy()}
     draft["fields"].update(supplement)
     field_path = workspace / "fields.json"
@@ -713,13 +735,28 @@ def run_fixture(args, fixture, workspace, log_path, *, output=None, warn=None):
         sourced_scores="ability_score_history" in data,
     )
 
-    stem = safe_stem(
-        f'{data["name"]}-Character-Sheet---{data["layout"]}'
-    )
+    layout = "Christmas" if data["layout"] == "Custom" else data["layout"]
+    stem = safe_stem(f'{data["name"]}-Character-Sheet---{layout}')
     output = OUTPUT if output is None else output
     candidate = workspace / "base.pdf"
     try:
         candidate = render_pdf(data, note, values, workspace)
+        if data["layout"] == "Custom":
+            styled = workspace / "styled.pdf"
+            with pdf.open(candidate) as document:
+                fill_base_sheet.apply_checkbox_appearances(document, printed_shapes=True)
+                document.save(styled, garbage=2, deflate=True)
+            candidate = styled
+        if live:
+            verify_summary(candidate, supplement["backstory"])
+        source = fill_base_sheet.template_path(base_for(data))
+        small = check_pdf_fonts(source, candidate)
+        if font_warnings is not None:
+            font_warnings.extend(small)
+        elif small:
+            print(f"WARN {stem}: {len(small)} fields below preferred {PREFERRED_SIZE} pt: "
+                  f"{', '.join(small[:3])}", file=sys.stderr)
+
         for step, action in (("first draft validation", lambda: validate_pdf(candidate, data, note)),
                              ("first draft populated fields", lambda: assert_populated_fields(candidate, draft))):
             try:
@@ -730,9 +767,39 @@ def run_fixture(args, fixture, workspace, log_path, *, output=None, warn=None):
                 warn.append(f"{step}: {error}")
                 print(f"WARN {step}: {error}", file=sys.stderr, flush=True)
     except (OSError, RuntimeError, ValueError):
-        save_failed_pdf(candidate, output, stem)
+        save_failed_export(candidate, output, stem)
         raise
-    return save_numbered_pdf(candidate, output, stem)
+    return save_numbered_file(candidate, output, stem)
+
+
+DOCUMENT_FIXTURES = ("word-warrior", "unprepared-practitioner", "complex-captions", "rambling-ranger")
+
+
+def export_documents(slug, workspace):
+    if slug == "rambling-ranger":
+        return RamblingRangerTest().export_and_check(workspace)
+    if slug == "complex-captions":
+        return ComplexCaptionsTest().export_and_check(workspace)
+    include_unprepared = slug == "word-warrior"
+    documents = word_warrior.generate(workspace, include_unprepared=include_unprepared)
+    checks = WordWarriorTest()
+    if include_unprepared:
+        checks.check_documents(documents)
+    else:
+        checks.check_without_unprepared(documents)
+    for template, path in zip((NOTES, ABILITIES), documents, strict=True):
+        check_word_fonts(template, path)
+    return documents
+
+
+def run_document_fixture(slug, workspace):
+    try:
+        documents = export_documents(slug, workspace)
+    except Exception as error:
+        for path in workspace.iterdir():
+            save_failed_export(path, OUTPUT, path.stem)
+        raise ValueError(str(error)) from error
+    return ", ".join(str(save_numbered_file(path, OUTPUT, path.stem)) for path in documents)
 
 
 def main():
@@ -742,14 +809,15 @@ def main():
         for path in sorted(FIXTURES.glob("*.md"))
         if path.is_file()
     }
+    choices = [*fixtures, *DOCUMENT_FIXTURES]
     parser.add_argument(
         "--ollama-url",
-        default=OLLAMA_URL,
+        default=os.getenv("OLLAMA_URL", OLLAMA_URL),
         help="Loopback Ollama origin (default: http://127.0.0.1:11434).",
     )
     parser.add_argument(
         "--model",
-        default=DEFAULT_MODEL,
+        default=os.getenv("OLLAMA_MODEL", DEFAULT_MODEL),
         help=f"Installed Ollama model (default: {DEFAULT_MODEL}).",
     )
     parser.add_argument(
@@ -767,41 +835,58 @@ def main():
     parser.add_argument(
         "--fixture",
         action="append",
-        choices=fixtures,
+        choices=choices,
         help="Run only the named fixture; repeat to select multiple fixtures.",
     )
+    parser.add_argument("--live-summary", action="store_true",
+                        help="Require a new Ollama backstory summary. Defaults to Barbra Bard.")
     args = parser.parse_args()
-    if not fixtures:
+    if not fixtures and not args.fixture:
         parser.error(f"No Markdown fixtures found in {FIXTURES}.")
-    if args.num_ctx < 2048:
+    if args.live_summary and args.num_ctx < 2048:
         parser.error("--num-ctx must be at least 2048.")
     try:
-        ollama_endpoint(args.ollama_url)
+        if args.live_summary:
+            ollama_endpoint(args.ollama_url)
     except ValueError as error:
         parser.error(str(error))
 
     OUTPUT.mkdir(parents=True, exist_ok=True)
     LOGS.mkdir(parents=True, exist_ok=True)
-    selected = args.fixture or list(fixtures)
+    selected = args.fixture or (["barbra-bard"] if args.live_summary else choices)
+    if args.live_summary and set(DOCUMENT_FIXTURES) & set(selected):
+        parser.error("--live-summary requires a character notes PDF fixture.")
+    print("PDF population with live summaries" if args.live_summary else "Fixture population from saved fields", flush=True)
+    warnings = 0
     passed = 0
     failed = 0
-    with TemporaryDirectory(prefix=".e2e-fixture-v1-", dir=OUTPUT) as temporary:
+    with TemporaryDirectory(prefix=".fixture-population-", dir=OUTPUT) as temporary:
         run_root = Path(temporary)
         for slug in selected:
-            fixture = fixtures[slug]
-            log_path = LOGS / f"{slug}_{next_number(LOGS, slug, '.log')}.log"
+            font_warnings = []
             workspace = run_root / slug
-            workspace.mkdir()
+            workspace.mkdir(exist_ok=True)
             try:
-                destination = run_fixture(args, fixture, workspace, log_path)
+                if slug in DOCUMENT_FIXTURES:
+                    destination = run_document_fixture(slug, workspace)
+                else:
+                    log_path = LOGS / f"{slug}_{next_number(LOGS, slug, '.log')}.log"
+                    destination = run_fixture(args, fixtures[slug], workspace, log_path,
+                                              font_warnings=font_warnings)
             except (OSError, RuntimeError, ValueError) as error:
                 failed += 1
                 print(f"FAIL {slug}: {error}", file=sys.stderr, flush=True)
             else:
-                passed += 1
-                print(f"PASS {slug}: {destination}", flush=True)
+                if font_warnings:
+                    warnings += 1
+                    examples = ", ".join(font_warnings[:3])
+                    print(f"WARN {slug}: {len(font_warnings)} below {PREFERRED_SIZE} pt "
+                          f"({examples}) — {destination}", flush=True)
+                else:
+                    passed += 1
+                    print(f"PASS {slug}: {destination}", flush=True)
 
-    print(f"Results: {passed} passed, {failed} failed.")
+    print(f"Results: {passed} passed, {warnings} warnings, {failed} failed.")
     return 1 if failed else 0
 
 

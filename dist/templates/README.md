@@ -8,7 +8,8 @@
 | [Modern Fancy Sheet](Modern-Fancy-Sheet.pdf)              | Modern sheet with a fillable Fancy appendix                                                                                     |
 | [Classic Dynamic Sheet](Classic-Dynamic-Sheet.pdf)        | Classic sheet with a fillable Dynamic appendix: one page per spell level (Cantrips to Level 3) and a Backstory and Sources page |
 | [Modern Dynamic Sheet](Modern-Dynamic-Sheet.pdf)          | Modern sheet with a fillable Dynamic appendix: one page per spell level (Cantrips to Level 3) and a Backstory and Sources page  |
-| [Extended Character Notes](Extended-Character-Notes.docx) | Editable Character Notes template                                                                                               |
+| [Extended Character Notes](Extended-Character-Notes.docx) | Editable Character Notes v3 template                                                                                               |
+| [Extended Character Abilities](Extended-Character-Abilities.docx) | Editable v2 appendix with spell tables |
 
 
 Fancy Template Preview:

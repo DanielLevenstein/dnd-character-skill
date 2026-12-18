@@ -36,3 +36,9 @@ When a player names an expansion book or option, use the name and edition to ide
 Use remembered details as search leads. If the needed mechanic is still unverified, ask only for the relevant rule detail, a short excerpt, or a DM ruling. Keep only the affected choices or values pending and continue with the rest of the character. Offer a verified alternative if it helps the player move forward, and use it only if they accept or delegate that choice.
 
 Keep enough provenance to check each choice and derived value. Summarize rules in your own words and cite the relevant location.
+
+### Third-party options
+
+Preserve named choices even when an API lookup fails. Check existing approvals and obtain permission before consulting a third-party rulebook. Search by name, spelling variants, publisher and edition. Verify against the original publication, approved source text or a campaign ruling within its scope. Search snippets alone cannot establish mechanics. For third-party spells use the approved original text and the character's edition. Never import another edition's wording. If verification fails, retain the entry, request the missing detail and mark only dependent mechanics pending.
+
+Before recalculating, distinguish a chosen improvement from a feat's own increase, equipment modifiers and temporary effects. Record each grant, source, duration or condition and whether the imported total already includes it. Do not apply an increase twice or treat a contemplated choice as confirmed. Recalculate from confirmed inputs and compare affected totals against the saved sheet.

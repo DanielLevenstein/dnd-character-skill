@@ -22,7 +22,7 @@ Spec JSON:
         "box": "racial" | "background" | "class" | "feats",   # dynamic abilities pages only
         "column": "left" | "right" | "full",    # dynamic only; default full
         "style": "band" | "subheading",          # extended only; default band
-        "size": 9.5,                             # optional body font size (min 7)
+        "size": 9.5,                             # optional body font size (prefer 8 or larger, min 6)
         "slots": {"total": 1, "expended": 0},    # optional editable slot pair
         "spell_names": ["Fire Bolt"]}           # spell heading lines in this text
      ]}
@@ -62,6 +62,7 @@ import re
 
 import pymupdf as pdf
 
+from font_limits import MIN_SIZE
 from normalize_classic_fields import register_widgets
 from pdf_spell_names import bold_spell_lines, is_spell_name_field, keep_border, set_bold_field
 
@@ -74,7 +75,6 @@ BLUE = (0.0824, 0.376, 0.51)
 LIGHT_BLUE = (0.757, 0.894, 0.961)
 FONT = pdf.Font("helv")
 LEADING = 1.22
-MIN_SIZE = 7
 PLAIN = str.maketrans({"\u2019": "'", "\u2018": "'", "\u201c": '"', "\u201d": '"', "\u2014": "-",
                        "\u2013": "-", "\u2212": "-", "\u00a0": " ", "\u2026": "..."})
 
@@ -161,6 +161,8 @@ class Writer:
 
     def field(self, page, rect, value, size, bold=False, multiline=True, align=0, color=INK,
               label=None, spell_names=(), name=None):
+        if size < MIN_SIZE:
+            raise Overflow(f"{label or name or 'Appendix field'} requires at least {MIN_SIZE} pt.")
         self.count += 1
         widget = pdf.Widget()
         widget.field_type = pdf.PDF_WIDGET_TYPE_TEXT
@@ -203,7 +205,7 @@ class Writer:
             height = appendix_height(section["text"], size, width)
             if height <= room or size <= MIN_SIZE:
                 break
-            size -= 0.5
+            size = max(MIN_SIZE, size - 0.5)
         if height > room:
             first_line = section["text"].split("\n", 1)[0]
             if first_line in section.get("spell_names", ()):
@@ -488,7 +490,7 @@ class Writer:
         body = pdf.Rect(rect.x0 + 8, rect.y0 + 24, rect.x1 - 8, rect.y1 - 6)
         size = 9.5
         while text and size > MIN_SIZE and appendix_height(text, size, body.width) > body.height:
-            size -= 0.5
+            size = max(MIN_SIZE, size - 0.5)
         if text and appendix_height(text, size, body.width) > body.height:
             raise Overflow(f"{heading!r} does not fit in its box at {MIN_SIZE} pt. Move part of it to a "
                            "section without a box, which goes on the continuation page.")

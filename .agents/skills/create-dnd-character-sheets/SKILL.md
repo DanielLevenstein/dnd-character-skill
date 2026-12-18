@@ -12,7 +12,11 @@ During creation, once the character has a name, copy the blank notes and compani
 
 ## Generate blank character sheets
 
-For blank sheets, use the [bundled generator](scripts/generate_blank_sheets.py). Run `python3 scripts/generate_blank_sheets.py --output-dir OUTPUT_DIRECTORY` from the skill folder using Python with PyMuPDF installed. When the script cannot run, follow the [blank template versions and manual assembly instructions](assets/templates/README.md#template-versions-for-blank-character-sheets). Return the requested files from the generated Classic and Modern Default, Fancy, and Dynamic PDFs and the Word Character Notes template.
+For blank sheets, use the [bundled generator](scripts/generate_blank_sheets.py). Run `python3 scripts/generate_blank_sheets.py --output-dir OUTPUT_DIRECTORY` from the skill folder using Python with PyMuPDF installed. When the script cannot run, follow the [blank template versions and manual assembly instructions](assets/templates/README.md#template-versions-for-blank-character-sheets). Return the requested files from the generated Classic and Modern Default, Fancy, and Dynamic PDFs and the Word Character Notes and Character Abilities templates.
+
+# Maintain an existing character
+
+For updates, preserve the player’s document and confirmed choices. Distinguish current facts, formatting examples and prior versions. Resolve conflicting annotations with the player before advancing. Keep live trackers and trace each confirmed grant once before recalculating. Follow [document and tracker checks](references/sheet-export.md#editable-trackers) for custom sheets and existing Word notes. Keep these maintenance decisions out of new-character dialogue.
 
 # Guide character creation
 
@@ -30,7 +34,7 @@ For 2024 builds, use the **2024 *Player’s Handbook*** as the default source fo
 
 Use the 2024 *Dungeon Master’s Guide* for campaign-granted magic items and the 2025 *Monster Manual* for creature stat blocks when a character feature calls for them. Apply the campaign’s rules for which items and creatures are eligible.
 
-Use supplements such as *Tasha’s Cauldron of Everything*, *Xanathar’s Guide to Everything*, and setting books when the campaign allows them. Carry forward established source approvals. Follow the [rule lookup guide](references/rule-lookup.md) for official links, legacy options, and how to verify a named expansion.
+Ask permission before using third-party rulebooks unless approval is already recorded. Follow [rule lookup](references/rule-lookup.md#third-party-options) for unfamiliar entries. Use supplements such as *Tasha’s Cauldron of Everything*, *Xanathar’s Guide to Everything*, and setting books when the campaign allows them. Carry forward established source approvals. Follow the [rule lookup guide](references/rule-lookup.md) for official links, legacy options, and how to verify a named expansion.
 
 ## Spell text comes from a source, never from memory
 
@@ -76,6 +80,8 @@ Keep prepared and unprepared spells apart, as the [character notes rules](refere
 
 - **Modern base page** (Default Modern and the base of every Modern layout) and **Fancy appendix**: cantrips and prepared spells only. Unprepared spells are left off.
 - **Classic base page**: every spell, with the prepared circle filled for prepared spells only.
+- **Table overflow** Prefer 8 pt or larger for player text. Never shrink below 6 pt. If any individual field in any table does not fit, keep a short value and reference in the cell. Put the extra information intact in a labeled freeform section immediately below that table, with a separate body paragraph identifying the row and column. For fixed PDFs use the available notes area or a linked continuation page. Keep spell notes concise even when the column is wide.
+- **Word exports** use [Appendix Template Extended v2](assets/templates/Appendix%20Template%20Extended%20v2.docx) for new Character Abilities documents unless a player template applies. Follow the [spell table instructions](assets/templates/README.md#appendix-template-extended-v2docx). You may omit the Unprepared Spells heading and table when the character has no unprepared spells. Keep the corresponding Markdown group and JSON list for validation.
 - **Extended appendix**: cantrips and prepared spells by level, then the unprepared spells in their own `Level N Spells (Not Prepared)` sections.
 - **Dynamic appendix**: every spell by level, prepared before unprepared within each level.
 

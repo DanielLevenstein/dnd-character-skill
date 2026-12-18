@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build the standalone skill ZIP and seven blank template downloads.
+"""Build the standalone skill ZIP and eight blank template downloads.
 
 Install: python3 -m pip install -r requirements.txt
 Run:     python3 release_skill.py
@@ -7,6 +7,7 @@ Run:     python3 release_skill.py
 from __future__ import annotations
 
 import argparse
+import os
 from pathlib import Path
 import subprocess
 import sys
@@ -34,6 +35,14 @@ def package_skill(destination: Path) -> None:
             archive.write(path, Path(SKILL.name) / path.relative_to(SKILL))
 
 
+def run_template_test(module: str, **paths: Path) -> None:
+    env = os.environ.copy()
+    env.update({key: str(path) for key, path in paths.items()})
+    print(f"Checking {module}.py", file=sys.stderr, flush=True)
+    subprocess.run([sys.executable, "-m", "unittest", "-v", f"unit.{module}"],
+                   cwd=ROOT / "tests", env=env, check=True)
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--template', type=Path, default=TEMPLATES / 'Character Template Fancy.v4.pdf',
@@ -41,6 +50,7 @@ def main() -> None:
     parser.add_argument('--dist-dir', type=Path, default=ROOT / 'dist',
                         help='Release directory for the ZIP and templates folder')
     args = parser.parse_args()
+    run_template_test("test_agent_templates")
     destination = args.dist_dir.resolve()
     destination.mkdir(parents=True, exist_ok=True)
     archive_name = f'{SKILL.name}.zip'
@@ -51,6 +61,13 @@ def main() -> None:
             sys.executable, str(SKILL / 'scripts/generate_blank_sheets.py'),
             '--template', str(args.template.resolve()), '--output-dir', str(templates_dir),
         ], check=True, stdout=subprocess.DEVNULL)
+        run_template_test("test_distribution_templates", DND_TEST_DOWNLOADS=templates_dir,
+                          DND_TEST_EXISTING=destination / "templates")
+        run_template_test("test_word_fonts", DND_TEST_DOWNLOADS=templates_dir)
+        run_template_test("test_pdf_fonts", DND_TEST_DOWNLOADS=templates_dir,
+                          DND_TEST_EXISTING=destination / "templates", DND_FANCY_TEMPLATE=args.template)
+        run_template_test("test_complex_captions")
+        run_template_test("test_rambling_ranger")
         package_skill(staging / archive_name)
 
         (destination / 'templates').mkdir(exist_ok=True)

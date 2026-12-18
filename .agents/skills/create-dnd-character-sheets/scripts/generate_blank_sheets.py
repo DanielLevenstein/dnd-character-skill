@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Generate six blank character sheet PDFs and the Word Character Notes template."""
+"""Generate six blank character sheet PDFs and both Word templates."""
 from __future__ import annotations
 
 import argparse
@@ -121,7 +121,7 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--template', type=Path, default=TEMPLATES / 'Character Template Fancy.v4.pdf',
                         help='Fancy appendix PDF')
-    parser.add_argument('--output-dir', type=Path, required=True, help='Directory for the seven templates')
+    parser.add_argument('--output-dir', type=Path, required=True, help='Directory for the blank templates')
     args = parser.parse_args()
     destination = args.output_dir.resolve()
     destination.mkdir(parents=True, exist_ok=True)
@@ -137,7 +137,8 @@ def main() -> None:
         downloads = {
             'dnd-5e-2014-character-sheet-fillable.pdf': 'Classic-Default-Sheet.pdf',
             'dnd-5e-2024-character-sheet-fillable.pdf': 'Modern-Default-Sheet.pdf',
-            'Character Notes Template v1.docx': 'Extended-Character-Notes.docx',
+            'Character Notes Template v3.docx': 'Extended-Character-Notes.docx',
+            'Appendix Template Extended v2.docx': 'Extended-Character-Abilities.docx',
         }
         for source, filename in downloads.items():
             target = templates_dir / filename

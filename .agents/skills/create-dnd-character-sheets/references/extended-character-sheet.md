@@ -4,7 +4,7 @@ Follow the [template selection table](sheet-export.md#template-selection) for de
 
 ## Prepare the appendix
 
-Use the entire latest matching Character Abilities document as the appendix source. Follow the [versioning workflow](file-management.md#versioning-workflow) to locate it. Preserve its heading text, order, and nesting, applying the selected template’s placement instructions. If creating an appendix without a saved version, use the heading structure in `Appendix Template Extended.docx` and populate it with verified character information.
+Use the entire latest matching Character Abilities document as the appendix source. Follow the [versioning workflow](file-management.md#versioning-workflow) to locate it. Preserve its heading text, order, and nesting, applying the selected template’s placement instructions. If creating an appendix without a saved version, fill a copy of `Appendix Template Extended v2.docx` and populate it with verified character information.
 
 For the **Extended** layout, reproduce each approved spell and character ability entry in full. Do not summarize, abridge, or replace an entry with a name or quick-reference note. Preserve rules text, examples supplied in the source, lists, tables, options, and scaling details. If an entry is incomplete, identify the missing material and request the approved source before calling the appendix complete. Use continuation pages when the full entries need more space.
 

@@ -1,0 +1,40 @@
+{
+  "name": "Word Warrior",
+  "class": "Wizard",
+  "level": 1,
+  "species": "Dwarf",
+  "background": "Guard",
+  "base": [8, 14, 13, 15, 12, 10],
+  "bonuses": [0, 0, 0, 2, 1, 0],
+  "appearance": "Copper spectacles, a braided gray beard and a watch coat with ink on both cuffs.",
+  "story": "On the midnight watch, Word Warrior found a second copy of the gate ledger. Every name matched except one. In the duplicate, his sister had left the city three days before she disappeared. He took both books to the captain. By dawn, someone had erased the whole week from both copies. Now he travels with a spellbook sewn into a ledger cover, looking for the clerk who taught him how to spot a forgery.",
+  "species_features": [
+    "Darkvision lets you see up to 120 feet in darkness as if it were dim light, in shades of gray, and in dim light as if it were bright.",
+    "Dwarven Resilience gives resistance to poison damage and advantage on saves to avoid or end the Poisoned condition.",
+    "Dwarven Toughness adds 1 to maximum HP at each level, including the first.",
+    "Stonecunning grants 60 feet of Tremorsense for 10 minutes as a bonus action while touching stone. Use it twice per long rest."
+  ],
+  "class_features": [
+    "Spellcasting uses Intelligence. Roll +5 for spell attacks. Spell save DC is 13. Use the quarterstaff as a focus. Two level 1 slots return on a long rest.",
+    "Your spellbook holds six level 1 spells. After a long rest, choose four to prepare and optionally replace one of your three cantrips with another wizard cantrip.",
+    "Ritual Adept lets you read a ritual spell from your spellbook even when unprepared. Add 10 minutes to the casting time and spend no slot.",
+    "Arcane Recovery restores one spent level 1 slot when you finish a short rest. Once used, it refreshes on a long rest."
+  ],
+  "feat": "Alert adds your proficiency bonus to initiative. After rolling, you may swap initiative with a willing ally in the same combat if neither of you is incapacitated.",
+  "sources": "Player’s Handbook (2024), chapters 3–5 and 7. See Wizard, Guard, Dwarf, Alert and the individual spell entries.",
+  "cantrips": [
+    ["Fire Bolt", "Action", "120 ft.", "Instant", "V, S", "Make a ranged spell attack against a creature or object. A hit deals 1d10 fire damage and ignites a flammable object that nobody wears or carries."],
+    ["Ray of Frost", "Action", "60 ft.", "Instant", "V, S", "Make a ranged spell attack against a creature. A hit deals 1d8 cold damage and reduces its speed by 10 feet until your next turn starts."],
+    ["Mage Hand", "Action", "30 ft.", "1 min.", "V, S", "Create a spectral hand. On casting and with a Magic action later, move it up to 30 feet and manipulate objects, open unlocked containers or doors, or pour a vial. It cannot attack, activate magic items or lift over 10 pounds. It vanishes beyond range or on recasting."]
+  ],
+  "prepared": [
+    ["Magic Missile", "Action", "120 ft.", "Instant", "V, S", "Send three darts at visible creatures in range. Divide them as you wish. Each hits for 1d4 + 1 force damage, all at once."],
+    ["Shield", "Reaction", "Self", "1 round", "V, S", "When an attack hits you or Magic Missile targets you, gain +5 AC including against that hit and take no Magic Missile damage until your next turn begins."],
+    ["Mage Armor", "Action", "Touch", "8 hours", "V, S, M", "Touch a willing creature without armor. Its base AC becomes 13 plus its Dexterity modifier until it dons armor or the spell ends. Material component is cured leather."],
+    ["Feather Fall", "Reaction", "60 ft.", "1 min.", "V, M", "When you or a visible creature in range falls, choose up to five falling creatures in range. They descend 60 feet per round. Each lands safely without falling damage if it lands during the spell, ending the effect on it. Use a feather or down."]
+  ],
+  "unprepared": [
+    ["Comprehend Languages", "Action", "Self", "1 hour", "V, S, M", "Understand the literal meaning of spoken and signed languages you perceive and writing on surfaces you touch. Reading takes a minute per page. Secret messages and nonlinguistic symbols remain hidden. Ritual with soot and salt."],
+    ["Detect Magic", "Action", "Self", "10 min.", "V, S", "Concentrate to sense magical effects within 30 feet. A Magic action reveals an aura on visible affected creatures or objects and the school of a spell, if any. A foot of stone, dirt or wood, an inch of metal or a thin lead sheet blocks detection. Ritual."]
+  ]
+}

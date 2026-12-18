@@ -1,13 +1,15 @@
 """Regression coverage for saved fixture PDFs without a model server."""
 
+from io import StringIO
 from pathlib import Path
+import json
 import re
 from tempfile import TemporaryDirectory
 from types import SimpleNamespace
 import unittest
 from unittest.mock import patch
 
-import e2e_fixture_v1 as v1
+import fixture_population as v1
 
 
 class FixturePDFExports(unittest.TestCase):
@@ -16,10 +18,64 @@ class FixturePDFExports(unittest.TestCase):
         self.addCleanup(temporary.cleanup)
         self.root = Path(temporary.name)
 
+    def test_summary_counts_each_fixture_once(self):
+        def export(args, fixture, workspace, log_path, *, font_warnings):
+            if fixture.stem != "fighting-fred":
+                font_warnings.extend(["equipment", "appearance"])
+            if fixture.stem == "wired-wizard":
+                raise ValueError("clipped text")
+            return fixture.stem
+
+        argv = ["fixture_population", "--fixture", "fighting-fred", "--fixture", "barbra-bard",
+                "--fixture", "wired-wizard"]
+        with (patch.object(v1, "OUTPUT", self.root), patch.object(v1, "LOGS", self.root),
+              patch.object(v1, "run_fixture", export), patch("sys.argv", argv),
+              patch("sys.stdout", new_callable=StringIO) as out, patch("sys.stderr", new_callable=StringIO)):
+            self.assertEqual(v1.main(), 1)
+            self.assertEqual(out.getvalue().splitlines()[-1], "Results: 1 passed, 1 warnings, 1 failed.")
+            self.assertEqual(out.getvalue().count("WARN "), 1)
+            del argv[-2:]
+            self.assertEqual(v1.main(), 0)
+            self.assertEqual(out.getvalue().splitlines()[-1], "Results: 1 passed, 1 warnings, 0 failed.")
+
     def render(self, slug):
         data, note = v1.load_notes(v1.FIXTURES / f"{slug}.md")
         fields = v1.field_template(data, note)["fields"]
         return v1.render_pdf(data, note, {k: v for k, v in fields.items() if v is not None}, self.root), data, note
+
+    def test_saint_nicolas_christmas_population(self):
+        fixture = v1.FIXTURES / "saint-nicolas.md"
+        data, _ = v1.load_notes(fixture)
+        expected = json.loads((v1.ROOT / "tests/fixtures/saint-nicolas.json").read_text())["expected"]
+        with patch.object(v1, "ask_ollama", side_effect=AssertionError("Unexpected inference")):
+            path = v1.run_fixture(SimpleNamespace(), fixture, self.root, None, output=self.root)
+        with v1.pdf.open(path) as document:
+            self.assertEqual(document.page_count, 2)
+            pages = list(document)
+            for number, page in enumerate(pages, 1):
+                self.assertIn(f"Page {number} of 2", " ".join(page.get_text(clip=v1.pdf.Rect(0, 52, page.rect.width, 70), sort=True).split()))
+            fields = {w.field_name: w.field_value for page in pages for w in page.widgets()}
+            for field, value in {
+                "character_name": expected["name"], "character_name_2": expected["name"],
+                "class_and_level": f'{expected["class"]} {expected["level"]}',
+                "subclass": expected["subclass"], "rules_edition": str(expected["edition"]),
+                "species": expected["species"], "background": expected["background"],
+                "armor_class": str(expected["armor_class"]),
+                "proficiency_bonus": f'{expected["proficiency_bonus"]:+d}',
+                "hit_points_max": "103", "hit_points_current": "103",
+                "attack_1_name": "Unarmed Strike", "attack_1_bonus": "+8",
+                "backstory": data["summary"], "equipment": data["gear"],
+                "features_and_traits": data["reviewed_pdf_fields"]["Custom"]["features_and_traits"],
+            }.items():
+                with self.subTest(field=field):
+                    self.assertEqual(fields[field], value)
+            self.assertIn("Exhaustion 1: Every house on Earth, one night.", fields["conditions"])
+            self.assertIn(f'Focus Points): {expected["focus_remaining"]} / 10', fields["conditions"])
+            self.assertTrue(pages[0].search_for("10 / 10"))
+            self.assertNotIn("Quarterstaff", pages[0].get_text())
+            self.assertFalse(any(fields[f"attack_{i}_name"] for i in range(2, 7)))
+            self.assertNotEqual(fields["stealth_proficient"], "Off")
+            self.assertEqual(fields["athletics_proficient"], "Off")
 
     def test_barbra_spell_starts_on_a_new_page_and_stays_together(self):
         path, data, note = self.render("barbra-bard")
@@ -120,6 +176,37 @@ class FixturePDFExports(unittest.TestCase):
                         _, off_ref = document.xref_get_key(widget.xref, "AP/N/Off")
                         self.assertTrue(document.xref_stream(int(on_ref.split()[0])))
                         self.assertEqual(document.xref_stream(int(off_ref.split()[0])), b"")
+
+    def test_live_summary_uses_only_story_and_round_trips_through_pdf(self):
+        fixture = v1.FIXTURES / "barbra-bard.md"
+        data, note = v1.load_notes(fixture)
+        template = v1.field_template(data, note)
+        saved = template["fields"]["backstory"]
+        story = v1.section(note, "Full Backstory")
+        answer = story.split(". ")[0] + "."
+        self.assertNotEqual(saved, answer)
+        response = {"done": True, "message": {"content": json.dumps({"fields": {"backstory": answer}})}}
+        args = SimpleNamespace(live_summary=True, ollama_url=v1.OLLAMA_URL, model="test", timeout=1, num_ctx=4096)
+        with patch.object(v1, "ask_ollama", return_value=response) as request, \
+                patch.object(v1, "field_template", return_value=template):
+            pdf = v1.run_fixture(args, fixture, self.root, self.root / "test.log", output=self.root)
+        request.assert_called_once()
+        messages = request.call_args.args[1]["messages"]
+        self.assertEqual(json.loads(messages[-1]["content"].rsplit("\n", 1)[1]), {"backstory": story})
+        self.assertEqual(template["fields"]["backstory"], saved)
+        v1.verify_summary(pdf, answer)
+        with self.assertRaises(ValueError):
+            v1.verify_summary(pdf, saved)
+
+    def test_live_summary_cannot_pass_without_source_or_change_stats(self):
+        with patch.object(v1, "ask_ollama") as request:
+            with self.assertRaisesRegex(ValueError, "Full Backstory"):
+                v1.run_fixture(SimpleNamespace(live_summary=True), v1.FIXTURES / "fighting-fred.md",
+                               self.root, self.root / "test.log", output=self.root)
+            request.assert_not_called()
+        with self.assertRaises(ValueError):
+            v1._validate_model_fields({"fields": {"backstory": "Story", "armor_class": 20}},
+                                      {"backstory": "Source"})
 
     def test_v1_preserves_failed_candidate_and_keeps_normal_numbering(self):
         output = self.root / "v1"

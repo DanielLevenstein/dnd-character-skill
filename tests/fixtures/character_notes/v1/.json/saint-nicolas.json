@@ -1,0 +1,150 @@
+{
+  "name": "Saint Nicolas",
+  "layout": "Custom",
+  "template": "Character Template Christmas v1.pdf",
+  "edition": 2024,
+  "species": "Human",
+  "cls": "Monk",
+  "level": 10,
+  "sub": "Warrior of Shadow",
+  "bg": "Farmer",
+  "alignment": "Neutral Good",
+  "xp": 64000,
+  "scores": [
+    8,
+    18,
+    16,
+    8,
+    16,
+    10
+  ],
+  "saves": "01",
+  "skills": [
+    "Acrobatics",
+    "Animal Handling",
+    "Nature",
+    "Perception",
+    "Stealth"
+  ],
+  "hd": "d8",
+  "hd_spent": 0,
+  "current_hp": 103,
+  "temp_hp": 0,
+  "inspiration": true,
+  "death_saves": [
+    0,
+    0
+  ],
+  "shield": false,
+  "armor": [],
+  "arms": "Simple weapons\nLight martial weapons",
+  "tools": "Carpenter's tools\nTinker's tools",
+  "langs": "Common\nElvish\nGnomish",
+  "summary": "Saint Nicolas slips into every home in one night to leave gifts without waking anyone. The journey leaves him exhausted.",
+  "gear": "Gifts for the households on his route.",
+  "exhaustion": 1,
+  "focus_remaining": 10,
+  "weapon": null,
+  "calculation_inputs": {
+    "saving_throws": {},
+    "skill_checks": {},
+    "initiative": {},
+    "passive_perception": {},
+    "armor_class": {
+      "base": 10,
+      "dexterity": true,
+      "extra_abilities": [
+        "wisdom"
+      ]
+    },
+    "hit_points": {
+      "die_values": [
+        8,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5
+      ],
+      "per_level_bonus": 2
+    },
+    "walking_speed": {
+      "base": 30,
+      "bonus": 25
+    },
+    "attack_profiles": [
+      {
+        "name": "Unarmed Strike",
+        "ability": "dexterity",
+        "proficiency": "full",
+        "dice": "1d8",
+        "damage_type": "bludgeoning"
+      }
+    ]
+  },
+  "reviewed_pdf_fields": {
+    "Custom": {
+      "features_and_traits": "Warrior of Shadow\nUnarmored Defense\nUnarmored Movement\nMartial Arts\nTough"
+    }
+  },
+  "mods": [
+    -1,
+    4,
+    3,
+    -1,
+    3,
+    0
+  ],
+  "pb": 4,
+  "hit_dice_total": "10d8",
+  "hit_dice_remaining": "10d8",
+  "save_mods": [
+    3,
+    8,
+    3,
+    -1,
+    3,
+    0
+  ],
+  "skill_mods": [
+    8,
+    7,
+    -1,
+    -1,
+    0,
+    -1,
+    3,
+    0,
+    -1,
+    3,
+    3,
+    7,
+    0,
+    0,
+    -1,
+    4,
+    8,
+    3
+  ],
+  "init": 4,
+  "passive": 17,
+  "ac": 17,
+  "hp": 103,
+  "spellcasting_modifier": null,
+  "attack": null,
+  "dc": null,
+  "attacks": [
+    [
+      "Unarmed Strike",
+      "+8",
+      "1d8+4 bludgeoning",
+      ""
+    ]
+  ],
+  "slots": null,
+  "speed": "55 ft."
+}

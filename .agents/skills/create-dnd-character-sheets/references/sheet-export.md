@@ -6,7 +6,7 @@ Run script commands from the skill directory.
 
 At the end of Stage 4, ask which format the player wants using the [template selection](#template-selection) table, unless they already chose one. Use Default Modern if they have no preference. Record the answer in the **Character Sheet Format** section of the running notes and set the JSON `layout` (record each format separately when there are several).
 
-Then render the first draft from the running notes: generate and fill the [PDF field JSON](pdf-field-draft.md) and save the draft as `$CHARACTER_NAME Character Sheet - $LAYOUT_1.pdf` in the drafts directory. Fill only what the player has confirmed, the rules derive, or the new-character defaults above set. Show the draft to the player before reviewing its empty fields in Stage 5. For Extended, Fancy, Dynamic, or Custom Word, expand the notes with the complete spell and ability text and prepare **Character Abilities** before rendering. It follows the bundled `Appendix Template Extended.docx` section structure and includes the applicable species, background, class and subclass features, feats, magic items, spell details and sources, and any confirmed full backstory.
+Then render the first draft from the running notes: generate and fill the [PDF field JSON](pdf-field-draft.md) and save the draft as `$CHARACTER_NAME Character Sheet - $LAYOUT_1.pdf` in the drafts directory. Fill only what the player has confirmed, the rules derive, or the new-character defaults above set. Show the draft to the player before reviewing its empty fields in Stage 5. For Extended, Fancy, Dynamic, or Custom Word, expand the notes with the complete spell and ability text and prepare **Character Abilities** before rendering. By default it uses the headings and spell tables in `Appendix Template Extended v2.docx` and includes the applicable species, background, class and subclass features, feats, magic items, spell details and sources, and any confirmed full backstory.
 
 If the template reveals an overlooked decision, leave the affected field blank and offer help afterward. Update the running notes first when the player confirms additional character information.
 
@@ -55,13 +55,15 @@ At the end of Stage 4, before the [first draft](#first-draft), show the five lay
 
 Skip the table and template confirmation when the request or the saved JSON `layout` already identifies the requested layout and variant.
 
+
 | Layout       | Variants          | Appendix                                  | What you get                                                        |
-|--------------|-------------------|-------------------------------------------|---------------------------------------------------------------------|
+| ------------ | ----------------- | ----------------------------------------- | ------------------------------------------------------------------- |
 | **Default**  | Classic or Modern | None                                      | Fillable official 2014 or 2024 sheet                                |
 | **Extended** | Word, PDF         | Standard layout with an editable appendix | Editable Word sheet, or a PDF with an editable appendix             |
 | **Fancy**    | Classic or Modern | Fancy layout, editable                    | Base sheet with an editable Fancy appendix                          |
 | **Dynamic**  | Classic or Modern | Fillable template, one field per spell    | Base sheet with an editable appendix and a separate field per spell |
-| **Custom**   | Word or PDF       | Added on request                          | Your own Word layout, or your uploaded PDF filled in                |
+| **Christmas** | One design       | None                                      | Fillable three-page holiday sheet (character, story & gear, spells) |
+| **Custom**   | Word or PDF       | None                                      | Your own Word layout, or your uploaded PDF filled in                |
 
 > Which layout would you like me to use?
 > If you select a custom PDF template, you have to upload the template you would like me to populate.
@@ -71,6 +73,8 @@ When repopulating, correcting, or regenerating a sheet, preserve its existing Cl
 
 Fancy and Dynamic are separate layouts. Never substitute one for the other.
 
+Christmas and custom templates are whole sheets: never append an Extended, Fancy, or Dynamic appendix to them (Daniel). Content that doesn't fit stays in the notes, or the player can choose a bundled layout with an appendix instead. Save Christmas as `"layout": "Default Christmas"`; `fill_base_sheet.py` fills it like Classic and Modern, with the same [style rules](template-style.md).
+
 - **Fancy** appends pages from `Character Template Fancy.v4.pdf` and fills them with the [Fancy appendix workflow](editable-appendix.md).
 - **Dynamic** renders with `scripts/layout_appendix.py` (`"template": "dynamic"`) in the v2 flowing layout (`Appendix Template Dynamic v2.pdf`): Character Abilities, the spell levels one after another, each under its full "Detailed Spells - Level N" header, then Backstory and Sources. Each spell gets its own name and description fields. `Appendix Template Dynamic v1.pdf` (one page per level) is the blank standalone download. Its Character Abilities page borrows the Fancy boxes (Racial Abilities, Background, Class Abilities, Feats & Magic Items) through each section's `box` key. Follow the [Dynamic spell workflow](dynamic-spells.md) for full spell descriptions and editable slot trackers.
 
@@ -78,22 +82,22 @@ Keep any fillable fields on the base sheet in both.
 
 When delivering **Character Abilities.docx**, including for Custom Word, explain that the player can use it on its own in Microsoft Word or customize it, export it as a PDF and append it to a base character sheet.
 
-For Custom Word, if the player uploads an example character sheet, use it as a layout and style reference where possible.
-Populate the document with the current character’s confirmed information and return it as an editable Character Abilities.docx.
+For Custom Word, follow the [existing document workflow](file-management.md#existing-word-documents) and build a template from the player's example document as described in [Word templates](file-management.md#word-templates), fill a numbered copy of it with the current character's confirmed information, and return it as an editable Character Abilities `.docx`. Keep the example's formatting, section order, tables, terminology, and purpose-specific fields; don't replace them with generic inputs.
 
-The template filenames below are relative to [assets/templates](../assets/templates/). Older template versions are bundled too: when a template has several versions, use the one named below, which is the latest, unless the player asks for an older version. Use `Appendix Template Extended.docx` to create Character Abilities when no current abilities document or applicable player-supplied Word template is available.
+The template filenames below are relative to [assets/templates](../assets/templates/). Older template versions are bundled too: when a template has several versions, use the one named below, which is the latest, unless the player asks for an older version. Use `Appendix Template Extended v2.docx` to create Character Abilities when no current abilities document or applicable player-supplied Word template is available.
 
 | Layout              | Downloads                                                  | Template files                                                                                                                                                      |
 |---------------------|------------------------------------------------------------|---------------------------------------------------------------------------------------------------------------------------------------------------------------------|
 | **Default Classic** | Classic Character Sheet (PDF)                              | `dnd-5e-2014-character-sheet-fillable.pdf`                                                                                                                          |
 | **Default Modern**  | Modern Character Sheet (PDF)                               | `dnd-5e-2024-character-sheet-fillable.pdf`                                                                                                                          |
-| **Extended Word**   | Character Notes (Word)                                     | `Character Notes Template v2.docx`; `Appendix Template Extended.docx` for the companion abilities source                                                                        |
+| **Extended Word**   | Character Notes (Word)                                     | `Character Notes Template v3.docx`; `Appendix Template Extended v2.docx` for the companion abilities source                                                                        |
 | **Extended PDF**    | Extended Character Sheet (PDF), Character Abilities (Word) | `dnd-5e-2024-character-sheet-fillable.pdf` for Modern or `dnd-5e-2014-character-sheet-fillable.pdf` for Classic; `Appendix Template Extended.pdf` as the visual reference for the appendix |
 | **Fancy Classic**   | Fancy Classic Character Sheet (PDF)                        | `dnd-5e-2014-character-sheet-fillable.pdf`; `Character Template Fancy.v4.pdf` for the appendix;                                                                     |
 | **Fancy Modern**    | Fancy Modern Character Sheet (PDF)                         | `dnd-5e-2024-character-sheet-fillable.pdf`; `Character Template Fancy.v4.pdf` for the appendix;                                                                     |
 | **Dynamic Classic** / **Dynamic Modern** | Dynamic Character Sheet (PDF), Character Abilities (Word) | Use the selected or existing Modern or Classic base PDF. Render with `layout_appendix.py` in the v2 flowing layout (`Appendix Template Dynamic v2.pdf`). |
-| **Custom Word**     | Character Abilities (Word), Character Notes (Word)         | Player-supplied example for Character Abilities if supplied, otherwise `Appendix Template Extended.docx`; `Character Notes Template v2.docx` for Character Notes                |
-| **Custom PDF**      | Completed character sheet (PDF)                            | Player-supplied PDF template                                                                                                                                        |
+| **Custom Word**     | Character Abilities (Word), Character Notes (Word)         | Player-supplied example for Character Abilities if supplied, otherwise `Appendix Template Extended v2.docx`; `Character Notes Template v3.docx` for Character Notes                |
+| **Default Christmas** | Christmas Character Sheet (PDF)                          | `Character Template Christmas v1.pdf` (no appendix)                                                                                                                 |
+| **Custom PDF**      | Completed character sheet (PDF)                            | Template made from the player's upload by `scripts/sheet_templates.py` (no appendix)                                                                                |
 
 ## Select Classic base pages
 
@@ -106,6 +110,20 @@ Always include Classic template page 1. Treat page 2 (character background, appe
 ## Review full pages before final PDF delivery
 
 A wholly empty or redundant page may be omitted from the final PDF if it contains no unique character information, required fields, usable trackers, or continuation content and the player did not request it. Preserve required base pages and intentional page breaks for retained content. Review the rendered pages and editable controls together. After removal, rebuild the form index, fix page numbering where applicable, and reopen the export to verify the remaining content and field editability.
+
+## Handle table overflow
+
+Use 8 pt as the recommended minimum for populated text and 6 pt as the absolute minimum. Preserve the template’s font and column widths. Check each cell independently in every table, including weapons and spells. A wider Notes column still serves as a quick reference. Keep full spell descriptions in the detailed spell section.
+
+When a value would clip, require scrolling, or crowd the row, leave a concise identifier and a matching marker in the cell. In Word, add a freeform section immediately below the affected table before the next section. Give it a separate heading and put each marked detail in a normal body paragraph naming the row and column. Preserve the full approved wording. In a fixed PDF use the freeform area below the table when available, or point to a labeled continuation. Verify every reference and its full visible text after saving. If the details cannot fit, report the field and resolve the overflow before delivery.
+
+## Check font consistency on completed exports
+
+Run these checks from the skill folder on the actual saved documents before delivery. Preserve the formatting of player-supplied layouts separately.
+
+- For the bundled Word layouts, run `python3 scripts/check_word_fonts.py --notes "NOTES.docx" --abilities "ABILITIES.docx"`. Omit the flag for a document you did not create. Preserve the source paragraph and run fonts, including the point size on the blank row when adding spell entries.
+- For a bundled editable base PDF, run `python3 scripts/check_pdf_fonts.py Modern "SHEET.pdf"` after merging. Use `Classic` or `Christmas` for those bases. Review warnings below 8 pt. A size below 6 pt fails the check. Keep approved text intact.
+- Correct unexpected font changes in the working copy and recheck it. These checks complement visual inspection of the rendered pages. If a check cannot run, report what remains unverified.
 
 ## Verify the base PDF
 
@@ -131,7 +149,31 @@ Render, save, and link the files listed for the selected layout. Prepare any ren
 
 Save named PDFs as `$CHARACTER_NAME Character Sheet - $LAYOUT.pdf`, using `Default Classic`, `Default Modern`, `Extended`, `Dynamic Classic`, `Dynamic Modern`, `Fancy Classic`, `Fancy Modern`, or `Custom` as the suffix. Save every final character sheet, including Word exports, in `output/character_sheets/` under the project root (in chat, the session’s writable output root). Create the directory when needed. If a Word file serves as both a notes source and the requested final character sheet, keep the source in `character_notes/` and deliver the export from `character_sheets/`. Follow the versioning workflow for all saves.
 
-Read the [template instructions](../assets/templates/README.md) before rendering. Use `Character Notes Template v2.docx` for the Word notes, `Appendix Template Extended.pdf` as the visual reference for Extended, and `Character Template Fancy.v4.pdf` for Fancy. For an extended PDF, use the finalized base sheet and current Character Abilities document. Follow the [extended PDF workflow](extended-character-sheet.md) for rendering and versioning.
+Read the [template instructions](../assets/templates/README.md) before rendering. Use `Character Notes Template v3.docx` for the Word notes, `Appendix Template Extended.pdf` as the visual reference for Extended, and `Character Template Fancy.v4.pdf` for Fancy. For an extended PDF, use the finalized base sheet and current Character Abilities document. Follow the [extended PDF workflow](extended-character-sheet.md) for rendering and versioning.
+
+### Editable trackers
+
+Every character sheet PDF needs independent editable maximum and temporary HP boxes, even when originally printed or locked. Keep current HP separate. Give every denomination on the sheet its own text field beside its icon. Preserve zero and leave unknown values blank. Check Classic and Modern base pages after appendix assembly.
+
+For a custom PDF, inspect a working copy first. Run [editable_trackers.py](../scripts/editable_trackers.py) as `python3 scripts/editable_trackers.py WORKING.pdf PLAN.json NEW_DRAFT.pdf` using a fresh numbered output and a hidden plan. Map by field name or by a reviewed empty rectangle in unrotated PDF points on the indicated one-based page. Example for a three-coin sheet with a shared currency box and printed temporary HP:
+
+```json
+{
+  "page": 1,
+  "fields": {
+    "hit_points_max": {"name": "Maximum"},
+    "hit_points_temporary": {"rect": [90,30,140,55], "value": 3, "background": [1,1,1]},
+    "coins_gp": {"rect": [10,80,60,110], "value": 145},
+    "coins_sp": {"rect": [70,80,120,110], "value": 8},
+    "coins_cp": {"rect": [130,80,180,110], "value": 2}
+  },
+  "shared_coins": {"name": "Money", "original": "145 GP 8 SP 2 CP"}
+}
+```
+
+Use the actual values and geometry. Include coins_ep and coins_pp where present. Omit shared_coins unless splitting a reviewed shared box. Use an opaque matching RGB background only inside a printed value area. This masks visible marks and leaves the underlying source content intact. Never cover labels or artwork. For differently arranged pages or complex backgrounds, prepare the fields with PDF tools and run the same checks. Ask before changing layout if no safe space exists.
+
+Only on an explicit request to append Classic page two to an existing sheet, set `append_classic_backstory` to true. Keep page one, populate the new fields from confirmed data, and preserve existing pages. Reopen the saved draft, compare rendered pages, and change each tracker on a disposable copy. Verify distinct edits persist without ghost values, clipped text, lost styling, or linked fields. Resolve failures before delivery.
 
 ### Preserve the supplied template
 
