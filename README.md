@@ -26,7 +26,7 @@ Download and fill these templates directly.
 <details>
 <summary>🎄 Christmas character sheet preview</summary>
 
-<img src="docs/screenshots/holiday_christmas3.png" alt="Preview of the fillable Christmas character sheet">
+<img src="docs/screenshots/holiday_christmas4.png" alt="Preview of the fillable Christmas character sheet">
 
 </details>
 
@@ -143,38 +143,88 @@ Numbered PDF drafts use the version of the Character Abilities document they inc
 
 See [Codex skill discovery](https://learn.chatgpt.com/docs/build-skills) for details.
 
-## PDF template regression tests
+## Testing the skill
 
-From the repository root, run:
+Install dependencies with `python3 -m pip install -r requirements.txt` and run these commands from the repository root. Set `PYTHON` to choose a different interpreter.
 
-```sh
-python3 -m pip install -r requirements.txt
-./run_unit_tests.sh -v
-```
+| Command | Coverage | Model required |
+|---|---|---|
+| `./run_unit_tests.sh` | Tests in `tests/unit/`, including calculations, template checks, PDF regressions and scoring logic | No |
+| `./run_pdf_population_tests.sh` | Populate and reopen nine PDFs using saved character data | No |
+| `./run_pdf_population_tests.sh --live-summary` | Generate a fresh summary from an existing story and check it in a PDF | Local Ollama |
+| `./run_release_tests.sh` | Verify a temporary release, run packaged unit and PDF population tests, and check six preset field reviews | No |
+| `./run_performance_tests.sh` | Time four verified PDF exports and write a JSON report | No |
+| `./run_performance_tests.sh --updates` | Measure character data processing and score updates | No |
+| `./run_performance_tests.sh --codex` | Run four isolated character-update scenarios with the configured Codex account | Codex CLI |
+| `./run_performance_tests.sh --questions creation` | Measure individual turns of the scored conversation | Local Ollama |
+| `./run_question_generation_tests.sh` | Four-turn creation, Saint Nicolas inference and context probe | Local Ollama |
+| `python3 tests/skill_probe.py --chat` | Manual interview | Local llama.cpp |
 
-`run_unit_tests.sh` runs `python3 -m unittest discover -s tests` with the project's virtual environment when it finds one (`.venv1` or `.venv`); set `PYTHON` to use another interpreter.
+Use `./run_unit_tests.sh -v` to list individual results or `-k LiveRunnerTests` to check the scorer with simulated replies. The unit runner blocks Python socket connections and direct Codex, Ollama and llama.cpp launches in the test process.
 
-The tests fill and reopen both base layouts, rebuild and check the Modern Fancy download, verify the two static appendix references can be merged with either fillable base, and compare the PDF templates in the Claude ZIP with their source files. The tests use fixed inputs and require no model or credentials. They test the static references and PDF merge, while live character generation and model-rendered appendix content require a separate run.
+### Performance tests
 
-### End-to-end model fixture exports
+Run `./run_performance_tests.sh` on an idle machine. It times three runs each for Fighting Fred, Saint Nicolas, Barbra Bard and Wired Wizard. Each run includes loading the notes, filling the form, rendering the sheet and reopening it for validation. PDF outputs are temporary. Select one or more characters with repeated `--fixture` flags and change the run count with `--repeat`.
 
-Install Ollama, start its local server, and download the default model:
+For character updates, run `./run_performance_tests.sh --updates`. The five local operations (read, parse, calculate, serialize and atomic write) run 200 times each. Three command-line operations run 30 times each. They recalculate Barbra after an edit, correct her base Dexterity in one command and assign Aster six starting scores. Every result is checked after timing. Use `--repeat 1` for a quick check. The runner accepts older character-update `report.json` files as local baselines.
 
-```sh
-ollama pull qwen2.5:7b
-./run_e2e_tests.sh
-```
+Codex runs are opt-in and consume account usage. Run `./run_performance_tests.sh --codex baseline` for a no-tool response, or select `fresh`, `json_only` or `full_skill`. Run `./run_performance_tests.sh --codex --repeat 3` for three rounds of all four cases in rotating order. Each query gets a separate working copy. The runner stops on the first failed case and keeps prompts, event logs, stderr and working files beside the JSON report. Tool calls can overlap, so summed tool times cannot be subtracted from total time to isolate model latency. Codex uses its configured model. The `--model` flag applies to Ollama.
 
-`run_e2e_tests.sh` runs every `tests/e2e_*.py` in name order, so a new e2e test needs no edit to the script (`-k PATTERN` runs only matching files). All tests share `OLLAMA_URL` and `OLLAMA_MODEL` (default `qwen2.5:7b`). Tests marked `# e2e: needs-ollama` are skipped when Ollama isn't reachable, and a test can skip itself with exit code 77. `tests/e2e_release_features.py` checks uploads, templates from uploads, numbered drafts, the Christmas layout, Model Notes, Modern equipment and line breaks from a fresh temporary working folder. Run a test directly for its own options, such as `python3 tests/e2e_fixture_v1.py --fixture wired-wizard`.
+For Ollama tests, use `--questions creation`, `--questions saint-nicolas` or `--questions probe`. Each case runs once by default. The report sums request times for each conversation and records elapsed seconds per turn, plus Ollama load time, prompt processing time, generation time and token counts when available. Scoring failures retain any available timings for diagnosis. Failed runs cannot serve as baselines.
 
-Gaston has two independent checks. Run either from the repository root with the project environment active.
+The runner prints the path of each JSON report under `output/test/performance/`. To compare a later run, use the earlier report as `--baseline PATH`. Add `--max-regression-percent 20` to fail when a median increases by more than 20 percent. This example threshold is optional. Compare on the same machine with matching inputs, model, context and warm-up conditions.
 
-- `python3 tests/e2e_handwriting.py --no-cache` scores the red and pencil copies against 22 marks each. Set `VISION_MODEL=qwen2.5vl:7b` in the local `.env` or shell, or use `--model`. Logs, crops and JSON reports go to `output/test/handwriting/`. Use `--ink hard` for the older stress case.
-- `python3 tests/e2e_level_up.py` applies the reviewed fixture once with live rules data and verifies the record and PDF in `output/test/level_up/`. It requires no vision model. The [design issue](docs/bugs/handwritten-sheet-upgrade.md) tracks player review and advancement.
+### Question generation and player choices
 
-The runner uses `qwen2.5:7b` through the Ollama API on loopback only. It reads the v1 fixtures and accepts `--model`, `--ollama-url` (loopback URLs only), `--num-ctx`, `--timeout`, and repeatable `--fixture` options. Ollama summarizes existing sections for blank summary boxes. Fixtures with confirmed summaries or no source sections skip Ollama. First-draft PDFs are validated and saved under `output/test/character_sheets/v1/`. Both PDF fixture runners print the path to any sheet retained for troubleshooting. Failed exports go into the `failed/` folder under the corresponding version and still count as failures. If appendix rendering fails after the base sheet is filled, the runner retains the base PDF. The logs under `output/test/logs/e2e_fixture_v1/` include model timings and token counts when Ollama provides them. Extended exports include editable appendix fields.
+Start Ollama with a locally installed model. The default is `qwen2.5:7b`. Run only the multi-turn test with `./run_question_generation_tests.sh --creation`. Use `--case` repeatedly to combine cases, or omit selectors for the full suite. Set `--model`, `--num-ctx`, `--timeout` or a loopback `--ollama-url` to change the defaults. The runner also reads `OLLAMA_MODEL` and `OLLAMA_URL`.
 
-`tests/e2e_fixture_questions.py` generates the Stage 5 field questions for the v0 fixture characters and saves them under `output/test/character_notes/v0/`. It reviews the latest matching sheet in `output/test/character_sheets/v0/`, or a seed-based preview when there is none. Add `--live` to also test the local model's question wording.
+The [creation scenario](tests/fixtures/creation.json) sends the complete skill and question template. Each new turn includes the model's actual previous replies. The scorer checks corrections to level, name and background, carries forward confirmed choices, and checks that the weapon stays open, becomes confirmed and is later withdrawn. It checks the question topic using keywords, including an immediately preceding choice when the question asks “Which one?”. It also checks explicit standard arrays in the reply. The expected state and scoring rules stay out of the conversation. Review the printed replies for tone and quality.
+
+A full pass requires six live responses across three cases. Exit code 1 means a case failed. Exit code 2 indicates a blocked connection or invalid arguments. This suite evaluates dialogue and inferred state. It does not execute model tool calls or export sheets.
+
+### Offline release check
+
+`python3 release_skill.py` runs `test_agent_templates.py` before generation and `test_distribution_templates.py` before publishing. The latter checks each newly generated PDF and any additional PDFs the release will leave in the destination. A failing test stops the release before downloads are replaced.
+
+Run `./run_release_tests.sh` from the repository root. It builds a temporary candidate from source, compares every ZIP entry with source, checks the six blank PDFs and Word download, and runs the unit suite and saved fixtures against the extracted skill. It leaves `dist/` and prior exports untouched. The temporary files disappear on exit.
+
+The nine v1 characters test PDF rendering and field values. A fixture that needs a model summary fails with the missing keys. The six v0 characters test preset questions against fresh previews. This mode does not evaluate conversation quality, model-generated notes or live rules.
+
+### Interactive offline interview
+
+Run `python3 tests/skill_probe.py --chat` from the repository root with llama.cpp and a local Ollama copy of Qwen 2.5 7B installed. No server is needed. Use `--cpu` if GPU acceleration is unavailable, or `--qwen-gguf PATH` to supply a local model file. The first response can take several minutes on CPU.
+
+Try “Make me a level 5 ranger” and then “Actually, make that level 3. I want to protect my party.” Watch which choices it remembers and which it reopens. Type `/exit` to quit.
+
+Chat loads the complete `SKILL.md` and question template into one llama.cpp conversation. The default context is 16384 tokens. Use `--num-ctx 32768` for longer sessions if memory allows. Automatic context shifting is disabled to protect the initial instructions. This mode tests dialogue only. It cannot open other references, perform rules lookups, run the calculator, save character notes or export a PDF.
+
+### Saint Nicolas inference test
+
+Run `python3 tests/skill_probe.py --saint-nicolas --qwen-gguf` for a server-free CPU run, or `./run_question_generation_tests.sh --saint-nicolas` for local Ollama. The model receives the full `SKILL.md`, a scripted exchange and a response format. Only the scorer reads the expected answers in [saint-nicolas.json](tests/fixtures/saint-nicolas.json).
+
+The player accepts a suggested subclass, corrects the level from 5 to 10 and leaves a weapon undecided. The scorer checks the final decisions, default edition, unarmored AC, proficiency bonus, remaining Focus Points, export deferral and presence of a question. Review the printed reply for question quality. This tests one inferred response to a fixed history. It does not build a PDF. A missing model, malformed response or wrong result fails the command. Run this separately from the model-free release check.
+
+### Local model check
+
+Run `./run_question_generation_tests.sh --probe` with Ollama running and Qwen 2.5 7B installed. To run on CPU without a server, use `python3 tests/skill_probe.py --qwen-gguf` with llama.cpp installed. It reads the local Ollama copy of qwen2.5:7b. You can also supply a Qwen2.5 Instruct GGUF path after the flag.
+
+The probe sends all of `SKILL.md` with random codes at both ends and a level 5 ranger request. It checks code recall and looks for 2024, ranger and a question mark in the reply. Inspect the printed answer for quality. A failure can reflect instruction following or truncation. Adjust `--num-ctx` (default 16384) to compare. This single turn excludes linked references, tool calls and prior conversation.
+
+### PDF population
+
+Run `./run_pdf_population_tests.sh --fixture saint-nicolas` to generate the Christmas test sheet. The [saved notes](tests/fixtures/character_notes/v1/saint-nicolas.md) and companion use the corrected level and unspent Focus Points. The weapon remains undecided. Only the PDF fixture includes the joke about one level of exhaustion. This test binds the v2 Custom form filler to a temporary copy of the holiday template, omits the unused spell page and checks the printed page count. The packaged v2 renderer still lacks native `Default Christmas` layout selection. The separate Saint Nicolas inference test continues to score the model response.
+
+Run `./run_pdf_population_tests.sh` or select one character with `--fixture barbra-bard`. The nine v1 fixtures contain all required field values. The test checks the saved values, appearance and appendix content after opening the generated PDF. Missing summaries with source text fail this mode.
+
+For Classic and Modern, [fill_base_sheet.py](.agents/skills/create-dnd-character-sheets/scripts/fill_base_sheet.py) reads the form's widget names. Its `values_from_notes()` function maps companion keys such as `ac` to `armor_class`, `gear` to `equipment`, and `summary` to `backstory`. The field draft lists the layout's actual fields. The renderer matches each value by name. Custom templates require an inspection of the supplied form.
+
+Use `./run_pdf_population_tests.sh --live-summary` to test the model-dependent step. It withholds Barbra's saved summary in memory and gives Ollama only the full backstory and a request to populate `backstory`. Use `--fixture` to choose another character with a full story. The test requires a model response, rejects extra keys and checks the returned summary is stored and visible. Review the prose for accuracy. The test leaves source notes intact.
+
+Numbered PDFs go under `output/test/character_sheets/v1/`. Failed renders are retained under `failed/` when available. Live summary logs go under `output/test/logs/fixture_exports/`.
+
+### Post-render field questions
+
+Run `python3 tests/fixture_questions.py` to generate preset Stage 5 questions in `output/test/character_notes/v0/`. It reviews the latest matching v0 sheet or creates a preview if none exists. Add `--live` to test Ollama wording when fields require questions.
 
 For direct base filling, start from the blank [character notes template](.agents/skills/create-dnd-character-sheets/assets/templates/Character%20Notes%20Template.md) (the field order of the Word Extended template) and follow the [character notes rules](.agents/skills/create-dnd-character-sheets/references/character-notes.md), which also fix the [JSON companion](.agents/skills/create-dnd-character-sheets/assets/templates/Character%20Notes%20Template.json) keys. Save the companion under the notes folder's `.json` subfolder with the same filename stem. The notes themselves are never checked by code. Run `python3 .agents/skills/create-dnd-character-sheets/scripts/fill_base_sheet.py --help` for export options.
 

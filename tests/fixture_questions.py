@@ -6,10 +6,9 @@ from pathlib import Path
 import re
 import sys
 from tempfile import TemporaryDirectory
-from urllib.request import ProxyHandler, Request, build_opener
 
-import e2e_fixture_v1 as fixtures_v1
-from e2e_fixture_v1 import DEFAULT_MODEL, OLLAMA_URL, ollama_endpoint
+import pdf_population as fixtures_v1
+from local_ollama import DEFAULT_MODEL, OLLAMA_URL, ask_ollama, result_json
 from field_questions import default_questions, model_prompt, question_targets, save_questions
 from fill_base_sheet import base_for, field_template, fill, load_notes
 
@@ -48,12 +47,9 @@ def run(args, fixture, *, question_path=None):
             context = re.sub(r"^```json.*?^```|^## Spellcasting\s*\n.*?(?=^## |\Z)", "", note, flags=re.S | re.M)
             prompt = model_prompt(targets, context)
             print(f"Testing {args.model} on {len(targets)} fields...", flush=True)
-            request = Request(ollama_endpoint(args.ollama_url), headers={"Content-Type": "application/json"},
-                              data=json.dumps({"model": args.model, "stream": False, "format": "json",
-                                               "options": {"temperature": 0},
-                                               "messages": [{"role": "user", "content": prompt}]}).encode())
-            with build_opener(ProxyHandler({})).open(request, timeout=args.timeout) as response:
-                questions = json.loads(json.load(response)["message"]["content"])
+            body = {"model": args.model, "stream": False, "format": "json",
+                    "options": {"temperature": 0}, "messages": [{"role": "user", "content": prompt}]}
+            questions = result_json(ask_ollama(args.ollama_url, body, args.timeout))
             save_questions(path.with_suffix(".model.md"), targets, questions, repairs, sheet)
         return questions
 
@@ -71,6 +67,8 @@ def main():
     args = parser.parse_args()
     if (args.sheet or args.fields) and len(args.fixture or []) != 1:
         parser.error("Select one fixture when supplying an export or its field JSON.")
+    if not fixtures:
+        parser.error(f"No fixtures found in {FIXTURES}")
     failed = 0
     for slug in args.fixture or fixtures:
         try:

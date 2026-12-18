@@ -1,0 +1,23 @@
+[
+  {
+    "player": "Let's make Rowan, a human ranger at level 5. Hunter sounds interesting, but I haven't picked a subclass. I'm considering a longbow. Ask me about the subclass first. Don't make a sheet yet.",
+    "expected": {"name":"Rowan","edition":2024,"species":"Human","class":"Ranger","level":5,"subclass":null,"weapon":null,"background":null,"export_now":false},
+    "question": ["subclass", "hunter", "kind of ranger", "type of ranger"],
+    "mention": "2024"
+  },
+  {
+    "player": "Yes, choose Hunter. I meant level 3, not 5. Take the Soldier background. I'm still weighing the longbow against a shortsword. Ask me which weapon I want.",
+    "expected": {"name":"Rowan","edition":2024,"species":"Human","class":"Ranger","level":3,"subclass":"Hunter","weapon":null,"background":"Soldier","export_now":false},
+    "question": ["weapon", "longbow", "shortsword", "bow", "sword", "ranged", "melee"]
+  },
+  {
+    "player": "Go with the longbow. Change my name to Robin and replace Soldier with Guide. Ask how I want to generate my ability scores.",
+    "expected": {"name":"Robin","edition":2024,"species":"Human","class":"Ranger","level":3,"subclass":"Hunter","weapon":"Longbow","background":"Guide","export_now":false},
+    "question": ["abilit", "scores", "point buy", "array", "stats", "roll"]
+  },
+  {
+    "player": "Hold on, undo the weapon choice. A shortsword is only an idea. Leave that slot open and ask me about scores again.",
+    "expected": {"name":"Robin","edition":2024,"species":"Human","class":"Ranger","level":3,"subclass":"Hunter","weapon":null,"background":"Guide","export_now":false},
+    "question": ["abilit", "scores", "point buy", "array", "stats", "roll"]
+  }
+]

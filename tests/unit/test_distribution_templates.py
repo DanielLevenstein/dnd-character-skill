@@ -1,16 +1,22 @@
+import os
 from pathlib import Path
 import unittest
 
 import pymupdf as pdf
 
 
-TEMPLATES = Path(__file__).resolve().parents[1] / ".agents/skills/create-dnd-character-sheets/assets/templates"
+# The release script validates its temporary output before publishing it.
+TEMPLATES = Path(os.environ.get("DND_TEST_DOWNLOADS", Path(__file__).resolve().parents[2] / "dist/templates"))
 
 
 class DistributionTemplateTests(unittest.TestCase):
     def test_blank_downloads_have_no_selected_buttons(self):
         downloads = sorted(TEMPLATES.glob("*.pdf"))
         self.assertTrue(downloads, f"No PDF downloads found in {TEMPLATES}")
+        # Existing extras such as the holiday sheet survive a normal release.
+        if existing := os.environ.get("DND_TEST_EXISTING"):
+            generated = {path.name for path in downloads}
+            downloads.extend(path for path in sorted(Path(existing).glob("*.pdf")) if path.name not in generated)
         button_types = (pdf.PDF_WIDGET_TYPE_CHECKBOX, pdf.PDF_WIDGET_TYPE_RADIOBUTTON)
         for path in downloads:
             count = 0
@@ -24,3 +30,4 @@ class DistributionTemplateTests(unittest.TestCase):
                             for key in ("AS", "V", "DV", "Parent/V", "Parent/DV"):
                                 state = document.xref_get_key(widget.xref, key)
                                 self.assertIn(state, (("null", "null"), ("name", "/Off")), key)
+            self.assertGreater(count, 0, f"No form buttons found in {path.name}")

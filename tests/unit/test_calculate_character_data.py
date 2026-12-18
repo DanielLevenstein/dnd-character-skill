@@ -7,7 +7,7 @@ from tempfile import TemporaryDirectory
 import unittest
 
 
-SCRIPTS = Path(__file__).resolve().parents[1] / ".agents/skills/create-dnd-character-sheets/scripts"
+SCRIPTS = Path(__file__).resolve().parents[2] / ".agents/skills/create-dnd-character-sheets/scripts"
 sys.path.insert(0, str(SCRIPTS))
 
 from calculate_character_data import SKILL_ABILITIES, calculate, calculate_ability_scores
@@ -59,7 +59,7 @@ class CalculationTests(unittest.TestCase):
             self.assertEqual(saved["mods"], [None] * 6)
 
     def test_batched_base_score_command(self):
-        fixture = Path(__file__).parent / "fixtures/character_notes/v1/.json/barbra-bard.json"
+        fixture = Path(__file__).parents[1] / "fixtures/character_notes/v1/.json/barbra-bard.json"
         with TemporaryDirectory() as folder:
             companion = Path(folder) / "draft.json"
             companion.write_bytes(fixture.read_bytes())
@@ -206,7 +206,7 @@ if __name__ == "__main__":
 class PreparedAndSourcesTests(unittest.TestCase):
     def test_wizard_uses_prepared_list(self):
         from fill_base_sheet import values_from_notes
-        data, note = load_notes(Path(__file__).parent / "fixtures/character_notes/v1/wired-wizard.md")
+        data, note = load_notes(Path(__file__).parents[1] / "fixtures/character_notes/v1/wired-wizard.md")
         classic = values_from_notes({**data, "layout": "Default Classic"}, note)
         names = {classic[key] for key in classic if re.fullmatch(r"spell_level_[1-9]_\d\d_name", key)}
         marked = {classic[key.replace("_prepared", "_name")] for key, value in classic.items()

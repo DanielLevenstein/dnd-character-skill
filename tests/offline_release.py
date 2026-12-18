@@ -1,0 +1,67 @@
+"""Test a fresh release in isolation, without reading historical downloads."""
+from pathlib import Path
+import shutil
+import subprocess
+import sys
+import tempfile
+from zipfile import ZipFile
+
+from xml.etree import ElementTree
+
+ROOT = Path(__file__).resolve().parents[1]
+SKILL = ROOT / ".agents/skills/create-dnd-character-sheets"
+
+
+def verify_candidate(candidate):
+    templates = candidate / "templates"
+    expected = {f"{base}-{layout}-Sheet.pdf" for base in ("Classic", "Modern")
+                for layout in ("Default", "Dynamic", "Fancy")}
+    actual = {path.name for path in templates.glob("*.pdf")}
+    if actual != expected:
+        raise ValueError(f"Unexpected or missing downloads: {actual ^ expected}")
+    with ZipFile(templates / "Extended-Character-Notes.docx") as document:
+        if document.testzip() or ElementTree.fromstring(document.read("word/document.xml")).find("{*}body") is None:
+            raise ValueError("Invalid Word download")
+
+    files = {"LICENSE.txt": ROOT / "LICENSE.txt", "SKILL.md": SKILL / "SKILL.md"}
+    for folder in ("assets/examples", "assets/templates", "references", "scripts"):
+        for path in (SKILL / folder).iterdir():
+            if (path.is_file() and not path.name.startswith((".", "~$"))
+                    and path.suffix in {".md", ".json", ".pdf", ".docx", ".py"}):
+                files[str(path.relative_to(SKILL))] = path
+    with ZipFile(candidate / f"{SKILL.name}.zip") as archive:
+        if sorted(archive.namelist()) != sorted(f"{SKILL.name}/{name}" for name in files):
+            raise ValueError("ZIP contents differ from the source inventory")
+        for name, path in files.items():
+            if archive.read(f"{SKILL.name}/{name}") != path.read_bytes():
+                raise ValueError(f"ZIP differs from source: {name}")
+        archive.extractall(candidate.parent / ".agents/skills")
+    print(f"Verified {len(files)} ZIP entries and download inventory. Testing extracted skill.", flush=True)
+
+
+def main():
+    with tempfile.TemporaryDirectory(prefix="dnd-release-") as temp:
+        work = Path(temp)
+        candidate = work / "dist"
+        subprocess.run([sys.executable, str(ROOT / "release_skill.py"), "--dist-dir", str(candidate)],
+                       check=True, stdout=subprocess.DEVNULL)
+        verify_candidate(candidate)
+        shutil.copytree(ROOT / "tests", work / "tests", ignore=shutil.ignore_patterns("__pycache__"))
+        failed = []
+        for name, command in [
+            ("unit tests and blank downloads", ["tests/run_unit.py"]),
+            ("PDF population", ["tests/pdf_population.py"]),
+            ("preset field questions", ["tests/fixture_questions.py"]),
+        ]:
+            print(f"== {name}", flush=True)
+            if subprocess.run([sys.executable, *command], cwd=work).returncode:
+                failed.append(name)
+        if failed:
+            print("Offline failures: " + ", ".join(failed), file=sys.stderr)
+            return 1
+        print("Offline candidate passed. No model behavior or live rule lookups tested.")
+        return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
