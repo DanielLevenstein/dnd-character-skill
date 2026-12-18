@@ -11,17 +11,18 @@ The skill ZIP and blank templates are under `dist/`.
 [Download the skill](dist/create-dnd-character-sheets.zip) · [Browse the blank templates](dist/templates/README.md)
 
 # v0.3.0 Test fixture overhaul
+
+### Christmas Character Sheet
+- Added the **Holiday Christmas Character Sheet** as a downloadable PDF template.
+- Added support for generating character sheets using the Christmas layout.
+- Updated the holiday character preview featuring Saint Nicholas.
+
 ### Improved Word Character Templates
 - Introduced **Character Notes v3** and **Character Abilities v2**.
 - Added separate downloadable Word documents for character notes and abilities.
 - Improved spell tables, equipment formatting, and column spacing.
 - Added support for omitting unused Unprepared Spells tables.
 - Improved formatting consistency across generated Word documents.
-
-### Christmas Character Sheet
-- Added the **Holiday Christmas Character Sheet** as a downloadable PDF template.
-- Added support for generating character sheets using the Christmas layout.
-- Updated the holiday character preview featuring Saint Nicholas.
 
 ### Editable Character Tracking
 - Improved support for custom character sheet layouts.
