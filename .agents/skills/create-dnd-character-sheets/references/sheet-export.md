@@ -4,19 +4,19 @@ Run script commands from the skill directory.
 
 ## First draft
 
-At the end of Stage 4, ask which format the player wants using the [template selection](#template-selection) table, unless they already chose one. Use Default Modern if they have no preference. Record the answer in the **Character Sheet Format** section of the running notes and set the JSON `layout` (record each format separately when there are several).
+At the end of Stage 4, ask which format the player wants using the [template selection](#template-selection) table, unless they already chose one. Use Default Modern if they have no preference. Record each choice in the Questions and Answers log.
 
-Then render the first draft from the running notes: generate and fill the [PDF field JSON](pdf-field-draft.md) and save the draft as `$CHARACTER_NAME Character Sheet - $LAYOUT_1.pdf` in the drafts directory. Fill only what the player has confirmed, the rules derive, or the new-character defaults above set. Show the draft to the player before reviewing its empty fields in Stage 5. For Extended, Fancy, Dynamic, or Custom Word, expand the notes with the complete spell and ability text and prepare **Character Abilities** before rendering. By default it uses the headings and spell tables in `Appendix Template Extended v2.docx` and includes the applicable species, background, class and subclass features, feats, magic items, spell details and sources, and any confirmed full backstory.
+Render the first draft using the [PDF field data](pdf-field-draft.md). Fill only what the player has confirmed, the rules derive, or the new-character defaults above set. [Share the numbered draft](file-versioning.md) before reviewing empty fields in Stage 5. For Extended, Fancy, Dynamic, or Custom Word, expand the notes with the complete spell and ability text and prepare **Character Abilities** before rendering. By default it uses the headings and spell tables in `Appendix Template Extended v2.docx` and includes the applicable species, background, class and subclass features, feats, magic items, spell details and sources, and any confirmed full backstory.
 
 If the template reveals an overlooked decision, leave the affected field blank and offer help afterward. Update the running notes first when the player confirms additional character information.
 
-Record the chosen format in the JSON companion, not in the notes: the layout (Default, Extended, Fancy, Dynamic, or Custom) and base design (Classic, Modern, or custom) go in `layout`, the output type (PDF or Word) and any custom template name or reference go on a **Recorded** line in the Questions and Answers log. Set the JSON `layout` to one of the exact names listed under [Generated files](#generated-files), with the layout first and the base second (`Fancy Classic`). The scripts also accept the base-first order used by the blank downloads (`Classic Fancy`) and store it as `Fancy Classic`; they reject any other value. If the choice is still open, use `Default Modern` for the first draft and log the open question. Update and save the notes and JSON before rendering once the format is resolved, including when it was supplied at the start or resolved by a default. If the player requests multiple formats, record each one separately.
+Keep the layout and base design in memory. Use a **Recorded** line in the notes log for the layout, output type and any custom template name. Set the JSON `layout` to one of the exact names listed under [Generated files](#generated-files), with the layout first and the base second (`Fancy Classic`). The scripts also accept the base-first order used by the blank downloads (`Classic Fancy`) and store it as `Fancy Classic`; they reject any other value. If the choice is still open, use `Default Modern` for the first draft and log the open question. Update the notes and refresh the JSON in memory before rendering once the format is resolved, including when it was supplied at the start or resolved by a default. If the player requests multiple formats, record each one separately.
 
-For a later export, use the saved format associated with the sheet being regenerated, or the single recorded format for an unqualified export. Apply any explicit format override for the current request and record the resulting choice in the new notes revision.
+For a later export, [reload player edits](file-versioning.md) first. Use the saved format associated with the sheet being regenerated, or the single recorded format for an unqualified export. Apply any explicit format override for the current request and record the resulting choice in the new notes revision.
 
-When the player changes layout, update the JSON `layout` in the new revision before rendering. Seed a fresh field JSON for the new layout and name the PDF after the new layout. Never reuse the previous layout's field JSON, appendix spec, or draft PDF, even though the character keeps the same name. For older notes, recover the existing sheet’s layout when possible.
+When the player changes layout, update the JSON `layout` in the new revision before rendering. Seed a fresh field JSON for the new layout and record the new choice in the notes log. Never reuse the previous layout's field JSON, appendix spec, or draft PDF, even though the character keeps the same name. For older notes, recover the existing sheet’s layout when possible.
 
-Keep confirmed prose in the Markdown, including spell text and full backstory. Save each numbered JSON companion in the drafts folder's `.json` subfolder. Keep layout and rules edition separate.
+Keep confirmed prose in the Markdown, including spell text and full backstory. Keep the JSON companion in model context. Keep layout and rules edition separate.
 
 Before rendering a final export, reopen the notes (and Character Abilities, when the format needs it) and verify that the required entries are present, the shared facts agree, and derived values follow the confirmed choices and rules. Keep unresolved decisions and their dependent values blank in the initial PDF draft. Resolve them before calling the build final. Leave skipped optional details blank or omit their sections as appropriate. An explicitly requested draft export may show pending fields clearly.
 
@@ -42,9 +42,9 @@ Every character's notes end with a `## Sources` section, one citation per line: 
 
 ## Classify uploaded character sheets
 
-When a player uploads an existing character sheet in chat, ask whether to use it as character content or only as a layout template if they have not already said which. Wait for that answer before importing values or preparing a template. Use a separate working copy and keep the upload intact.
+[Preserve the upload](file-management.md#preserve-uploads) in `input/uploads/` before processing it. For an existing character sheet, ask whether to use it as character content or only as a layout template if they have not already said which. Wait for that answer before importing values or preparing a template. Use a separate working copy and keep the upload intact.
 
-- **Character content.** Save a copy as uploaded in `output/character_notes/sources/` under the project root (in chat, the session’s writable output root). Read it as source material and resolve any conflicts with other confirmed character information.
+- **Character content.** Read the verified backup as source material and resolve any conflicts with other confirmed character information.
 - **Template only.** Save a blank working copy in `output/character_notes/.templates/` under the project root. Clear populated character data, including entries in editable fields and any filled text embedded in the page, while preserving labels, layout, styling, and editable field definitions. Verify the saved copy visually and check that its form fields contain no sample values. Use that copy when generating the selected layout. If the available tools cannot reliably blank the entries without damaging the layout, ask for a blank original or offer a bundled layout.
 
 Use a distinct filename if a saved copy with the same name already exists.
@@ -53,7 +53,7 @@ Use a distinct filename if a saved copy with the same name already exists.
 
 At the end of Stage 4, before the [first draft](#first-draft), show the five layout choices below when the player has yet to choose an export. Ask about a variant only when it affects delivery and the request has no default variant. For a request that says only “Custom,” ask whether the player wants Word or PDF.
 
-Skip the table and template confirmation when the request or the saved JSON `layout` already identifies the requested layout and variant.
+Skip the table and template confirmation when the request or the in-memory `layout` already identifies the requested layout and variant.
 
 
 | Layout       | Variants          | Appendix                                  | What you get                                                        |
@@ -97,7 +97,7 @@ The template filenames below are relative to [assets/templates](../assets/templa
 | **Dynamic Classic** / **Dynamic Modern** | Dynamic Character Sheet (PDF), Character Abilities (Word) | Use the selected or existing Modern or Classic base PDF. Render with `layout_appendix.py` in the v2 flowing layout (`Appendix Template Dynamic v2.pdf`). |
 | **Custom Word**     | Character Abilities (Word), Character Notes (Word)         | Player-supplied example for Character Abilities if supplied, otherwise `Appendix Template Extended v2.docx`; `Character Notes Template v3.docx` for Character Notes                |
 | **Default Christmas** | Christmas Character Sheet (PDF)                          | `Character Template Christmas v1.pdf` (no appendix)                                                                                                                 |
-| **Custom PDF**      | Completed character sheet (PDF)                            | Template made from the player's upload by `scripts/sheet_templates.py` (no appendix)                                                                                |
+| **Custom PDF**      | Completed character sheet (PDF)                            | Blank working copy made from the player’s upload (no appendix)                                                                                |
 
 ## Select Classic base pages
 
@@ -127,7 +127,7 @@ Run these checks from the skill folder on the actual saved documents before deli
 
 ## Verify the base PDF
 
-Use the [PDF field JSON workflow](pdf-field-draft.md) after the player makes their character selections and the PDF format is selected. Save a separate field JSON for each selected layout and render the first PDF draft from it. Use stage 5 after the player has seen the first draft and follow the [notes revision script workflow](pdf-field-draft.md#generate-the-next-character-notes-draft) to generate revised Markdown from the initial notes and confirmed answers.
+Use the [PDF field JSON workflow](pdf-field-draft.md) after the player makes their character selections and the PDF format is selected. Build separate field data in memory for each selected layout and render the first PDF draft from it. Use stage 5 after the player has seen the first draft and follow the [notes revision script workflow](pdf-field-draft.md#generate-the-next-character-notes-draft) to generate revised Markdown from the initial notes and confirmed answers.
 
 Use the filled base for the chosen appendix workflow. For Extended and Dynamic, follow the [extended character sheet workflow](extended-character-sheet.md). Write each section once, in full, as plain text in the layout spec, then render it with `python3 scripts/layout_appendix.py SPEC.json BASE.pdf FINAL.pdf`. Supply the names in `spell_names` for each spell section. The renderer paginates full spell entries and bolds their names. For other sections, choose the placement and formatting described in the script's docstring.
 
@@ -147,7 +147,7 @@ For Custom PDF, ask the player to upload the PDF template if they have not provi
 
 Render, save, and link the files listed for the selected layout. Prepare any rendering sources the export needs and link individual files when requested. Mention any edition-specific details that do not fit the selected design.
 
-Save named PDFs as `$CHARACTER_NAME Character Sheet - $LAYOUT.pdf`, using `Default Classic`, `Default Modern`, `Extended`, `Dynamic Classic`, `Dynamic Modern`, `Fancy Classic`, `Fancy Modern`, or `Custom` as the suffix. Save every final character sheet, including Word exports, in `output/character_sheets/` under the project root (in chat, the session’s writable output root). Create the directory when needed. If a Word file serves as both a notes source and the requested final character sheet, keep the source in `character_notes/` and deliver the export from `character_sheets/`. Follow the versioning workflow for all saves.
+Use the [file rules](file-versioning.md) for all PDF and Word downloads. Use the character’s name, such as `Bob.pdf` or `Bob.docx`. Keep layout names in the working data. For extra files or more than one layout, add a short label to keep the sheets apart. Keep one set of working notes for the character.
 
 Read the [template instructions](../assets/templates/README.md) before rendering. Use `Character Notes Template v3.docx` for the Word notes, `Appendix Template Extended.pdf` as the visual reference for Extended, and `Character Template Fancy.v4.pdf` for Fancy. For an extended PDF, use the finalized base sheet and current Character Abilities document. Follow the [extended PDF workflow](extended-character-sheet.md) for rendering and versioning.
 
@@ -155,7 +155,7 @@ Read the [template instructions](../assets/templates/README.md) before rendering
 
 Every character sheet PDF needs independent editable maximum and temporary HP boxes, even when originally printed or locked. Keep current HP separate. Give every denomination on the sheet its own text field beside its icon. Preserve zero and leave unknown values blank. Check Classic and Modern base pages after appendix assembly.
 
-For a custom PDF, inspect a working copy first. Run [editable_trackers.py](../scripts/editable_trackers.py) as `python3 scripts/editable_trackers.py WORKING.pdf PLAN.json NEW_DRAFT.pdf` using a fresh numbered output and a hidden plan. Map by field name or by a reviewed empty rectangle in unrotated PDF points on the indicated one-based page. Example for a three-coin sheet with a shared currency box and printed temporary HP:
+For a custom PDF, inspect a working copy first. Run [editable_trackers.py](../scripts/editable_trackers.py) as `python3 scripts/editable_trackers.py WORKING.pdf PLAN.json NEW_DRAFT.pdf` using a new working PDF and a plan in the private temp folder. Map by field name or by a reviewed empty rectangle in unrotated PDF points on the indicated one-based page. Example for a three-coin sheet with a shared currency box and printed temporary HP:
 
 ```json
 {

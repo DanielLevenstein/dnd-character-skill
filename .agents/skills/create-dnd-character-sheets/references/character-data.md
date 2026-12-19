@@ -31,10 +31,10 @@ For multiclass builds, verify prerequisites and order-dependent starting profici
 
 ## Calculate after each answer
 
-Record the confirmed choices and verified rule inputs in the current notes companion. Then run this from the skill directory before asking the next question:
+Keep the confirmed choices and rule inputs in model context. Use a [private temp copy](file-management.md#sheet-tools) for this step. Read the result into memory and remove the temp copy before the next question.
 
 ```sh
-python3 scripts/calculate_character_data.py "PATH/TO/.json/Character Notes.json"
+python3 scripts/calculate_character_data.py "TEMP/Character Notes.json"
 ```
 
 The script updates only that JSON file. It refreshes calculated values from their inputs and leaves dependent values pending while inputs are missing. Use the computed values in the PDF field draft. Record current HP, temporary HP, spent Hit Dice, and expended spell slots as play state. Apply the full-HP starting rule only when creating a new character.

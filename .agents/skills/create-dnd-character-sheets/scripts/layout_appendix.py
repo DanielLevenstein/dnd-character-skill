@@ -55,6 +55,7 @@ bottom). All four boxes are drawn, empty ones as editable blanks. The boxes grow
 content that needs room. Sections without a box on that page go on a continuation page.
 """
 
+from file_safety import check_output
 import argparse
 import json
 from pathlib import Path
@@ -718,6 +719,7 @@ def render(spec, base_pdf, output):
         Writer(document, spec).render()
         register_widgets(document)
         document.need_appearances(False)
+        check_output(output)
         document.save(output, garbage=2, deflate=True)
 
 

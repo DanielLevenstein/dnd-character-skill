@@ -8,6 +8,7 @@
 - Single-line spell name fields on the base sheet are set to Helvetica-Bold the same way.
 """
 
+from file_safety import check_output
 from html import escape
 import re
 
@@ -257,6 +258,7 @@ def bold_fancy_spells(source, output, extra_names=()):
         if names and not updated:
             raise ValueError("No appendix field has a spell name on its own line. Pass names with --spell.")
         document.need_appearances(False)
+        check_output(output)
         document.save(output, garbage=2, deflate=True)
     return updated
 

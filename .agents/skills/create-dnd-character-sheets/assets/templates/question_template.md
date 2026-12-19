@@ -42,13 +42,13 @@ If the player wants to develop a backstory, build on their confirmed background.
 
 - Which format do you want for the sheet? Show the skill's template selection table and explain briefly what each layout adds. Use Default Modern if the player has no preference. For a custom PDF, ask the player to upload the template.
 
-Record confirmed answers in the running notes: update every section the answers affect, not only Questions and Answers. Then render the first draft in the chosen format and show it to the player.
+Record confirmed answers in the running notes: update every section the answers affect, not only Questions and Answers. Then render and check the first draft. Follow the [file rules](../../references/file-versioning.md) to share it.
 
 ## Stage 5 Review the first draft
 
 Use this stage only after the player has seen the first draft. Reopen the actual export and compare visible values, its stored form values, and its blank-field report with the running Character Notes.
 
-Review every large empty text field on every retained page first. Use the saved layout field JSON to identify values that failed to render. Group short-lived play trackers separately. Ask a specific question for each unresolved narrative box or group of related boxes. Record explicit skips.
+Review every large empty text field on every retained page first. Use the layout field data in memory to identify values that failed to render. Group short-lived play trackers separately. Ask a specific question for each unresolved narrative box or group of related boxes. Record explicit skips.
 
 1. Repair missing mappings, invisible or clipped values, and derivable values from the approved notes and rules. Render and check again before asking the player.
 2. Ignore unused rows, unchecked controls with the correct state, and inapplicable or intentionally skipped fields.

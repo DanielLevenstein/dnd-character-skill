@@ -1,5 +1,6 @@
 """Fill the renamed Classic and Modern form widgets from Character Notes Markdown."""
 
+from file_safety import check_output
 import argparse
 import json
 from pathlib import Path
@@ -58,7 +59,7 @@ def load_notes(path, *, legacy=False):
     else:
         match = re.search(r"^```json[ \t]*\n(.*?)^```[ \t]*$", note, re.MULTILINE | re.DOTALL)
         if match is None:
-            raise ValueError(f"Supply the character data in .json/{companion.name} or a fenced JSON block.")
+            raise ValueError(f"Supply the in-memory data as .json/{companion.name} beside a private temp copy of the notes.")
         data = json.loads(match[1])
     if not isinstance(data, dict) or not {"name", "layout", "ac"} <= data.keys():
         raise ValueError("Character data must include name, layout, and ac.")
@@ -602,6 +603,7 @@ def fill(base, values, destination, *, casting=False):
     if unknown:
         raise ValueError(f"Unknown {base} fields: {', '.join(sorted(unknown))}")
     destination = Path(destination)
+    check_output(destination)
     destination.parent.mkdir(parents=True, exist_ok=True)
     with pdf.open(template) as doc, TemporaryDirectory(prefix=".base-sheet-", dir=destination.parent) as tmp:
         if base == "Classic":
@@ -665,6 +667,9 @@ def main():
     parser.add_argument("--field-template", type=Path, help="Write a layout-specific JSON template seeded from Character Notes.")
     parser.add_argument("--blank-json", type=Path, help="Write the blank fields on the exported base pages.")
     args = parser.parse_args()
+    for path in (args.output, args.field_template, args.blank_json, args.missing_json):
+        if path is not None:
+            check_output(path)
     data, note = load_notes(args.notes)
     if args.field_template:
         if args.output or args.fields or args.supplement or args.missing_json or args.blank_json:

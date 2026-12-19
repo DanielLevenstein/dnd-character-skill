@@ -1,5 +1,6 @@
 """Refresh derived values in a Character Notes JSON companion."""
 
+from file_safety import check_output
 import argparse
 import json
 from pathlib import Path
@@ -244,6 +245,7 @@ def main():
     args = parser.parse_args()
     path = args.companion
     try:
+        check_output(path)
         data = json.loads(path.read_text(encoding="utf-8"))
         inputs = data
         if args.base_score:

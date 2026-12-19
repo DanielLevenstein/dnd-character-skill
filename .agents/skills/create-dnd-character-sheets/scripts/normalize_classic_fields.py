@@ -1,5 +1,6 @@
 """Restore the bundled Classic first-page widget styling after filling a PDF."""
 
+from file_safety import check_output
 import argparse
 from collections import defaultdict
 from pathlib import Path
@@ -77,6 +78,7 @@ def main():
     parser.add_argument("source", type=Path)
     parser.add_argument("destination", type=Path)
     args = parser.parse_args()
+    check_output(args.destination)
     if args.destination.exists():
         parser.error("Choose a new destination PDF.")
     with pdf.open(args.source) as document, pdf.open(TEMPLATE) as template:

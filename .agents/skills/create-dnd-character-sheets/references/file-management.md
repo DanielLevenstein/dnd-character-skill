@@ -1,6 +1,24 @@
-# File Management
+# File tools and templates
 
-Read character files from `input/character_notes/` and campaign rules from `input/rules/` in the working project. The project root is the folder the session runs in; in chat it is the session’s writable output root. Create `input/` and `output/` there if they are missing.
+Follow [How to save and share a sheet](file-versioning.md) for all file rules.
+
+## Preserve uploads
+
+Save each new upload in `input/uploads/` with `python3 scripts/store_upload.py --root PROJECT_ROOT -- FILE`. Read the character’s name from the saved sheet. Use its printed path for the second copy, for example `python3 scripts/store_upload.py --root PROJECT_ROOT --character "Bob" -- PROJECT_ROOT/input/uploads/img.jpg`. Never pass generated files to this tool.
+
+## Sheet tools
+
+Run `python3 scripts/sheet_versions.py --root PROJECT_ROOT` with these commands. Use the character’s name in place of Bob.
+
+1. Run `inspect "Bob.pdf"` before editing. Compare the file hashes with the last check. Read the files and merge edits into `output/character_notes/Bob.md`. Check again after saving the notes. Account for every change. Keep the new baseline in memory.
+2. Render from those notes in a private temp folder. Run `draft "Bob.pdf" TEMP/Bob.pdf --baseline BASELINE`. Open the numbered draft it returns. Check it before you share it.
+3. Run `show "Bob.pdf" "Bob_3.pdf" --baseline DRAFT_BASELINE` with the filename and baseline from step 2. Link to the path it prints. If a check fails, reload the player’s files and reconcile the changes.
+
+For a second layout or a separate Word file, use a label like `Bob - Fancy.pdf` and pass `--character "Bob"` before each command. This keeps one working file, `Bob.md`, for all of Bob’s sheets.
+
+For scripts that take JSON paths, work inside a private `TemporaryDirectory` outside the project. Copy only the needed notes into it. Put their in-memory data in `.json/NOTES.json` beside the temp notes. Keep all tool inputs and reports there until you read them back. Only save player documents to the project. Close the temp folder in the same tool call.
+
+## Bundled templates
 
 Use the bundled templates below. Their paths resolve from the skill directory containing `SKILL.md`.
 
@@ -13,40 +31,13 @@ Use the bundled templates below. Their paths resolve from the skill directory co
 - Default fillable Fancy v4 appendix at `assets/templates/Character Template Fancy.v4.pdf`
 - Dynamic abilities and backstory reference at `assets/templates/Appendix Template Dynamic v1.pdf`
 
-Save final character sheets of every format in `output/character_sheets/`. Save notes, abilities sources, questions, and feedback in `output/character_notes/`. Create the appropriate output and draft directories as needed.
+Follow the [file rules](file-versioning.md) for sheets and notes. Keep other sources and feedback under `output/character_notes/`.
 
 When generating files, use docx as your output format unless working from a PDF template. 
 
-Resolve game rules using campaign homebrew, then approved rulebooks, then default rules for the campaign’s edition. Use the workflow below to resolve differences between character files.
+Resolve game rules using campaign homebrew, then approved rulebooks, then default rules for the campaign’s edition. Use the [file rules](file-versioning.md) when files disagree.
 
-## Versioning workflow
-
-1. Before each edit, locate and reread the character’s relevant files in `input/character_notes/`, the unnumbered copies in the appropriate output directory, and the highest-numbered matching draft for each file. If an existing PDF or its drafts are absent from `output/character_sheets/`, also check the legacy `output/character_notes/` locations. Carry forward the existing edits and draft numbering when saving the next approved revision to `output/character_sheets/`. Use the current copy as the baseline for that file. The player may edit it directly, so carry forward its contents, including direct player edits. An unpublished draft may differ because it contains proposed changes. Use those proposed changes only when the player asks to resume that draft. Use the latest draft as a fallback when the current copy is missing and use inputs for facts the saved files do not provide. Apply explicit user changes and verify rules and derived values. Ask about conflicting player choices across files when the correct choice cannot be determined.
-2. Prepare and verify each revision before replacing its current copy. Preserve the character’s name and spaces in the documented filename. In the matching output directory’s `drafts/` folder, insert `_N` before the extension, where `N` is one greater than the highest matching draft number for that exact file stem and extension. Start at 1 if there is no numbered draft. For extended PDFs, use the [Character Abilities version](extended-character-sheet.md#version-export). Create the snapshot without overwriting an existing version. Before replacing the current copy, confirm it still matches the copy read before editing. If the player edited it in the meantime, reload and reconcile those edits before publishing. Publish the verified snapshot by copying it to a temporary file in the current directory and atomically replacing the unnumbered path. If publishing is interrupted, check the saved snapshot and the current copy before retrying. Reuse the snapshot if it matches the intended revision and the current copy has received no intervening edits.
-3. Before publishing, check that each existing current copy still matches the baseline used to prepare the draft. If it changed, reload it and reconcile the intervening edits. Present any revised draft for approval before replacing the current copy. If a current copy appeared after drafting began, treat publication as a replacement that requires approval. Publish the verified snapshot by copying it to a temporary file in the current directory and atomically replacing the unnumbered path. If publishing is interrupted, check the saved snapshot and the current copy before retrying. Reuse the snapshot if it matches the intended revision and the current copy has received no intervening edits.
-4. After publishing, reopen the numbered snapshots and verify that each matches its new current copy. Reopen every existing current file for that character, including those that were outside the initial edit. Compare overlapping facts wherever they appear, such as level, ability scores, armor and AC, equipment and currency, features, and spells. For PDFs, verify the rendered values as well as the stored form values where applicable. Update affected companion files through the same versioning workflow when the correction follows from confirmed information. Repeat the check after corrections and report any unresolved discrepancy before claiming consistency.
-
-For example, if the current sheet is `Mira Testwood Character Sheet.pdf` and the highest matching draft is `Mira Testwood Character Sheet_7.pdf`, save the next revision as `drafts/Mira Testwood Character Sheet_8.pdf` and ask the player before copying it over the current sheet. The notes and appendix each have their own numbering.
-
-## File organization
-
-Resolve the input and output paths relative to the working project root.
-In hosted chat sessions the session’s writable output root is the project root: create `input/` and `output/` inside it and use the same paths and the same versioning workflow. Store standalone JSON and log files only in dot-prefixed directories such as `.fields/` and `.logs/`, including in hosted sessions.
-
-| Project-relative path                                                     | Contents                                                         |
-|---------------------------------------------------------------------------|------------------------------------------------------------------|
-| `output/character_notes/drafts/$FILE_STEM_$VERSION_NUMBER.$EXTENSION`                | Numbered character note and abilities drafts.          |
-| `output/character_notes/$CHARACTER_NAME Character Notes.docx`             | Latest editable character notes in `.docx` format                |
-| `output/character_notes/$CHARACTER_NAME Character Abilities.docx`         | Editable source for the extended sheet appendix in `docx` format |
-| `output/character_notes/$CHARACTER_NAME Character Notes.md` | Running Character Notes, updated in place during creation, with a short questions and answers summary for every stage. |
-| `output/character_sheets/$CHARACTER_NAME Character Sheet - $LAYOUT.pdf` | Fillable PDF for a named layout. |
-| `output/character_sheets/*.docx` | Final Word character sheet exports, including a notes or abilities document when it is the requested sheet. |
-| `output/.logs/*.log` | Character creation and export logs. |
-| `output/character_sheets/drafts/$CHARACTER_NAME Character Sheet - $LAYOUT_$VERSION_NUMBER.pdf` | Numbered character sheet PDF drafts. |
-| `output/character_sheets/drafts/.fields/$CHARACTER_NAME Character Sheet - $LAYOUT Fields_$VERSION_NUMBER.json` | Template-specific PDF field data paired with its numbered draft. |
-
-
-PeUse the [generated file names](sheet-export.md#generated-files) for new exports and `Custom` for a custom PDF. The unqualified base sheet uses `$CHARACTER_NAME Character Sheet.pdf`. Keep recognizing existing exports under their saved names when revising a character. Insert the draft version before the extension, for example `Mira Testwood Character Sheet - Default Classic_1.pdf`.
+Use the player’s character name for new files. Check old names and paths for edits before saving in the new layout.
 
 Before creating or revising a character sheet, read README.md in the template folder and follow the instructions for the selected template.
 
@@ -56,7 +47,7 @@ Honor page breaks explicitly required by the selected template.
 
 ## Character Abilities appendix source
 
-When creating or updating character notes, save the full notes as an editable Word document. Also prepare a separate Word document through the versioning workflow, with its current copy at `output/character_notes/$CHARACTER_NAME Character Abilities.docx`. In chat, save it in the same place and provide the exact editable copy on request. Include the abilities and related rules details intended to accompany the sheet. When the player provides confirmed backstory, include it in the final Full Backstory section. Otherwise, omit the section from the Character Abilities document. Build this document from the same confirmed character information used for the sheet and notes.
+When creating or updating character notes, save the full notes as an editable Word document. Also prepare a separate Word document through the versioning workflow, with its current copy at `output/character_notes/$CHARACTER_NAME Character Abilities.docx`. When requested as a download, use that document to make a numbered Word draft with the same content. Include the abilities and related rules details intended to accompany the sheet. When the player provides confirmed backstory, include it in the final Full Backstory section. Otherwise, omit the section from the Character Abilities document. Build this document from the same confirmed character information used for the sheet and notes.
 
 When revising a character, carry forward player edits to the appendix and update the entries affected by confirmed changes. For older notes without a separate appendix, draft one from the verified character information and ask the player to confirm any entries whose inclusion is unclear.
 
@@ -70,10 +61,10 @@ When the player asks for a Word copy, convert the current record to `$CHARACTER_
 
 ## Word templates
 
-Treat bundled sample text as formatting examples. Replace it with confirmed character information, adapt labels to the character and omit unused examples. Preserve the paragraph and run styles, heading levels, table layout and breaks on the working copy. Fill body paragraphs below headings, including Equipment. When a section needs more entries, duplicate a matching formatted paragraph, row or spell block. If a heading has no body placeholder, insert a body paragraph beneath it. Never append the details to the heading itself.
+Treat bundled sample text as formatting examples. Replace it with confirmed character information, adapt labels to the character, and omit unused examples. Preserve the paragraph and run styles, heading levels, table layout, and breaks on the working copy. Fill body paragraphs below headings, including Equipment. When a section needs more entries, duplicate a matching formatted paragraph, row or spell block. If a heading has no body placeholder, insert a body paragraph beneath it. Never append the details to the heading itself.
 
 ## Existing Word documents
 
-For maintenance, start from a copy of the player's own DOCX for each supplied document. Keep its headings, paragraph styles, run formatting, tables, headers, footers, page breaks and section order. Edit only affected runs and cells. Never rebuild the document from extracted plain text. A formatting-only example supplies no character facts. Remove its sample data on the copy. Use the bundled template for a missing document or at the player's request. Ask before any substitution if preservation fails.
+For maintenance, start from a copy of the player's own DOCX for each supplied document. Keep its headings, paragraph styles, run formatting, tables, headers, footers, page breaks, and section order. Edit only affected runs and cells. Never rebuild the document from extracted plain text. A formatting-only example supplies no character facts. Remove its sample data on the copy. Use the bundled template for a missing document or at the player's request. Ask before any substitution if preservation fails.
 
-For Extended, preserve the existing notes as the appendix source when selected. Restructure them for Dynamic only by request. Reopen and render the result, compare unchanged sections and check that updated text fits and remains editable. Keep the original and follow the normal draft approval workflow.
+For Extended, preserve the existing notes as the appendix source when selected. Restructure them for Dynamic only by request. Reopen and render the result, compare unchanged sections and check that updated text fits and remains editable. Keep the original and follow the [file rules](file-versioning.md).

@@ -1,5 +1,6 @@
 """Build the Stage 5 question list from large empty widgets on every PDF page."""
 
+from file_safety import check_output
 import json
 from pathlib import Path
 
@@ -69,5 +70,6 @@ def save_questions(path, targets, questions, repairs, sheet):
     if repairs:
         lines += ["", "## Fields to repair from saved values", ""]
         lines.extend(f"- Page {r['page']}, `{r['field']}`" for r in repairs)
+    check_output(path)
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text("\n".join(lines) + "\n", encoding="utf-8")

@@ -1,5 +1,6 @@
 """Account for the controls on the actual PDF used for a final field review."""
 
+from file_safety import check_output
 import re
 
 import pymupdf as pdf
@@ -80,6 +81,7 @@ def save_large_text_review(sheet, field_draft, report, audit):
     if not rows:
         lines.append("All multiline and paragraph-sized text fields contain text.")
     for path in (report, audit):
+        check_output(path)
         path.parent.mkdir(parents=True, exist_ok=True)
     report.write_text("\n".join(lines) + "\n", encoding="utf-8")
     audit.write_text(json.dumps({"pdf": sheet.name, "large_empty_text_fields": rows},
@@ -92,7 +94,7 @@ if __name__ == "__main__":
     import json
     from pathlib import Path
 
-    parser = argparse.ArgumentParser(description="Check the final PDF against its saved field JSON.")
+    parser = argparse.ArgumentParser(description="Check the final PDF against temporary field data.")
     for arg in ("pdf", "fields", "report", "audit"):
         parser.add_argument(arg, type=Path)
     args = parser.parse_args()

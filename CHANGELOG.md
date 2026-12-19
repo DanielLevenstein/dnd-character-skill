@@ -1,4 +1,6 @@
 # develop
+- 2026-12-18 — `develop` — Reserved input/ for direct player uploads and shortened the versioning workflow while retaining draft approval and edit checks.
+- 2026-12-18 — `develop` — Added verified, collision-safe upload backups in `input/uploads/` before import. Moved generated rules caches to `output/.cache/`. Scheduled for the next release.
 # v0.3.0 Christmas Release
 - 2026-12-18 — `develop` — Added Rambling Ranger to verify multiline field limits and complete journal text across two appendix pages. Restored Complex Captions data, adapted Word exports to the revised appendix headings and separated fixture warnings from passes and failures.
 - 2026-12-18 — `develop` — Set an 8 pt recommended minimum and 6 pt absolute floor for populated text. Added guidance for individual table cells, linked overflow notes and the Complex Captions Word and Modern PDF release checks. Preserved the wider Character Notes spell column.

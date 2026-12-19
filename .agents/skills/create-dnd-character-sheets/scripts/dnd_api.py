@@ -33,6 +33,7 @@ Exit codes: 0 all found, 2 at least one name not in the API, 3 API unreachable,
 
 from __future__ import annotations
 
+from file_safety import check_output
 import argparse
 import json
 import re
@@ -88,6 +89,8 @@ def fetch(path: str, cache: Path | None = None) -> dict:
     cached = cache / EDITION / (path.strip("/").replace("?", "__") + ".json") if cache else None
     if cached and cached.exists():
         return json.loads(cached.read_text(encoding="utf-8"))
+    if cached:
+        check_output(cached)
     request = urllib.request.Request(f"{API}/{path.lstrip('/')}",
                                      headers={"Accept": "application/json",
                                               "User-Agent": "create-dnd-character-sheets"})
@@ -221,7 +224,7 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--edition", choices=sorted(APIS), default="2024",
                         help="Rules edition of the character (default 2024)")
-    parser.add_argument("--cache", type=Path, help="Directory to cache API responses, e.g. input/rules/dnd5eapi")
+    parser.add_argument("--cache", type=Path, help="Directory to cache API responses, use only a private temp folder for chat")
     sub = parser.add_subparsers(dest="command", required=True)
     spell = sub.add_parser("spell", help="Print sheet-ready spell entries")
     spell.add_argument("names", nargs="+")

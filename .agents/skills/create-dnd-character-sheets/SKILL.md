@@ -1,11 +1,11 @@
 ---
 name: create-dnd-character-sheets
-description: Create or update Dungeons & Dragons player character sheets using 2014 or 2024 fifth-edition rules, approved rulebooks and DM homebrew. Use to collect character inputs, verify choices, calculate stats, and prepare sheet-ready data or a requested PDF.
+description: Make or update a D&D sheet with the 2014 or 2024 rules. Help the player pick skills, check scores, and get a PDF or Word sheet.
 ---
 
 ## Record confirmed base ability scores
 
-During creation, once the character has a name, copy the blank notes and companion once as described under [Running character notes](#running-character-notes). Record base scores directly in that working companion, including a partial set if the player is still assigning them. For an existing published character, use the working copy selected by the [versioning workflow](references/file-management.md#versioning-workflow). From the skill directory run `python3 scripts/calculate_character_data.py "PATH/TO/COMPANION.json" --base-score dexterity 14`, substituting the player's ability and value. Repeat the flag in the same command for a batch. The command performs the edit and calculation together and prints the base scores and changed totals. Use those values to update the affected notes and log, then continue with the next relevant question. Leave unresolved increases and dependent totals pending. During creation, numbered snapshots and export checks start at the first sheet export. Skip creation questions, rule lookups and export steps unrelated to the correction. For a changed grant or an imported final score, follow the [ability history instructions](references/character-data.md#trace-ability-score-increases).
+During creation, once the character has a name, start the notes and load the blank companion into memory as described under [Running character notes](#running-character-notes). Record base scores directly in that working companion, including a partial set if the player is still assigning them. For an existing published character, use the working copy selected by the [versioning workflow](references/file-versioning.md). From the skill directory run `python3 scripts/calculate_character_data.py "PATH/TO/COMPANION.json" --base-score dexterity 14`, substituting the player's ability and value. Repeat the flag in the same command for a batch. The command performs the edit and calculation together and prints the base scores and changed totals. Use those values to update the affected notes and log, then continue with the next relevant question. Leave unresolved increases and dependent totals pending. Skip creation questions, rule lookups and export steps unrelated to the correction. For a changed grant or an imported final score, follow the [ability history instructions](references/character-data.md#trace-ability-score-increases).
 
 # External skills
 - Use the PDF skill when available to fill the character sheet and verify the rendered values. Otherwise, use the available PDF tools to perform the same checks.
@@ -16,7 +16,7 @@ For blank sheets, use the [bundled generator](scripts/generate_blank_sheets.py).
 
 # Maintain an existing character
 
-For updates, preserve the player’s document and confirmed choices. Distinguish current facts, formatting examples and prior versions. Resolve conflicting annotations with the player before advancing. Keep live trackers and trace each confirmed grant once before recalculating. Follow [document and tracker checks](references/sheet-export.md#editable-trackers) for custom sheets and existing Word notes. Keep these maintenance decisions out of new-character dialogue.
+First [reload the latest sheet and notes](references/file-versioning.md). Compare them with the last draft shown and its notes. Apply the player’s edits to the notes before you change the sheet. Preserve the player’s document and confirmed choices. Distinguish current facts, formatting examples and prior versions. Resolve conflicting annotations with the player before advancing. Keep live trackers and trace each confirmed grant once before recalculating. Follow [document and tracker checks](references/sheet-export.md#editable-trackers) for custom sheets and existing Word notes. Keep these maintenance decisions out of new-character dialogue.
 
 # Guide character creation
 
@@ -38,7 +38,7 @@ Ask permission before using third-party rulebooks unless approval is already rec
 
 ## Spell text comes from a source, never from memory
 
-Never write a spell's text, level, school, casting time, range, components or duration from memory, and never paraphrase it. Get every spell from the D&D 5e API with `python3 scripts/dnd_api.py spell "Name" "Other Name"` (add `--json` for structured fields). It uses the 2024 rules by default. For a 2014 character, put `--edition 2014` before the command; never mix editions on one character. It prints each entry in the Character Notes format, `Spell level:`, `Source:`, the header line with the casting time already mapped to the allowed list, any trigger on a `Trigger:` line, then the text. Copy that output unchanged. Put character-specific notes, such as an Eldritch Invocation's effect or free castings, on separate lines after the spell text. Use `python3 scripts/dnd_api.py class-spells CLASS --level N` to list the spells a class can choose, and `list` or `get` for species, classes, subclasses, backgrounds, feats, skills and alignments. In standalone projects, add `--cache input/rules/dnd5eapi` so lookups are saved.
+Never write a spell's text, level, school, casting time, range, components or duration from memory, and never paraphrase it. Get every spell from the D&D 5e API with `python3 scripts/dnd_api.py spell "Name" "Other Name"` (add `--json` for structured fields). It uses the 2024 rules by default. For a 2014 character, put `--edition 2014` before the command; never mix editions on one character. It prints each entry in the Character Notes format, `Spell level:`, `Source:`, the header line with the casting time already mapped to the allowed list, any trigger on a `Trigger:` line, then the text. Copy that output unchanged. Put character-specific notes, such as an Eldritch Invocation's effect or free castings, on separate lines after the spell text. Use `python3 scripts/dnd_api.py class-spells CLASS --level N` to list the spells a class can choose, and `list` or `get` for species, classes, subclasses, backgrounds, feats, skills and alignments. Skip the disk cache.
 
 The `Source:` line names the edition the text came from. There is no automatic fallback between editions, because the 2014 and 2024 texts differ. A spell missing from the character's edition is handled like any other missing spell below, never filled with the other edition's text. With `--edition 2014`, the API leaves out Reaction triggers. The script then prints `TRIGGER MISSING` and leaves out the `Trigger:` line, so the sheet scripts reject the spell until you copy the trigger from the original source (SRD 5.1 or the 2014 Player's Handbook).
 
@@ -50,15 +50,9 @@ Use the quick-build workflow only when the player explicitly delegates the whole
 
 # Choose the workflow
 
-Use the file management and [versioning workflow](references/file-management.md#versioning-workflow) below in every environment: a local project in Claude Code or Codex, a new empty folder, Claude chat, or ChatGPT. In chat, the session’s writable output root is the project root: keep `input/` and `output/` there with the same subdirectories. The [chat workflow](references/chat-workflow.md) only adds how to receive attachments and offer downloads; it never replaces these rules. Apply the same character and export validation everywhere.
+Read [How to save and share a sheet](references/file-versioning.md) before you start. Save the upload and its named copy in `input/uploads/`. Check the player’s edits first. Keep JSON in memory. Share the numbered draft and save its notes and latest copy together.
 
-## Project file management (every environment)
-
-During fresh creation before the first export, update the running notes and companion in place. Check the fields affected by each answer. Starting with the first export, follow the [versioning workflow](references/file-management.md#versioning-workflow) for generated revisions.
-
-1. Before editing, reload the character’s inputs, current unnumbered outputs, and newest matching numbered drafts. Use the current copy as the editing baseline so direct player edits carry forward. Treat input files as read-only.
-2. For each generated revision, save a verified numbered snapshot in the matching `drafts/` directory under `output/character_sheets/` or `output/character_notes/` and keep earlier snapshots. Ask the user to approve the specific draft before replacing an existing unnumbered current copy. Publish first-time outputs directly unless the user asks for drafts only.
-3. After each change, reopen the saved files and check every current file for that character against the confirmed changes and the other current files. Reopen PDFs and verify their visible values.
+Use the [chat steps](references/chat-workflow.md) for uploads and downloads. See [file tools](references/file-management.md) for the scripts and templates.
 
 # Follow-up question templates
 
@@ -85,13 +79,13 @@ Keep prepared and unprepared spells apart, as the [character notes rules](refere
 - **Extended appendix**: cantrips and prepared spells by level, then the unprepared spells in their own `Level N Spells (Not Prepared)` sections.
 - **Dynamic appendix**: every spell by level, prepared before unprepared within each level.
 
-Before writing full rules text for a feature, check `input/rules/rules-text.md` in standalone projects and copy a saved entry instead of rewriting it. After writing a new full entry from an approved source, add it there. Keep entries from non-SRD books out of any public copy of the repository.
+Before writing full feature text, check relevant uploaded rules and `output/.cache/rules-text.md`. Reuse saved text and store new approved entries in the cache. Keep entries from non-SRD books out of any public copy of the repository.
 
 Start a new character at full HP (current HP equal to the maximum) and with no Hit Dice spent, unless the player or DM says otherwise.
 
 Ask for the character's name in Stage 1. If the player has none yet, offer a few names that fit the concept or use a clearly marked placeholder, and record the name before saving any file.
 
-During creation, keep one [running Character Notes file](#running-character-notes) per character instead of separate files per stage. Follow the [file organization rules](references/file-management.md#file-organization) for hidden JSON and logs and for final exports.
+During creation, keep one [running Character Notes file](#running-character-notes) per character instead of separate files per stage. Follow the [file rules](references/file-versioning.md) when you save or share a sheet.
 
 # Resolve choices before exporting
 
@@ -107,9 +101,9 @@ The [Building Well Rounded Characters](references/building-well-rounded-characte
 
 ## Running character notes
 
-From the moment the character has a name, keep one running Markdown file, `$CHARACTER_NAME Character Notes.md`, in `output/character_notes/` under the project root (in chat, the session’s writable output root). Update it in place after each answer. It is the source of truth for character selections during creation.
+Once you know the name, keep one file at `output/character_notes/$CHARACTER_NAME.md`. Read it before each change. Add the player’s edits and answers to this file.
 
-- Copy the blank [character notes template](assets/templates/Character%20Notes%20Template.md) and fill it by the [character notes rules](references/character-notes.md). The notes follow the field order of the Word Extended template: Traits & Other Fields, the Character Summary (class, race, background, Hit Die and the ability score arithmetic), Attacks & Equipment, then the Character Abilities sections (Racial Features, Background Features, Class Features, Spells, Feats & Magic Items), Full Backstory, Sources and Questions and Answers. Every base-sheet field (scores, combat values, proficiencies, weapons, equipment, sheet details) is owned by the JSON companion, whose keys the rules also fix. Where the notes repeat a JSON value (Traits & Other Fields, the Character Summary, Attacks & Equipment), the JSON is the source of truth: a disagreement means the notes are stale, never that the JSON should be changed to match them. Start a character by copying the blank notes template and the blank [JSON companion](assets/templates/Character%20Notes%20Template.json) into the notes folder (the JSON goes in its `.json` subfolder). Never add, rename or drop a section or JSON key. Record the confirmed inputs for calculations and mark open choices `Pending` (null in the JSON).
+- Copy the blank [character notes template](assets/templates/Character%20Notes%20Template.md) and fill it by the [character notes rules](references/character-notes.md). The notes follow the field order of the Word Extended template: Traits & Other Fields, the Character Summary (class, race, background, Hit Die and the ability score arithmetic), Attacks & Equipment, then the Character Abilities sections (Racial Features, Background Features, Class Features, Spells, Feats & Magic Items), Full Backstory, Sources and Questions and Answers. Keep the [JSON companion](assets/templates/Character%20Notes%20Template.json) in model context. Refresh it from player edits before you calculate values. Never add, rename or drop a section or JSON key. Record the confirmed inputs for calculations and mark open choices `Pending` (null in the JSON).
 - After recording each answer and before asking the next question, run the [JSON calculation step](references/character-data.md#calculate-after-each-answer). Run it once after recording a batch of answers or delegated decisions. Read the resulting totals from the companion for the next question or export.
 - Record each confirmed ability score increase with its named grant and reference in the [ability score history](references/character-data.md#trace-ability-score-increases). Mirror it in the notes' Character Summary (`Final Ability Scores`) and its Ability Score Calculation (`Base Ability Scores`, `Class Bonuses`, `Ancestry Bonuses` and `Background Bonuses` with where each comes from) and check that they add up to the JSON scores. No sheet prints the summary except a closing `Ability score increases: ...` line (class and background bonuses with sources) in the appendix Background box. Never drop this provenance. When a player asks how a score was reached, give the verified base score and increases with their sources. For an imported sheet with final scores only, [preserve those scores](references/character-data.md#imported-final-ability-scores) and calculate from them.
 - Under **Questions and Answers**, keep a short summary for each stage, not a chat transcript. Use one bullet per item: `**Question**` with the question in one line, `**Player**` with the player's answer, `**Recorded**` with what changed in the notes, and `**Default**` for anything filled in without an answer. Include explicit skips. Keep one running log rather than one file per stage.
@@ -119,7 +113,7 @@ From the moment the character has a name, keep one running Markdown file, `$CHAR
 
 Before generating any sheet, draft or final, bring the whole notes file up to date. The notes are never checked by code, because they may be written by a model or come from another source; for notes the skill writes, follow the template, and for notes from elsewhere, read what they hold and take every sheet value from the JSON.
 
-Start numbered snapshots in `drafts/` with the first exported sheet, following the versioning workflow.
+Follow [the file rules](references/file-versioning.md) at each export.
 
 ## Export a sheet
 

@@ -1,5 +1,6 @@
 """Prepare a stage-five review and merge its supported additions into a new notes draft."""
 
+from file_safety import check_output
 import argparse
 import json
 import os
@@ -63,6 +64,7 @@ to a verbatim quote of the player answer. For image buttons ask about artwork or
 
 
 def save_draft(path, text):
+    check_output(path)
     path.parent.mkdir(parents=True, exist_ok=True)
     with NamedTemporaryFile(dir=path.parent, delete=False) as tmp:
         candidate = Path(tmp.name)
@@ -87,14 +89,15 @@ def save_notes_draft(path, text, data=None):
 
 
 def notes_revision_paths(seed, notes_dir, *, drafts=None):
-    """Start from the current notes or latest draft and allocate the next snapshot."""
+    """Choose a working path for temporary notes. Sheet sharing saves the real snapshot."""
     data, initial = load_notes(seed)
     name = data["name"]
     if not isinstance(name, str) or not name.strip() or Path(name).name != name:
         raise ValueError("Character name must be usable as a filename.")
-    stem = f"{name} Character Notes"
+    stem = name
     if drafts is None:
         drafts = notes_dir / "drafts"
+    check_output(drafts / f"{stem}_1.md")
     drafts.mkdir(parents=True, exist_ok=True)
     pattern = re.compile(rf"{re.escape(stem)}_(\d+)\.md")
     versions = {int(match[1]): path for path in drafts.iterdir()

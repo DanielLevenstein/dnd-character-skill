@@ -2,6 +2,7 @@
 """Generate six blank character sheet PDFs and both Word templates."""
 from __future__ import annotations
 
+from file_safety import check_output
 import argparse
 import hashlib
 from pathlib import Path
@@ -44,6 +45,7 @@ def render_hash(page: fitz.Page, *, annotations: bool = True) -> str:
 
 def rebuild(edition: str, appendix: Path, destination: Path, filename: str) -> Path:
     base_path = TEMPLATES / f'dnd-5e-{edition}-character-sheet-fillable.pdf'
+    check_output(destination / filename)
     target = destination / filename
     with fitz.open(base_path) as base, fitz.open(appendix) as extra:
         before = [render_hash(page) for page in base]
@@ -97,6 +99,7 @@ def rebuild(edition: str, appendix: Path, destination: Path, filename: str) -> P
 
 def dynamic_appendix(edition: str, destination: Path) -> Path:
     """The Dynamic template, with its spell pages' subtitle naming the base."""
+    check_output(destination / f'dynamic-{edition}.pdf')
     target = destination / f'dynamic-{edition}.pdf'
     base = 'Classic' if edition == '2014' else 'Modern'
     with fitz.open(TEMPLATES / 'Appendix Template Dynamic v1.pdf') as pages:
@@ -123,6 +126,7 @@ def main() -> None:
                         help='Fancy appendix PDF')
     parser.add_argument('--output-dir', type=Path, required=True, help='Directory for the blank templates')
     args = parser.parse_args()
+    check_output(args.output_dir / "Classic-Default-Sheet.pdf")
     destination = args.output_dir.resolve()
     destination.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory(prefix='.blank-sheets-', dir=destination) as temp:
@@ -146,6 +150,7 @@ def main() -> None:
             templates.append(target)
         for candidate in templates:
             target = destination / candidate.name
+            check_output(target)
             candidate.replace(target)
             print(target)
 

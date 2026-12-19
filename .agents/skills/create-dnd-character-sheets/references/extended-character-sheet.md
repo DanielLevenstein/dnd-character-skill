@@ -4,7 +4,7 @@ Follow the [template selection table](sheet-export.md#template-selection) for de
 
 ## Prepare the appendix
 
-Use the entire latest matching Character Abilities document as the appendix source. Follow the [versioning workflow](file-management.md#versioning-workflow) to locate it. Preserve its heading text, order, and nesting, applying the selected template’s placement instructions. If creating an appendix without a saved version, fill a copy of `Appendix Template Extended v2.docx` and populate it with verified character information.
+Use the entire latest matching Character Abilities document as the appendix source. Follow the [versioning workflow](file-versioning.md) to locate it. Preserve its heading text, order, and nesting, applying the selected template’s placement instructions. If creating an appendix without a saved version, fill a copy of `Appendix Template Extended v2.docx` and populate it with verified character information.
 
 For the **Extended** layout, reproduce each approved spell and character ability entry in full. Do not summarize, abridge, or replace an entry with a name or quick-reference note. Preserve rules text, examples supplied in the source, lists, tables, options, and scaling details. If an entry is incomplete, identify the missing material and request the approved source before calling the appendix complete. Use continuation pages when the full entries need more space.
 
@@ -13,7 +13,7 @@ For the **Extended** layout, reproduce each approved spell and character ability
 - **Fancy Classic and Fancy Modern.** Use `Character Template Fancy.v4.pdf` and the [fillable appendix workflow](editable-appendix.md). Use the Classic or Modern base design selected through the [template selection workflow](sheet-export.md#template-selection).
 - **Extended PDF.** Use the base design resolved through the [template selection workflow](sheet-export.md#template-selection). Use `Appendix Template Extended.pdf` as the visual reference for typography, spacing, and section layout. Complete the model-assisted field JSON workflow first, then render the full approved content as an editable appendix with `--editable --field-json FIELDS.json`, adding continuation pages as needed. Append the pages to the finalized base sheet.
 - **Dynamic Classic and Dynamic Modern.** This is not the Fancy appendix and does not use `Character Template Fancy.v4.pdf`. Use the Classic or Modern base design selected through the [template selection workflow](sheet-export.md#template-selection). Render the appendix with `layout_appendix.py` and `"template": "dynamic"`. Exports use the v2 flowing layout (`Appendix Template Dynamic v2.pdf`): Character Abilities, the [Dynamic spell pages](dynamic-spells.md), then a full Backstory and Sources page. Put the Full Backstory and Sources sections on one `text` page so they fill that last page. Preserve the base sheet and spell tracker form fields. Lay out the first Character Abilities page like the Fancy one: give each section a `box` of `racial` (species name on the first line, then its traits), `background`, `class` (class and subclass features), or `feats` (feats and magic items). The renderer draws all four boxes in the Fancy arrangement with Dynamic's panels, sizes them toward the content, and moves sections without a box to a continuation page. If a box's text cannot fit, move the extra entries to a section without a box.
-- **Custom.** When the player attaches a PDF appendix template in chat or names one in the project’s `input/rules/templates/`, use its page dimensions and visual style. Preserve editable fields in fillable custom templates. For static templates, render fresh appendix pages from the Word source. Keep the supplied PDF intact.
+- **Custom.** When the player attaches a PDF appendix template in chat or identifies a previous upload in `input/uploads/`, use its page dimensions and visual style. Preserve editable fields in fillable custom templates. For static templates, render fresh appendix pages from the Word source. Keep the supplied PDF intact.
 
 Follow the [shared appendix instructions](../assets/templates/README.md#shared-appendix-instructions) for every export and apply the layout instructions for the selected template.
 
@@ -33,11 +33,6 @@ Reopen the extended PDF. Verify the visible heading text, order, and nesting aga
 
 ## Version export
 
-In a chat session, follow the [chat workflow](chat-workflow.md) for draft approval and delivery. Apply the filename conventions below when prior versions are available. The project paths below apply to standalone projects.
-
-Use the version number of the exact Character Abilities DOCX snapshot rendered into the PDF. If the current DOCX differs from its latest numbered snapshot or has no numbered snapshot, save it as a new numbered revision through the [versioning workflow](file-management.md#versioning-workflow) before exporting. Use the same appendix version for every layout rendered from that revision.
-
-Save the numbered PDF in `output/character_sheets/drafts/`. Follow the [versioning workflow](file-management.md#versioning-workflow) to publish it. Replacing an existing unnumbered PDF requires approval, including when the only change is the layout.
-
+Use the [file rules](file-versioning.md) for the PDF and its Character Abilities file.
 
 For fancy character sheet export default to using the latest version of the template. 

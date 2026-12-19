@@ -27,11 +27,11 @@ Look up spells and SRD catalog entries with `scripts/dnd_api.py`, which calls `h
 
 ### Homebrew Rules
 
-In chat, use DM rulings the player supplies in the conversation or attaches as files. In a standalone project, read `input/rules/house-rules.md` and look in `input/rules/homebrew/`. Apply confirmed campaign overrides within their stated scope. If approval, edition, or precedence is unclear, ask before using the disputed mechanic.
+In chat, use DM rulings the player supplies in the conversation or attaches as files. Check `input/uploads/` for house rules and homebrew supplied by the player. Apply confirmed campaign overrides within their stated scope. If approval, edition, or precedence is unclear, ask before using the disputed mechanic.
 
 ### Expansions
 
-When a player names an expansion book or option, use the name and edition to identify the specific rule you need. Check relevant materials already in the conversation or in `input/rules/rulebooks/`, then look for the exact option in accessible publisher sources, official previews, or errata. Verify the mechanics and source location where available. For legacy options used with revised rules, verify edition compatibility and campaign approval. Use the revised version of an option when one exists unless the campaign specifies otherwise.
+When a player names an expansion book or option, use the name and edition to identify the specific rule you need. Check relevant materials already in the conversation or in `input/uploads/`, then look for the exact option in accessible publisher sources, official previews, or errata. Verify the mechanics and source location where available. For legacy options used with revised rules, verify edition compatibility and campaign approval. Use the revised version of an option when one exists unless the campaign specifies otherwise.
 
 Use remembered details as search leads. If the needed mechanic is still unverified, ask only for the relevant rule detail, a short excerpt, or a DM ruling. Keep only the affected choices or values pending and continue with the rest of the character. Offer a verified alternative if it helps the player move forward, and use it only if they accept or delegate that choice.
 

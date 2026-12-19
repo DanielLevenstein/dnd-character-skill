@@ -1,4 +1,5 @@
 """Prepare editable HP and coin boxes on a reviewed custom PDF working copy."""
+from file_safety import check_output
 import argparse
 import json
 from pathlib import Path
@@ -20,6 +21,7 @@ def unique_widget(page, name):
 
 def prepare(source, destination, plan):
     """Use inspected field names or unrotated PDF rectangles. Never overwrite a file."""
+    check_output(destination)
     fields = plan["fields"]
     if not set(HP) <= fields.keys() or fields.keys() - set(HP + COINS):
         raise ValueError("Map both HP boxes and only supported denominations")

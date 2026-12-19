@@ -6,7 +6,7 @@ Use [Create D&D Character Sheets](.agents/skills/create-dnd-character-sheets/SKI
 
 This skill includes template files for dnd 5e 2024 and 2014 character sheets along with a docx Character Notes and Appendix file.
 
-To use a custom PDF appendix layout, put the file in `input/rules/templates/` and name it in your export request. The PDF can be static. The export uses the editable Word appendix for content and headings.
+To use a custom PDF appendix layout, upload the template and name it in your export request. The PDF can be static. The export uses the editable Word appendix for content and headings.
 
 ### Blank template downloads
 
@@ -126,21 +126,19 @@ Formatting differences may occur between the PDF and Word versions of the same f
 
 The same rules apply in Claude Code, Codex, Claude chat and ChatGPT. Paths are relative to the folder the skill runs in (in Claude chat, the session's output folder).
 
-- **Your files are never changed.** Every file you give the skill (a sheet, a photo of a sheet, a Word file, notes, rules) is first copied exactly as it is into `input/uploads/`. You can also put character notes in `input/character_notes/` and campaign rules in `input/rules/`. The skill verifies the copy before reading it and keeps the stored original unchanged. Different uploads with the same filename get separate copies.
-- **Every draft gets a new number.** Notes go in `output/character_notes/drafts/` (`<name> Character Notes_3.md`, with its JSON in `.json/`), sheets in `output/character_sheets/drafts/` (`<name> Character Sheet - Default Classic_2.pdf`), and templates built from your files in `output/templates/`. The highest number tracks draft history. Revisions start from your accepted copy and exclude rejected changes. Earlier numbers are never overwritten, so you can always go back.
+- **Your uploads stay safe.** Every file you give the skill (a sheet, a photo of a sheet, a Word file, notes, rules) is first copied exactly as it is into `input/uploads/`. For a character sheet, the skill also saves a second copy with the character’s name. Only direct uploads belong in `input/`. Generated notes, sheets and caches stay under `output/`. The skill verifies the copy before reading it and keeps the stored original unchanged. Different uploads with the same filename get separate copies.
+- **Each download links to a numbered draft.** The latest copy in `output/character_sheets/drafts/` updates at the same time. A copy of the notes gets the same number as the download. See [How to save and share a sheet](.agents/skills/create-dnd-character-sheets/references/file-versioning.md).
 - **Word files come from a template.** Every Word file is a filled copy of a template: one built from a Word document you supply, so it keeps your headings, tables, layout and wording, or else the bundled [Character Notes](dist/templates/Extended-Character-Notes.docx) and [Character Abilities](dist/templates/Extended-Character-Abilities.docx) templates.
 - **Updating an existing character** starts by reading everything you supply, including handwritten changes on a photo of your sheet. The skill keeps the choices you already made, asks about anything unclear, and only offers options for genuinely new choices. Before saving, it shows a change summary with the source of every changed value.
 - **Nothing is published without your approval.** The skill uploads a file to Google Drive or anywhere else only after you approve that exact version, and adds it next to your existing files instead of replacing them.
 
-After you approve a draft, the skill copies it directly into `output/` using your naming convention. For example, approving `Bo Character Sheet_3.pdf` can update `output/Bo - Campaign.pdf`. Draft 4 stays separate until you approve it. You can edit the accepted copy and carry your changes into the next draft.
-
-After choosing a PDF layout, the skill saves a separate field JSON with mapped values and any sheet-sized summaries. The first PDF draft keeps unsupported fields blank and comes with an offer to help fill relevant gaps.
+**Edit the unnumbered sheet in `output/character_sheets/drafts/`.** The skill reads your edits before each change. It keeps JSON in model memory. The first draft can have blanks if you still have choices to make.
 
 Player and DM questions appear in chat. The skill tracks open questions in a numbered `<character name> Character Feedback_N.md` file in `output/character_notes/drafts/`. Ask for a Word copy if you want a downloadable document.
 
 Open the latest `output/character_notes/drafts/<character name> Character Abilities_N.docx` to review your abilities. Edit your accepted copy in `output/character_notes/`. To revise an existing appendix using your notes, ask for the specific changes you want, for example “Update the feats in my current Character Abilities document using the latest notes and keep the other sections as written.” Ask to rebuild from the raw notes when you want a fresh draft.
 
-Numbered PDF drafts use the version of the Character Abilities document they include. See the [extended character sheet workflow](.agents/skills/create-dnd-character-sheets/references/extended-character-sheet.md) for export and verification details.
+Extended PDF drafts use the version of the Character Abilities document they include. See the [extended character sheet workflow](.agents/skills/create-dnd-character-sheets/references/extended-character-sheet.md) for export and verification details.
 
 See [Codex skill discovery](https://learn.chatgpt.com/docs/build-skills) for details.
 
@@ -252,7 +250,7 @@ Numbered PDFs go under `output/test/character_sheets/v1/`. Failed renders are re
 
 Run `python3 tests/fixture_questions.py` to generate preset Stage 5 questions in `output/test/character_notes/v0/`. It reviews the latest matching v0 sheet or creates a preview if none exists. Add `--live` to test Ollama wording when fields require questions.
 
-For direct base filling, start from the blank [character notes template](.agents/skills/create-dnd-character-sheets/assets/templates/Character%20Notes%20Template.md) (the field order of the Word Extended template) and follow the [character notes rules](.agents/skills/create-dnd-character-sheets/references/character-notes.md), which also fix the [JSON companion](.agents/skills/create-dnd-character-sheets/assets/templates/Character%20Notes%20Template.json) keys. Save the companion under the notes folder's `.json` subfolder with the same filename stem. The notes themselves are never checked by code. Run `python3 .agents/skills/create-dnd-character-sheets/scripts/fill_base_sheet.py --help` for export options.
+For direct base filling, start from the blank [character notes template](.agents/skills/create-dnd-character-sheets/assets/templates/Character%20Notes%20Template.md) (the field order of the Word Extended template) and follow the [character notes rules](.agents/skills/create-dnd-character-sheets/references/character-notes.md), which also fix the [JSON companion](.agents/skills/create-dnd-character-sheets/assets/templates/Character%20Notes%20Template.json) keys. Use [private temp files](.agents/skills/create-dnd-character-sheets/references/file-management.md#sheet-tools) for command-line tools. The notes themselves are never checked by code. Run `python3 .agents/skills/create-dnd-character-sheets/scripts/fill_base_sheet.py --help` for export options.
 
 ## What we learned from the character update experiment
 

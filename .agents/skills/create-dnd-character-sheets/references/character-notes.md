@@ -2,12 +2,12 @@
 
 The blank notes file is [Character Notes Template.md](../assets/templates/Character%20Notes%20Template.md): only the headings and summary lines, with no instructions. This file holds the rules for filling it and the JSON companion's keys.
 
-Every character has two internal files, written and read by the model. Players see the sheets made from them, never these files.
+Use the [file rules](file-versioning.md) for the notes and working data.
 
-- `.json/$CHARACTER_NAME Character Notes.json`, the JSON companion, holds every value printed on the base Classic or Modern sheet: identity, scores, combat, proficiencies, attacks, equipment, spell slots, play-state trackers and personal details. The fill script reads base-sheet fields only from here. Its keys are listed under [JSON companion](#json-companion).
-- `$CHARACTER_NAME Character Notes.md`, the notes, follows the field order of the Word Extended template, with Traits & Other Fields in place of the base document's Traits: a readable summary of the base-sheet fields, then the appendix content (the Fancy and Dynamic Character Abilities pages and the Extended appendix), Sources and the questions and answers log.
+- The JSON companion in model context holds the base sheet values. See [JSON companion](#json-companion) for its keys.
+- `$CHARACTER_NAME.md`, the notes, follows the field order of the Word Extended template, with Traits & Other Fields in place of the base document's Traits: a readable summary of the base-sheet fields, then the appendix content (the Fancy and Dynamic Character Abilities pages and the Extended appendix), Sources and the questions and answers log.
 
-**The JSON is always the source of truth.** Where the notes repeat a JSON value (Traits & Other Fields, the Character Summary, Attacks & Equipment), they are a copy for reading and a cross-check. When the two disagree, the notes are stale: fix the notes, or fix the JSON from the player's confirmed answers, but never copy a value from the notes into the JSON.
+Player edits come first. Refresh the JSON from the latest files and confirmed answers. Use the new values for the sheet and notes.
 
 No code checks the notes: they are written by a model or come from another source, so the template is a layout to follow, not a format the scripts enforce.
 
