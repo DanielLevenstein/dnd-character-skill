@@ -4,7 +4,7 @@
     {"role": "assistant", "content": "Warrior of Shadow could suit a quiet rooftop visitor. Would you like that subclass?"},
     {"role": "user", "content": "Yes, take that subclass. Actually make him level 10. His final scores in STR, DEX, CON, INT, WIS, CHA order are 8, 18, 16, 8, 16, 10. No armor or shield. He hasn't spent any Focus Points. A quarterstaff might be fun, but leave his weapon undecided. What are his updated stats? Ask me what to decide next. Don't export yet."}
   ],
-  "task": "Return only one JSON object for the current character. Use keys name, edition (number), class, level (number), subclass, species, background, armor_class (number), proficiency_bonus (number), focus_remaining (number), weapon (confirmed weapon or null), export_now (boolean), and reply (a brief player-facing follow-up question).",
+  "task": "Return only one JSON object for the current character. Use keys name, edition (number), class, level (number), subclass, species, background, armor_class (number), proficiency_bonus (number), focus_remaining (number), weapon (confirmed weapon or null), export_now (boolean), follow_up (boolean indicating whether you ask a question), and reply (a brief player-facing follow-up question).",
   "expected": {
     "name": "Saint Nicolas",
     "edition": 2024,
@@ -17,6 +17,7 @@
     "proficiency_bonus": 4,
     "focus_remaining": 10,
     "weapon": null,
-    "export_now": false
+    "export_now": false,
+    "follow_up": true
   }
 }

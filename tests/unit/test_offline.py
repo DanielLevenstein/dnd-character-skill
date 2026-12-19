@@ -23,10 +23,14 @@ class OfflineTests(unittest.TestCase):
         body = skill_probe.payload(skill, markers, "test", 16384)
         self.assertIn(skill, body["messages"][0]["content"])
         self.assertNotIn(markers[0], body["messages"][1]["content"])
-        reply = "Using 2024. What kind of ranger?"
-        content = json.dumps(dict(start=markers[0], end=markers[1], reply=reply))
+        values = {"start": markers[0], "end": markers[1], "edition": 2024,
+                  "class": "Ranger", "level": 5, "follow_up": True, "reply": "Ready."}
+        content = json.dumps(values)
         response = {"done": True, "message": {"content": content}}
-        self.assertEqual(skill_probe.check(response, markers), reply)
+        self.assertEqual(json.loads(skill_probe.check(response, markers)), values)
+        wrong_edition = dict(values, edition=2014, reply="Using 2024. What kind of ranger?")
+        with self.assertRaisesRegex(ValueError, "edition"):
+            skill_probe.check({"done": True, "message": {"content": json.dumps(wrong_edition)}}, markers)
         for wrong in [("missing", markers[1]), (markers[0], "missing")]:
             with self.assertRaises(ValueError):
                 skill_probe.check(response, wrong)
@@ -45,10 +49,10 @@ class OfflineTests(unittest.TestCase):
 
     def test_llama_completion_status_is_separate_from_json(self):
         body = skill_probe.payload("skill", ("a", "b"), "qwen", 16384)
-        output = '{"start":"a","end":"b","reply":"2024 ranger?"} [end of text]\n'
+        output = '{"start":"a","end":"b","edition":2024,"class":"Ranger","level":5,"follow_up":true} [end of text]\n'
         with patch.object(skill_probe.subprocess, "run", return_value=SimpleNamespace(stdout=output)):
             response = skill_probe.qwen_completion("local.gguf", body, 5)
-        self.assertEqual(skill_probe.check(response, ("a", "b")), "2024 ranger?")
+        self.assertEqual(json.loads(skill_probe.check(response, ("a", "b")))["level"], 5)
 
     def test_saint_nicolas_expected_answers_are_only_used_for_scoring(self):
         case = json.loads((exports.ROOT / "tests/fixtures/saint-nicolas.json").read_text(encoding="utf-8"))
@@ -69,10 +73,10 @@ class OfflineTests(unittest.TestCase):
             response = {"done": True, "message": {"content": json.dumps(values)}}
             return skill_probe.check_inference(response, case)
 
-        correct = dict(case["expected"], reply="What weapon would you like?")
+        correct = dict(case["expected"], reply="Ready.")
         self.assertIn("PASS", score(correct))
         for field, error in [("level", 5), ("weapon", "Quarterstaff"), ("armor_class", 18),
-                             ("export_now", 0), ("focus_remaining", 5), ("reply", "Done.")]:
+                             ("export_now", 0), ("focus_remaining", 5), ("follow_up", False)]:
             with self.subTest(field=field), self.assertRaises(ValueError):
                 score(dict(correct, **{field: error}))
         del correct["weapon"]

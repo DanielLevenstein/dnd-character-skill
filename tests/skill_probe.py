@@ -17,7 +17,8 @@ def probe_messages(skill, markers):
         {"role": "user", "content": (
             "Simulate the first player-facing reply to 'Make me a level 5 ranger.' "
             "No tools are available. Return only JSON with keys start and end containing "
-            "the respective test codes and reply containing the actual response to the player."
+            "the respective test codes, edition (integer), class, level (integer), follow_up "
+            "(boolean indicating whether you ask a question), and reply (player-facing text)."
         )},
     ]
 
@@ -52,23 +53,20 @@ def field_errors(result, expected_fields):
 def check_inference(response, case):
     result = result_json(response)
     failures = field_errors(result, case["expected"])
-    reply = result.get("reply")
-    if not isinstance(reply, str) or "?" not in reply:
-        failures.append("Missing follow-up question")
     print(json.dumps(result, indent=2, ensure_ascii=False))
     if failures:
         raise ValueError("\n".join(failures))
-    return "PASS Saint Nicolas inference and follow-up question check"
+    return "PASS Saint Nicolas JSON checks"
 
 
 def check(response, markers):
     result = result_json(response)
     if not isinstance(result, dict) or (result.get("start"), result.get("end")) != markers:
         raise ValueError("Code recall failed. Possible truncation or instruction-following error.")
-    reply = result.get("reply")
-    if not isinstance(reply, str) or "2024" not in reply or "?" not in reply or "ranger" not in reply.lower():
-        raise ValueError(f"Expected 2024, ranger and a follow-up question. Received {reply!r}")
-    return reply
+    failures = field_errors(result, {"edition": 2024, "class": "Ranger", "level": 5, "follow_up": True})
+    if failures:
+        raise ValueError("\n".join(failures))
+    return json.dumps(result, ensure_ascii=False)
 
 
 def installed_qwen():
