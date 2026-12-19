@@ -8,7 +8,7 @@ def guard(event, args):
     if event == "socket.connect":
         raise RuntimeError("Unit tests cannot open network connections")
     if event in {"subprocess.Popen", "os.exec", "os.posix_spawn"}:
-        if Path(args[0]).name in {"codex", "ollama", "llama-cli", "llama-completion", "llama-server"}:
+        if Path(args[0]).name in {"claude", "codex", "ollama", "llama-cli", "llama-completion", "llama-server"}:
             raise RuntimeError("Unit tests cannot launch model clients")
 
 
