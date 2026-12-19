@@ -1,0 +1,21 @@
+{
+  "ability_score_history": {
+    "base_scores": [8, 15, 13, 12, 10, 15],
+    "increases": [
+      {
+        "ability": "charisma",
+        "amount": 2,
+        "source": "Charlatan background",
+        "reference": "Barbra Bard Character Notes, Final ability scores",
+        "level": 1
+      },
+      {
+        "ability": "dexterity",
+        "amount": 1,
+        "source": "Charlatan background",
+        "reference": "Barbra Bard Character Notes, Final ability scores",
+        "level": 1
+      }
+    ]
+  }
+}

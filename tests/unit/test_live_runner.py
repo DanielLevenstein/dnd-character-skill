@@ -2,6 +2,7 @@
 from contextlib import redirect_stdout, redirect_stderr
 from io import StringIO
 import json
+import subprocess
 import sys
 import unittest
 from unittest.mock import patch
@@ -26,11 +27,52 @@ class LiveRunnerTests(unittest.TestCase):
             return {"done": True, "message": {"content": json.dumps(answer)}}
 
         output = StringIO()
-        with patch.object(sys, "argv", ["run_question_generation.py", "--creation", *args]), \
+        with patch.object(sys, "argv", ["run_question_generation.py", "--ollama", "--creation", *args]), \
                 patch.object(run_question_generation.probe, "ask_ollama", side_effect=fake), \
                 redirect_stdout(output), redirect_stderr(output):
             status = run_question_generation.main()
         return status, output.getvalue()
+
+    def test_default_qwen_uses_installed_weights_without_a_server(self):
+        probe = run_question_generation.probe
+        weights = run_question_generation.SKILL / "SKILL.md"
+        replies = [{"done": True, "message": {"content": json.dumps(answer)}} for answer in self.answers]
+        output = StringIO()
+        with (patch.object(sys, "argv", ["runner", "--creation", "--timeout", "77"]),
+              patch.object(probe, "installed_qwen", return_value=weights) as installed,
+              patch.object(probe, "qwen_completion", side_effect=replies) as local,
+              patch.object(probe, "ask_ollama") as server, redirect_stdout(output)):
+            self.assertEqual(run_question_generation.main(), 0)
+        installed.assert_called_once()
+        server.assert_not_called()
+        self.assertEqual(local.call_count, 4)
+        for number, call in enumerate(local.call_args_list, 1):
+            path, body, timeout = call.args
+            self.assertEqual((path, timeout), (weights, 77))
+            self.assertEqual(len(body["messages"]), 2 * number)
+            self.assertIn(f"creation turn {number}:", output.getvalue())
+
+    def test_custom_qwen_timeout_hides_the_command_and_prompt(self):
+        probe = run_question_generation.probe
+        weights = run_question_generation.SKILL / "SKILL.md"
+        error = subprocess.TimeoutExpired(["llama-completion", "private prompt"], 1)
+        output = StringIO()
+        with (patch.object(sys, "argv", ["runner", "--qwen-gguf", str(weights), "--timeout", "1"]),
+              patch.object(probe, "installed_qwen") as installed,
+              patch.object(probe, "qwen_completion", side_effect=error),
+              redirect_stdout(output), redirect_stderr(output)):
+            self.assertEqual(run_question_generation.main(), 2)
+        installed.assert_not_called()
+        self.assertIn("exceeded 1s", output.getvalue())
+        self.assertNotIn("private prompt", output.getvalue())
+
+    def test_missing_weights_do_not_fall_back_to_ollama(self):
+        probe = run_question_generation.probe
+        with (patch.object(sys, "argv", ["runner"]),
+              patch.object(probe, "installed_qwen", side_effect=FileNotFoundError()),
+              patch.object(probe, "ask_ollama") as server, redirect_stderr(StringIO())):
+            self.assertEqual(run_question_generation.main(), 2)
+        server.assert_not_called()
 
     def test_real_history_and_no_expected_data_in_prompts(self):
         status, output = self.simulate("--model", "test-model", "--num-ctx", "8192")
@@ -43,8 +85,11 @@ class LiveRunnerTests(unittest.TestCase):
             self.assertEqual(len(messages), 2 + 2 * index)
             self.assertEqual(messages[-1], {"role": "user", "content": self.turns[index]["player"]})
             self.assertNotIn('"expected"', json.dumps(messages))
+            prompt = messages[0]["content"]
+            self.assertEqual(prompt.count("## Stage "), 1)
+            self.assertIn(f"## Stage {self.turns[index]['stage']} ", prompt)
             if index:
-                self.assertEqual(messages[:-2], self.requests[index - 1]["messages"])
+                self.assertEqual(messages[1:-2], self.requests[index - 1]["messages"][1:])
                 self.assertEqual(messages[-2], {"role": "assistant", "content": json.dumps(self.answers[index - 1])})
 
     def test_failed_turn_cannot_be_repaired_by_injecting_answer_key(self):
@@ -85,7 +130,7 @@ class LiveRunnerTests(unittest.TestCase):
 
     def test_unreachable_ollama_blocks_live_suite(self):
         with patch.object(run_question_generation.probe, "ask_ollama", side_effect=ConnectionRefusedError()), \
-                patch.object(sys, "argv", ["run_question_generation.py"]), redirect_stdout(StringIO()), redirect_stderr(StringIO()):
+                patch.object(sys, "argv", ["run_question_generation.py", "--ollama"]), redirect_stdout(StringIO()), redirect_stderr(StringIO()):
             self.assertEqual(run_question_generation.main(), 2)
 
     def test_unit_guard_blocks_network_and_model_launches(self):

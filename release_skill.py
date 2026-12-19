@@ -23,10 +23,10 @@ TEMPLATES = SKILL / 'assets/templates'
 def package_skill(destination: Path) -> None:
     resources = sorted(
         path
-        for folder in ("assets/examples", "assets/templates", "references", "scripts")
-        for path in (SKILL / folder).iterdir()
+        for folder in ("assets/templates", "references", "scripts")
+        for path in (SKILL / folder).rglob("*")
         if path.is_file()
-        and not path.name.startswith((".", "~$"))
+        and not any(part.startswith((".", "~$")) for part in path.relative_to(SKILL).parts)
         and path.suffix in {".md", ".json", ".pdf", ".docx", ".py"}
     )
     with ZipFile(destination, "w", compression=ZIP_DEFLATED) as archive:

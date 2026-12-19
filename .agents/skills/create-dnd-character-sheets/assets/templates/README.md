@@ -1,12 +1,12 @@
 # Templates
 
-All template files in this folder and what each one is for. The repository release places them in `dist/templates/`. Every version ships in the skill ZIP; for populated sheets, the skill uses the latest unless the player asks for an older one.
+The skill ZIP includes the full inventory. The Distribution column identifies standalone downloads built from these sources.
 
 | Template                   | Source file                                | Used for                                                                | Distribution                                            |
 |----------------------------|--------------------------------------------|-------------------------------------------------------------------------|---------------------------------------------------------|
 | Classic Default Sheet      | `dnd-5e-2014-character-sheet-fillable.pdf` | Base sheet for every Classic layout                                     | `Classic-Default-Sheet.pdf`                             |
 | Modern Default Sheet       | `dnd-5e-2024-character-sheet-fillable.pdf` | Base sheet for every Modern layout                                      | `Modern-Default-Sheet.pdf`                              |
-| Christmas Sheet | `Character Template Christmas v1.pdf` | Standalone three-page holiday sheet | `Holiday-Christmas-Sheet.pdf` |
+| Christmas Sheet | `Character Template Christmas v1.pdf` | Standalone three-page holiday sheet | Manual copy only |
 | Fancy appendix v4          | `Character Template Fancy.v4.pdf`          | Fancy exports                                                           | `Classic-Fancy-Sheet.pdf`, `Modern-Fancy-Sheet.pdf`     |
 | Fancy appendix v2          | `Character Template Fancy.v2.pdf`          | Old version, on request only                                            | None                                                    |
 | Dynamic appendix v2        | `Appendix Template Dynamic v2.pdf`         | Dynamic exports (flowing spell levels)                                  | None                                                    |
@@ -21,60 +21,8 @@ All template files in this folder and what each one is for. The repository relea
 | Character Notes (Word) v0  | `Character Notes Template v0.docx`         | Original character notes template, on request only                      | None                                                    |
 | Character Notes (Markdown) | `Character Notes Template.md`              | Blank skeleton the model fills for running notes                        | None                                                    |
 | Character Notes (JSON)     | `Character Notes Template.json`      | Keys for the sheet data kept in model context        | None                                                    |
-| Question template          | `question_template.md`                     | Wording for the player question stages                                  | None                                                    |
 
-## Template versions the model uses
-
-The model uses the latest version of each template unless the player asks for an older one, so this table names templates without version numbers.
-
-| Layout                           | Base sheet                                 | Appendix or notes template                                                            |
-|----------------------------------|--------------------------------------------|---------------------------------------------------------------------------------------|
-| Default Classic                  | `dnd-5e-2014-character-sheet-fillable.pdf` | None                                                                                  |
-| Default Modern                   | `dnd-5e-2024-character-sheet-fillable.pdf` | None                                                                                  |
-| Default Christmas | `Character Template Christmas v1.pdf` | None |
-| Fancy Classic / Fancy Modern     | 2014 / 2024 fillable                       | `Character Template Fancy` (latest)                                                   |
-| Dynamic Classic / Dynamic Modern | 2014 / 2024 fillable                       | `Appendix Template Dynamic` (latest)                                                  |
-| Extended PDF                     | 2014 / 2024 fillable                       | `Appendix Template Extended v2.docx` with `Appendix Template Extended.pdf` for formatting |
-| Extended Word                    | None                                       | `Character Notes Template` .docx (latest) and `Appendix Template Extended v2.docx` |
-| Custom Word                      | `Character Notes Template` .docx (latest)  | Player template or `Appendix Template Extended v2.docx`.                                                          |
-| Custom PDF                       | Player-supplied PDF                        | None                                                                                  |
-| Every layout (running notes)     | None                                       | `Character Notes Template.md` and `Character Notes Template.json`               |
-
-## Template versions for blank character sheets
-
-If Python can import `pymupdf`, run the [blank sheet generator](../../scripts/generate_blank_sheets.py) from the skill folder containing `SKILL.md`. Replace `WORKING_FOLDER/output/templates/STAGING` with the writable folder for the downloads.
-
-```sh
-python3 scripts/generate_blank_sheets.py --output-dir "WORKING_FOLDER/output/templates/STAGING"
-```
-
-Deliver the requested files from that folder. If Python or PyMuPDF is unavailable, use the [manual assembly steps](#assemble-a-blank-sheet-without-the-script) below.
-
-The version constants at the top of [generate_blank_sheets.py](../../scripts/generate_blank_sheets.py) select the blank templates.
-The `--template` option overrides Fancy for one run. These settings apply only to blank downloads.
-
-Dynamic v1 reserves a full page for each included spell level so players have room to write.
-The Word downloads use Character Notes v3 and Extended appendix v2.
-
-| Blank download                  | Start with                                 | Append after the base              |
-|---------------------------------|--------------------------------------------|------------------------------------|
-| `Classic-Default-Sheet.pdf`     | `dnd-5e-2014-character-sheet-fillable.pdf` | None                               |
-| `Modern-Default-Sheet.pdf`      | `dnd-5e-2024-character-sheet-fillable.pdf` | None                               |
-| `Holiday-Christmas-Sheet.pdf` | `Character Template Christmas v1.pdf` | None |
-| `Classic-Fancy-Sheet.pdf`       | `dnd-5e-2014-character-sheet-fillable.pdf` | `Character Template Fancy.v4.pdf`  |
-| `Modern-Fancy-Sheet.pdf`        | `dnd-5e-2024-character-sheet-fillable.pdf` | `Character Template Fancy.v4.pdf`  |
-| `Classic-Dynamic-Sheet.pdf`     | `dnd-5e-2014-character-sheet-fillable.pdf` | `Appendix Template Dynamic v1.pdf` |
-| `Modern-Dynamic-Sheet.pdf`      | `dnd-5e-2024-character-sheet-fillable.pdf` | `Appendix Template Dynamic v1.pdf` |
-| `Extended-Character-Notes.docx` | `Character Notes Template v3.docx`         | None                               |
-| `Extended-Character-Abilities.docx` | `Appendix Template Extended v2.docx` | None |
-
-### Assemble a blank sheet without the script
-
-1. Copy the source in the middle column to your output folder using the download filename. For Default PDFs, Christmas and both Word documents, that copy is the finished file.
-2. For Fancy and Dynamic, open the copied base in a PDF editor that preserves interactive form fields when inserting pages. Append every page of the listed appendix in order. Keep the background, abilities, spell and Full Backstory pages even when empty.
-3. For Dynamic, set each appendix field whose name ends in `_Base` to `Classic base layout` or `Modern base layout` to match the selected base. Center the subtitle and leave its field editable.
-4. Continue the appendix’s printed footer numbers from the last base page. Preserve the template’s artwork, labels and field defaults, and leave character entries blank.
-5. Save and reopen the PDF. Check that the page count equals the base and appendix counts combined and that the final page has the full-width Full Backstory field. In a disposable copy, type in a base field and an appendix field, then save and reopen it to verify that both entries remain visible and editable. Deliver the blank copy.
+See [layout selection](../../references/export/core.md#template-selection) and [blank assembly](../../references/export/blank-sheets.md).
 
 # Appendix Templates
 
@@ -82,27 +30,6 @@ The Word downloads use Character Notes v3 and Extended appendix v2.
 
 Preserve the supplied template’s typography. When generating content without template typography, use Cambria Regular for body text and Cambria Bold for headings. The player can override the default by requesting a different font or specifying one in their custom template. Apply the chosen font consistently to generated text and verify that the text still fits. Embed the font in generated PDF text when available and permitted. If it is unavailable or cannot be embedded, use a readable fallback available for both formats and tell the player which font was used. Preserve fixed labels and artwork in existing PDF templates. For fillable fields that cannot use the chosen font, preserve the template’s supported font and verify that the values render correctly.
 
-## Main Character Sheet Instructions
-Generate a concise summary of Full Backstory in the Backstory section of the main character sheet. 
-If the current backstory is short enough to fit on the main character sheet include it all. 
-
-## Shared appendix instructions
-
-Use these instructions for the editable Character Abilities Word appendix and every PDF layout. Edit the appendix content in the Character Abilities Word document.
-
-Omit the character’s general stat block from the appendix. Within each section, include a stat bonus only when a feature in that section directly grants it. List the bonus with the feature that grants it.
-
-Full Backstory is optional. Include it once at the end when the player provides it, including through existing notes. Otherwise, omit its heading and field from the generated appendix.
-Keep the Full Backstory separate from Background Features.
-
-
-## Detailed spells
-
-Include a table-ready entry for every spell listed on the sheet, including cantrips. Verify each entry against the approved source for the character’s rule edition. In Character Notes Markdown, give each spell an explicit `Spell level: Cantrip` or `Spell level: <1-9>` line immediately below its heading; never infer a level from a group heading or spell text. Include the complete spell rules text, including all description paragraphs, lists, tables, higher-level effects, and cantrip scaling. Keep headings and spell metadata with their entries. Add the verified entries to the Character Abilities Word source before rendering the PDF. If an approved source is unavailable, identify the spell and ask the player for the rules text or source.
-
-Include printed level, casting time (one of the fixed values in SKILL.md's Detailed spells section) with any trigger on its own `Trigger:` line, range, valid targets or area, components and any cost or consumption, and duration including concentration. Preserve attacks and saves, success and failure outcomes, damage or healing, conditions, repeat triggers, follow-up actions, and ending or escape rules as applicable. Include ritual availability and preparation or granting-feature restrictions when relevant.
-
-Show the character’s current damage dice, attack bonus or save DC where used, and the effects of any higher slots they can use for that spell. Keep the source’s future-level scaling text. Keep every currently usable choice and its consequences. Use a continuation page when the mechanics need more room. See the [sample spell sections](../examples/README.md) for the expected level of detail.
 
 ## Earlier Character Notes templates
 
@@ -112,11 +39,8 @@ Use v0, v1 or v2 only when requested.
 
 Use this editable Word layout when the player wants character notes in place of a base PDF.
 
-## `Appendix Template Extended v2.docx`
 
-For new Character Abilities documents, fill a copy of v2. Follow the [Word template guidance](../../references/file-management.md#word-templates) to replace the example text while keeping its formatting. Repeat the spell name heading, six-column table and Granted By line for each spell. Keep the column labels and fill the data row with level, spell name, casting time, distance, duration and notes (components and ritual availability). Replace the source placeholder with the granting class or feature. Include the full spell description below the table.
-
-Use the cantrip block for cantrips. Repeat the level heading for each prepared spell level, then reuse the leveled block under Unprepared Spells when needed. Omit empty groups and unused examples. Keep each spell heading with its table.
+See [Word spell tables](../../references/layouts/word.md#spells).
 
 ## `Appendix Template Extended.pdf`
 
@@ -134,7 +58,7 @@ Previous fillable version, available on request. It has the same page roles and 
 
 ## `Appendix Template Dynamic v1.pdf`
 
-Page 1 is the Character Abilities page in Fancy's arrangement: Racial Abilities above Background on the left, Class Abilities on the right, and Feats & Magic Items across the bottom, each a fillable box. It is a standalone fillable template, like Fancy v4. Pages: 1 Character Abilities; 2 to 5 the Cantrips, Level 1, Level 2, and Level 3 spell pages; 6 Backstory and Sources (Full Backstory box, then Sources). One set of spell pages serves both bases; a subtitle field names the base. The blank template has no sample text. Each spell page has a heading field ("DETAILED SPELLS - LEVEL N"), Spellcasting Ability, Spell Save DC and Spell Attack Bonus fields, a level title field, Slots Total and Slots Expended on leveled pages, and one Spells field for the level's text. The blank template has no per-spell fields because no spells are defined yet; `layout_appendix.py` creates a bold name field and a description field for each spell when it fills a character's pages. Levels above 3 use a copy of the Level 3 page with their own titles. Render populated, content-sized spell pages with the [Dynamic spell workflow](../../references/dynamic-spells.md). Match the sheet number to its [notes snapshot](../../references/file-versioning.md).
+Page 1 is the Character Abilities page in Fancy's arrangement: Racial Abilities above Background on the left, Class Abilities on the right, and Feats & Magic Items across the bottom, each a fillable box. It is a standalone fillable template, like Fancy v4. Pages: 1 Character Abilities; 2 to 5 the Cantrips, Level 1, Level 2, and Level 3 spell pages; 6 Backstory and Sources (Full Backstory box, then Sources). One set of spell pages serves both bases; a subtitle field names the base. The blank template has no sample text. Each spell page has a heading field ("DETAILED SPELLS - LEVEL N"), Spellcasting Ability, Spell Save DC and Spell Attack Bonus fields, a level title field, Slots Total and Slots Expended on leveled pages, and one Spells field for the level's text. The blank template has no per-spell fields because no spells are defined yet; `layout_appendix.py` creates a bold name field and a description field for each spell when it fills a character's pages. Levels above 3 use a copy of the Level 3 page with their own titles. Render populated, content-sized spell pages with the [Dynamic spell workflow](../../references/layouts/dynamic.md#spells). Match the sheet number to its [notes snapshot](../../references/file-versioning.md).
 
 Put Racial Abilities and Background in the left column and Class and Subclass features in the right column, with Feats & Magic Items at full width below both. Use the Letter-size PDF as a visual reference. If the export includes a running character name, render it once per page.
 

@@ -155,10 +155,11 @@ Install dependencies with `python3 -m pip install -r requirements.txt` and run t
 | `./run_performance_tests.sh` | Time four verified PDF exports and write a JSON report | No |
 | `./run_performance_tests.sh --updates` | Measure character data processing and score updates | No |
 | `./run_performance_tests.sh --codex` | Run four isolated character-update scenarios with the configured Codex account | Codex CLI |
+| `./run_performance_tests.sh --qwen creation` | Time and score the four-turn interview | Local Qwen via llama.cpp on CPU |
 | `./run_performance_tests.sh --questions creation` | Measure individual turns of the scored conversation | Local Ollama |
 | `./run_e2e_tests.sh` | Test uploads, PDF edits and versioning with the scripts from a fresh ZIP | No |
 | `./run_e2e_tests.sh --live` | Install a fresh skill ZIP and follow Bob’s download, edits and restart | Codex CLI with local Ollama |
-| `./run_live_model_tests.sh` | Four-turn creation, Saint Nicolas inference and context probe | Local Ollama |
+| `./run_live_model_tests.sh` | Four-turn creation, Saint Nicolas inference and context probe | Qwen 2.5 7B via llama.cpp, or local Ollama |
 | `python3 tests/skill_probe.py --chat` | Manual interview | Local llama.cpp |
 
 Use `./run_unit_tests.sh -v` to list individual results or `-k LiveRunnerTests` to check the scorer with simulated replies. The unit runner blocks Python socket connections and direct Codex, Ollama and llama.cpp launches in the test process.
@@ -194,17 +195,31 @@ For character updates, run `./run_performance_tests.sh --updates`. The five loca
 
 Codex runs are opt-in and consume account usage. Run `./run_performance_tests.sh --codex baseline` for a no-tool response, or select `fresh`, `json_only` or `full_skill`. Run `./run_performance_tests.sh --codex --repeat 3` for three rounds of all four cases in rotating order. Each query gets a separate working copy. The runner stops on the first failed case and keeps prompts, event logs, stderr and working files beside the JSON report. Tool calls can overlap, so summed tool times cannot be subtracted from total time to isolate model latency. Codex uses its configured model. The `--model` flag applies to Ollama.
 
+For server-free model measurements, use `./run_performance_tests.sh --qwen creation`. Select `--qwen saint-nicolas` for the calculation case or `--qwen probe` for the context check. A bare `--qwen` runs all three. These tests use the same installed weights, interview sections, scoring and conversation history as the live tests. Set `--qwen-gguf PATH` to use a local Qwen GGUF instead. Use the same weights, hardware, context and sampling conditions across runs.
+
+The runner saves each scored turn under `output/test/performance/`. Run `./generate_performance_report.sh` after the benchmark and choose Local Qwen in the suite selector. The Model turns table shows prompt processing, generation, wall time and any incorrect fields, including turns in failed cases. Each turn starts a new process. Prompt tokens include the conversation so far. The generation count uses llama.cpp evaluation steps. Its load timer can overlap prompt evaluation, so the chart does not add it to the total. Missing counters appear as dashes. Only passing cases can establish timing baselines.
+
 For Ollama tests, use `--questions creation`, `--questions saint-nicolas` or `--questions probe`. Each case runs once by default. The report sums request times for each conversation and records elapsed seconds per turn, plus Ollama load time, prompt processing time, generation time and token counts when available. Scoring failures retain any available timings for diagnosis. Failed runs cannot serve as baselines.
 
 The runner prints the path of each JSON report under `output/test/performance/`. To compare a later run, use the earlier report as `--baseline PATH`. Add `--max-regression-percent 20` to fail when a median increases by more than 20 percent. This example threshold is optional. Compare on the same machine with matching inputs, model, context and warm-up conditions.
 
+### Compare performance across runs
+
+Run `./generate_performance_report.sh` to build `output/test/performance/report.html` from all saved JSON reports in that directory. Open it in a browser. The page works offline and does not start any benchmarks. Regenerate it after collecting new runs. Use `--input-dir PATH` or `--output FILE.html` for another location.
+
+Select a suite and settings, then a run and an earlier baseline. The default compares each case with its first earlier passing result. The previous column uses the most recent earlier pass. Positive changes mean slower runs. Failed and pending cases stay in history and cannot serve as baselines. A regression has a measured duration but cannot serve as a passing baseline. With just one run, the report displays trial ranges and leaves the comparison columns blank.
+
 ### Question generation and player choices
 
-Start Ollama with a locally installed model. The default is `qwen2.5:7b`. Run only the multi-turn test with `./run_live_model_tests.sh --creation`. Use `--case` repeatedly to combine cases, or omit selectors for the full suite. Set `--model`, `--num-ctx`, `--timeout` or a loopback `--ollama-url` to change the defaults. The runner also reads `OLLAMA_MODEL` and `OLLAMA_URL`.
+Run `./run_live_model_tests.sh --creation` for the four-turn interview. Omit selectors for all three cases or repeat `--case` to combine them. By default the runner uses llama.cpp’s `llama-completion` on CPU and reads the installed Qwen 2.5 7B weights from the Ollama model directory. No server or model download is required. Set `OLLAMA_MODELS` for a nonstandard model directory or use `--qwen-gguf PATH` for a local Qwen2.5 Instruct GGUF.
 
-The [creation scenario](tests/fixtures/creation.json) sends the complete skill and question template. Each new turn includes the model's actual previous replies. The scorer checks corrections to level, name and background, carries forward confirmed choices, and checks that the weapon stays open, becomes confirmed and is later withdrawn. It checks the question topic in `next_question` and validates any scores supplied in `standard_array`. The expected state and scoring rules stay out of the conversation. Review the printed replies for tone and quality.
+Each turn starts a fresh process with the conversation history and prints elapsed time including model startup. CPU turns can take several minutes. Use `--num-ctx` and `--timeout` to adjust the 16,384-token context and 600-second per-turn timeout.
 
-A full pass requires six live responses across three cases. Exit code 1 means a case failed. Exit code 2 indicates a blocked connection or invalid arguments. All three cases score JSON fields only. The printed `reply` is for human review. It does not execute model tool calls or export sheets.
+Use `--ollama` to select the server. Supplying `--model` or `--ollama-url` also selects Ollama. Only this mode reads `OLLAMA_MODEL` and `OLLAMA_URL`. The endpoint must be local. The separate performance and live agent runners retain their own settings.
+
+The [creation scenario](tests/fixtures/creation.json) sends `SKILL.md` and only the relevant section of the [interview guide](.agents/skills/create-dnd-character-sheets/references/character-interview.md). Each new turn includes the model's actual previous replies. The scorer checks corrections to level, name and background, carries forward confirmed choices, and checks that the weapon stays open, becomes confirmed and is later withdrawn. It checks the question topic in `next_question` and validates any scores supplied in `standard_array`. The expected state and scoring rules stay out of the conversation. Review the printed replies for tone and quality.
+
+A full pass requires six live responses across three cases. Exit code 1 means a case failed. Exit code 2 indicates a missing model, unavailable runner, timeout, blocked connection or invalid arguments. All three cases score JSON fields only. The printed `reply` is for human review. It does not execute model tool calls or export sheets.
 
 ### Offline release check
 
@@ -231,17 +246,17 @@ Run `python3 tests/skill_probe.py --chat` from the repository root with llama.cp
 
 Try “Make me a level 5 ranger” and then “Actually, make that level 3. I want to protect my party.” Watch which choices it remembers and which it reopens. Type `/exit` to quit.
 
-Chat loads the complete `SKILL.md` and question template into one llama.cpp conversation. The default context is 16384 tokens. Use `--num-ctx 32768` for longer sessions if memory allows. Automatic context shifting is disabled to protect the initial instructions. This mode tests dialogue only. It cannot open other references, perform rules lookups, run the calculator, save character notes or export a PDF.
+Chat loads the complete `SKILL.md` and interview guide into one llama.cpp conversation. The default context is 16384 tokens. Use `--num-ctx 32768` for longer sessions if memory allows. Automatic context shifting is disabled to protect the initial instructions. This mode tests dialogue only. It cannot open other references, perform rules lookups, run the calculator, save character notes or export a PDF.
 
 ### Saint Nicolas inference test
 
-Run `python3 tests/skill_probe.py --saint-nicolas --qwen-gguf` for a server-free CPU run, or `./run_live_model_tests.sh --saint-nicolas` for local Ollama. The model receives the full `SKILL.md`, a scripted exchange and a response format. Only the scorer reads the expected answers in [saint-nicolas.json](tests/fixtures/saint-nicolas.json).
+Run `./run_live_model_tests.sh --saint-nicolas` for a server-free CPU run or add `--ollama` to use the local server. The model receives the full `SKILL.md`, a scripted exchange and a response format. Only the scorer reads the expected answers in [saint-nicolas.json](tests/fixtures/saint-nicolas.json).
 
 The player accepts a suggested subclass, corrects the level from 5 to 10 and leaves a weapon undecided. The scorer checks the final decisions, default edition, unarmored AC, proficiency bonus, remaining Focus Points, export deferral and the `follow_up` flag. Review the printed reply for question quality. This tests one inferred response to a fixed history. It does not build a PDF. A missing model, malformed response or wrong result fails the command. Run this separately from the model-free release check.
 
 ### Local model check
 
-Run `./run_live_model_tests.sh --probe` with Ollama running and Qwen 2.5 7B installed. To run on CPU without a server, use `python3 tests/skill_probe.py --qwen-gguf` with llama.cpp installed. It reads the local Ollama copy of qwen2.5:7b. You can also supply a Qwen2.5 Instruct GGUF path after the flag.
+Run `./run_live_model_tests.sh --probe` for a single Qwen response. Add `--ollama` to test the local server.
 
 The probe sends all of `SKILL.md` with random codes at both ends and a level 5 ranger request. It checks both codes and the JSON fields `edition`, `class`, `level` and `follow_up`. Inspect the printed answer for quality. A failure can reflect instruction following or truncation. Adjust `--num-ctx` (default 16384) to compare. This single turn excludes linked references, tool calls and prior conversation.
 
@@ -275,7 +290,7 @@ Numbered PDFs go under `output/test/character_sheets/v1/`. Failed renders are re
 
 Run `python3 tests/fixture_questions.py` to generate preset Stage 5 questions in `output/test/character_notes/v0/`. It reviews the latest matching v0 sheet or creates a preview if none exists. Add `--live` to test Ollama wording when fields require questions.
 
-For direct base filling, start from the blank [character notes template](.agents/skills/create-dnd-character-sheets/assets/templates/Character%20Notes%20Template.md) (the field order of the Word Extended template) and follow the [character notes rules](.agents/skills/create-dnd-character-sheets/references/character-notes.md), which also fix the [JSON companion](.agents/skills/create-dnd-character-sheets/assets/templates/Character%20Notes%20Template.json) keys. Use [private temp files](.agents/skills/create-dnd-character-sheets/references/file-management.md#sheet-tools) for command-line tools. The notes themselves are never checked by code. Run `python3 .agents/skills/create-dnd-character-sheets/scripts/fill_base_sheet.py --help` for export options.
+For direct base filling, start from the blank [character notes template](.agents/skills/create-dnd-character-sheets/assets/templates/Character%20Notes%20Template.md) (the field order of the Word Extended template) and follow the [character notes rules](.agents/skills/create-dnd-character-sheets/references/record/character-notes.md), which also fix the [JSON companion](.agents/skills/create-dnd-character-sheets/assets/templates/Character%20Notes%20Template.json) keys. Use [private temp files](.agents/skills/create-dnd-character-sheets/references/file-management.md#sheet-tools) for command-line tools. The notes themselves are never checked by code. Run `python3 .agents/skills/create-dnd-character-sheets/scripts/fill_base_sheet.py --help` for export options.
 
 ## What we learned from the character update experiment
 

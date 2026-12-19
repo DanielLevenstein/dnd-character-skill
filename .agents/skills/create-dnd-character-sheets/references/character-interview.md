@@ -14,7 +14,7 @@ Start with the player's request, existing sheet, and campaign notes. Ask only th
 - Which species and background fit the concept?
 - For a new character or a requested ability-score rebuild, how do you want to assign the agreed rolls, array, or point-buy scores? For an imported character, carry forward confirmed final scores and ask for their breakdown only when the requested change or audit depends on it.
 
-Apply the skill’s [default sources](../../SKILL.md#references). Ask about additional source permissions only when they affect a choice and the campaign’s approval is unclear. Resolve campaign prerequisites and the class and level before asking about dependent choices.
+Apply the skill’s [default sources](../SKILL.md#references). Ask about additional source permissions only when they affect a choice and the campaign’s approval is unclear. Resolve campaign prerequisites and the class and level before asking about dependent choices.
 
 ## Stage 2 Spells and character abilities
 
@@ -40,9 +40,9 @@ If the player wants to develop a backstory, build on their confirmed background.
 - For weapons with different one- and two-handed damage, list both confirmed modes as separate attacks when useful. If space or the equipped grip is unclear, ask: “Do you use the [weapon] one-handed, two-handed, or should I list both?”
 - Check that every weapon with a chosen Weapon Mastery is owned or affordable. If not, say so and offer to adjust the gear or the mastery.
 
-- Which format do you want for the sheet? Show the skill's template selection table and explain briefly what each layout adds. Use Default Modern if the player has no preference. For a custom PDF, ask the player to upload the template.
+- Which format do you want for the sheet? Show the [template selection table](export/core.md#template-selection) and explain briefly what each layout adds. Use Default Modern if the player has no preference. For a custom PDF, ask the player to upload the template.
 
-Record confirmed answers in the running notes: update every section the answers affect, not only Questions and Answers. Then render and check the first draft. Follow the [file rules](../../references/file-versioning.md) to share it.
+Record confirmed answers in the running notes: update every section the answers affect, not only Questions and Answers. Then render and check the first draft. Follow the [file rules](file-versioning.md) to share it.
 
 ## Stage 5 Review the first draft
 

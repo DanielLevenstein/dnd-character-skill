@@ -47,7 +47,7 @@ class UploadTests(unittest.TestCase):
 
     def test_workflows_agree(self):
         for path in ["SKILL.md", "references/file-management.md", "references/chat-workflow.md",
-                     "references/sheet-export.md"]:
+                     "references/export/core.md"]:
             instructions = (SKILL / path).read_text()
             self.assertIn("input/uploads/", instructions)
             self.assertNotIn("output/character_notes/sources/", instructions)

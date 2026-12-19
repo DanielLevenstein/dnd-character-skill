@@ -1,0 +1,221 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Performance comparisons · Character sheets</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f4f6f8;color:#152e3a;font:14px/1.5 system-ui,sans-serif;font-variant-numeric:tabular-nums}
+main,header>div{max-width:1280px;margin:auto;padding:26px 4%}header{background:#122f3b;color:white}
+h1,h2,p{margin:0}h1{font-size:clamp(26px,4vw,38px);letter-spacing:-1px}h2{font-size:19px;letter-spacing:-.35px}
+header small{color:#8ee1cc;letter-spacing:2px;font-weight:700}header p{color:#c7d9dd}
+.controls{display:grid;grid-template-columns:1fr 1fr 1fr;gap:18px;margin-bottom:20px}
+label,th{font-size:12px;font-weight:650;color:#486171}select{display:block;width:100%;margin-top:6px;font:14px system-ui;color:#152e3a;background:white;border:1px solid #c8d4da;border-radius:7px;padding:10px}
+section,details{background:white;border:1px solid #dce4e8;border-radius:12px;margin-bottom:20px;overflow:hidden}
+.intro,summary{padding:18px 20px}summary{cursor:pointer;font-weight:650}p{color:#526b79;margin-top:4px}
+.scroll{overflow:auto}table{border-collapse:collapse;width:100%;white-space:nowrap;text-align:right}
+td,th{padding:13px 15px;border-top:1px solid #e6ecef}th{background:#f7fafb}td:first-child,th:first-child{text-align:left;padding-left:20px;position:sticky;left:0;background:white;z-index:1}
+td:first-child{font-weight:600}td small{display:block;color:#657985;font-weight:400}
+td:nth-child(2){font-weight:650}.fast{color:#00745e}.slow,.failed,.regression,.invalid{color:#ae3e20} .pending{color:#87570c}
+.bar{display:flex;align-items:center;gap:12px;justify-content:flex-end}.track{background:#e7f0f1;border-radius:4px;height:9px;width:105px}
+.track i{display:block;height:100%;background:#138377;border-radius:4px}.figure{min-width:74px}
+svg{display:block;margin-left:auto}#notice{background:#e8f3f3;color:#235958;padding:12px 18px;margin-bottom:18px;border-radius:7px}
+#notes p{overflow-wrap:anywhere}#notes{padding:0 20px 15px} [hidden]{display:none!important}
+@media(max-width:760px){.controls{grid-template-columns:1fr;gap:10px}td,th{padding:12px 10px}main{padding:16px 3%}}
+@media print{.scroll{overflow:visible}body{font-size:10px}.track{display:none}td,th{padding:5px}}
+</style>
+<header><div><small>CHARACTER SHEETS &nbsp; / &nbsp; TEST HISTORY</small>
+<h1>Performance comparison</h1><p id="summary"></p></div></header>
+<main>
+<div class="controls" id="filters">
+<label>Suite and settings<select id="suite"></select></label>
+<label>Run to inspect<select id="target"></select></label>
+<label>Baseline<select id="baseline"></select></label>
+</div>
+<div id="notice" hidden></div>
+<div id="content">
+<section><div class="intro"><h2>Median time by case</h2><p id="caption"></p></div>
+<div class="scroll"><table id="comparison"></table></div></section>
+<section id="turnSection" hidden><div class="intro"><h2>Model turns</h2>
+<p>All runs for these settings, newest first. The bars share one time scale. Failed turns remain visible here but failed cases cannot set a baseline.</p>
+<p><b class="fast">■ Prompt</b> &nbsp; <b style="color:#5267b8">■ Generation</b> &nbsp; ■ Other time includes startup. A dash means the runner did not report a counter.</p>
+</div><div class="scroll"><table id="turns"></table></div></section>
+<section><div class="intro"><h2>Run history</h2><p>Newest first · Times in UTC · Each cell shows the median of complete trials. A dash means the case was absent.</p></div>
+<div class="scroll"><table id="history"></table></div></section>
+</div>
+<details id="issues" hidden open><summary id="issueTitle"></summary><div id="notes"></div></details>
+</main>
+<script>
+"use strict";
+const data=/*REPORT_DATA*/;
+const el=id=>document.getElementById(id);
+const suites={pdf:"PDF exports",updates:"Character updates",questions:"Ollama",qwen:"Local Qwen",codex:"Codex"};
+const date=r=>r.date.slice(0,19).replace("T"," ");
+const label=r=>date(r)+" · "+r.revision.slice(0,8);
+const timed=c=>c && Number.isFinite(c.median);
+function node(parent,tag,text,cls=""){
+  const child=document.createElement(tag);
+  if(text!=null) child.textContent=text;
+  child.className=cls;
+  parent.append(child);
+  return child;
+}
+function table(id,labels){
+  const t=el(id);
+  t.replaceChildren();
+  const head=t.createTHead().insertRow();
+  labels.forEach(text=>node(head,"th",text));
+  return t.createTBody();
+}
+function delta(row,current,ref){
+  if(!timed(current)||ref?.status!=="passed"||!ref.median) return node(row,"td","—");
+  const pct=(current.median/ref.median-1)*100;
+  const cell=node(row,"td",(pct>0?"+":"")+pct.toFixed(1)+"%",pct>0?"slow":pct<0?"fast":"");
+  cell.title="Compared with "+ref.median.toPrecision(5)+" seconds";
+}
+function spark(row,series,format){
+  const cell=node(row,"td");
+  const values=series.filter(timed).map(c=>c.median);
+  if(values.length<2){cell.textContent="—";return}
+  const low=Math.min(...values),span=Math.max(...values)-low;
+  const svg=document.createElementNS("http://www.w3.org/2000/svg","svg");
+  svg.setAttribute("width","110");svg.setAttribute("height","32");
+  cell.append(svg);
+  let prev=null;
+  function draw(tag,attrs){
+    const shape=document.createElementNS(svg.namespaceURI,tag);
+    for(const [key,val] of Object.entries(attrs))shape.setAttribute(key,val);
+    svg.append(shape);
+  }
+  series.forEach((c,i)=>{
+    if(!timed(c)){prev=null;return}
+    const x=4+i*102/(series.length-1),y=span?28-24*(c.median-low)/span:16;
+    if(prev)draw("line",{x1:prev.x,y1:prev.y,x2:x,y2:y,stroke:"#178479","stroke-width":2});
+    draw("circle",{cx:x,cy:y,r:2.7,fill:c.status==="regression"?"#ae3e20":"#105e58"});
+    prev={x,y};
+  });
+  cell.title=series.map(c=>timed(c)?format(c.median):"—").join(" → ");
+}
+function group(){return data.groups[+el("suite").value]}
+function renderTurns(runs,selected){
+  const rows=[];
+  for(const run of runs.slice().reverse()){
+    for(const [name,c] of Object.entries(run.cases)){
+      for(const turn of c.turns||[]) rows.push({run,name,turn});
+    }
+  }
+  el("turnSection").hidden=!rows.length;
+  if(!rows.length)return;
+  const peak=rows.reduce((max,r)=>Math.max(max,r.turn.seconds||0),0);
+  const seconds=n=>Number.isFinite(n)?n.toFixed(2)+" s":"—";
+  const body=table("turns",["Case / trial / turn","Result","Elapsed","Prompt tokens","Prompt","Generated tokens","Generation"]);
+  for(const {run,name,turn} of rows){
+    const row=body.insertRow();
+    const title=node(row,"td",name+" · "+turn.trial+" / "+turn.number);
+    node(title,"small",date(run)+(run===selected?" · selected":""));
+    title.title=run.file;
+    const status=node(row,"td",turn.status,turn.status==="passed"?"fast":"failed");
+    if(turn.error){
+      const reason=node(status,"small",turn.error);
+      reason.style.cssText="max-width:240px;white-space:pre-wrap;overflow-wrap:anywhere";
+    }
+    const bar=node(node(row,"td"),"div",null,"bar");
+    if(peak && Number.isFinite(turn.seconds)){
+      const track=node(bar,"span",null,"track");
+      const prompt=turn.prompt_eval_seconds,gen=turn.eval_seconds;
+      track.style.width=(140*turn.seconds/peak)+"px";
+      const a=100*prompt/turn.seconds,b=a+100*gen/turn.seconds;
+      if(Number.isFinite(b)){
+        track.style.background="linear-gradient(to right,#138377 "+a+"%,#5267b8 "+a+"% "+b+"%,#637783 "+b+"%)";
+      }else track.style.background="#637783";
+    }
+    node(bar,"span",seconds(turn.seconds),"figure");
+    node(row,"td",turn.prompt_eval_tokens??"—");
+    node(row,"td",seconds(turn.prompt_eval_seconds));
+    node(row,"td",turn.eval_tokens??"—");
+    node(row,"td",seconds(turn.eval_seconds));
+  }
+}
+function render(){
+  const notes=[...data.warnings];
+  if(!data.groups.length){
+    el("filters").hidden=el("content").hidden=true;
+    el("notice").hidden=false;
+    el("notice").textContent="No performance reports found. Run run_performance_tests.sh and regenerate this page.";
+  }else{
+    const {runs,settings}=group();
+    const index=+el("target").value,selected=runs[index],baseline=el("baseline").value;
+    renderTurns(runs,selected);
+    const ms=settings.suite==="updates";
+    const format=n=>ms?(1000*n).toFixed(4)+" ms":n.toFixed(3)+" s";
+    const names=[...new Set(runs.flatMap(r=>Object.keys(r.cases)))];
+    const peak=Math.max(0,...Object.values(selected.cases).filter(timed).map(c=>c.median));
+    el("notice").hidden=runs.length>1;
+    el("notice").textContent="One run for these settings. Add another run and regenerate to compare changes.";
+    el("caption").textContent="Lower is faster. Changes use earlier passing results. Trends run oldest to newest through the selected run, scaled by case.";
+    const body=table("comparison",["Case","Selected median","Baseline","vs baseline","vs previous","Trend","Best – worst","Trials"]);
+    names.sort((a,b)=>(selected.cases[b]?.median??-1)-(selected.cases[a]?.median??-1));
+    for(const name of names){
+      const row=body.insertRow(),c=selected.cases[name];
+      const series=runs.slice(0,index+1).map(r=>r.cases[name]);
+      const prior=series.slice(0,-1).filter(v=>v?.status==="passed");
+      const ref=baseline==="first"?prior[0]:runs[+baseline].cases[name];
+      node(row,"td",name);
+      const value=node(row,"td");
+      if(timed(c)){
+        const bar=node(value,"div",null,"bar");
+        const track=node(bar,"span",null,"track");
+        node(track,"i").style.width=(peak?100*c.median/peak:0)+"%";
+        node(bar,"span",format(c.median),"figure");
+        if(c.status==="regression")node(value,"span","regression","regression");
+      }else node(value,"span",c?.status??"—",c?.status);
+      node(row,"td",ref?.status==="passed"?format(ref.median):ref?.status??"—",ref?.status);
+      delta(row,c,ref);delta(row,c,prior.at(-1));spark(row,series,format);
+      node(row,"td",timed(c)?format(c.best)+" – "+format(c.worst):"—");
+      node(row,"td",c?.count??"—");
+    }
+    const history=table("history",["Run / revision",...names]);
+    for(const run of runs.slice().reverse()){
+      const row=history.insertRow(),title=node(row,"td",date(run));
+      node(title,"small",run.revision.slice(0,8)+(run===selected?" · selected":""));
+      title.title=run.file+" · "+run.revision;
+      for(const name of names){
+        const c=run.cases[name];
+        const cell=node(row,"td",timed(c)?format(c.median):c?.status??"—",c?.status);
+        if(c?.status==="regression")node(cell,"div","regression","regression");
+        if(c?.error)notes.push(run.file+" · "+name+" — "+c.error);
+      }
+    }
+  }
+  el("issues").hidden=!notes.length;
+  el("issueTitle").textContent="Diagnostics ("+notes.length+")";
+  el("notes").replaceChildren();
+  notes.forEach(note=>node(el("notes"),"p",note));
+}
+function chooseTarget(){
+  const baseline=el("baseline"),old=baseline.value;
+  baseline.replaceChildren(new Option("First passing run per case","first"));
+  group().runs.slice(0,+el("target").value).forEach((r,i)=>baseline.add(new Option(label(r),i)));
+  if(old && old!=="first" && +old<+el("target").value) baseline.value=old;
+  render();
+}
+function chooseSuite(){
+  const target=el("target");
+  target.replaceChildren();
+  el("baseline").replaceChildren();
+  group().runs.forEach((r,i)=>target.add(new Option(label(r),i)));
+  target.selectedIndex=target.length-1;
+  chooseTarget();
+}
+const count=data.groups.reduce((n,g)=>n+g.runs.length,0);
+el("summary").textContent=count+" saved run"+(count===1?"":"s")+" · "+data.groups.length+" settings group"+(data.groups.length===1?"":"s")+" · All times UTC";
+data.groups.forEach(({settings,runs},i)=>{
+  const {suite,weights,...other}=settings;
+  const name=[suites[suite]||suite,...Object.entries(other).map(([k,v])=>k+" "+v),...(weights? [weights.slice(0,15)]:[])].join(" · ");
+  el("suite").add(new Option(name+" ("+runs.length+")",i));
+});
+el("suite").onchange=chooseSuite;
+el("target").onchange=chooseTarget;
+el("baseline").onchange=render;
+if(data.groups.length)chooseSuite();else render();
+</script>
+</html>

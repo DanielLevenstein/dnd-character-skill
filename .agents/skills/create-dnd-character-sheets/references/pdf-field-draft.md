@@ -2,7 +2,7 @@
 
 After the latest answer, refresh the Character Notes companion with the [JSON calculation step](character-data.md#calculate-after-each-answer). The field draft uses those totals.
 
-Run all commands below in a [private temp folder](file-management.md#sheet-tools) with a copy of the notes and the data from model context. Use full paths to the scripts. Every key is listed in the [character notes rules](character-notes.md#json-companion). Record the ability scores and saves in Strength, Dexterity, Constitution, Intelligence, Wisdom, Charisma order. Use the Classic sheet's Acrobatics-to-Survival order for skill modifiers. The `saves` string lists zero-based indices of proficient saving throws, such as `"02"` for Strength and Constitution. Store each attack as a row with its name, attack bonus or DC, damage, and notes. For spellcasters, record `casting`, `dc`, `attack`, and `slots` in order from first level upward. Use numeric values for numeric stats and leave unconfirmed values blank.
+Run all commands below in a [private temp folder](file-management.md#sheet-tools) with a copy of the notes and the data from model context. Use full paths to the scripts. Every key is listed in the [character notes rules](record/companion-json.md). Record the ability scores and saves in Strength, Dexterity, Constitution, Intelligence, Wisdom, Charisma order. Use the Classic sheet's Acrobatics-to-Survival order for skill modifiers. The `saves` string lists zero-based indices of proficient saving throws, such as `"02"` for Strength and Constitution. Store each attack as a row with its name, attack bonus or DC, damage, and notes. For spellcasters, record `casting`, `dc`, `attack`, and `slots` in order from first level upward. Use numeric values for numeric stats and leave unconfirmed values blank.
 
 1. Build a fresh field map in memory for the chosen layout.
 2. For Classic and Modern, generate the keys and seed confirmed structured values from the skill directory:
@@ -20,7 +20,7 @@ Run all commands below in a [private temp folder](file-management.md#sheet-tools
    ```
 
    Produce the requested appendix if applicable, reopen the initial PDF draft, and verify that the available information is visible and editable. Leave unsupported fields empty.
-5. [Share the draft](file-versioning.md) and apply the [post-render question template](../assets/templates/question_template.md#stage-5-review-the-first-draft). Use the blank report and reopened PDF to distinguish population errors from genuine gaps in the notes. Record the applicable review questions in the running Character Notes under **Questions and Answers**, in the order of importance from Stage 5. Reload the visible sheet and merge player edits into the notes and field data before creating the next JSON/PDF pair.
+5. [Share the draft](file-versioning.md) and apply the [post-render question template](character-interview.md#stage-5-review-the-first-draft). Use the blank report and reopened PDF to distinguish population errors from genuine gaps in the notes. Record the applicable review questions in the running Character Notes under **Questions and Answers**, in the order of importance from Stage 5. Reload the visible sheet and merge player edits into the notes and field data before creating the next JSON/PDF pair.
 
 ## Generate the next Character Notes draft
 

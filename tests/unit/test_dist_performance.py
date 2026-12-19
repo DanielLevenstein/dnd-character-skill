@@ -43,6 +43,9 @@ class DistPerformanceTests(unittest.TestCase):
         self.assertTrue(metrics["offers_suggestions"])
         self.assertTrue(metrics["asked_expected"])
         self.assertFalse(dist.reply_metrics("Done.")["offers_suggestions"])
+        listed = "- **Hunter** is flexible.\n- **Gloom Stalker** ambushes.\n\nWhich of these appeals to you?"
+        self.assertTrue(dist.reply_metrics(listed, "subclass")["asked_expected"])
+        self.assertFalse(dist.reply_metrics("Which weapon do you want?", "subclass")["asked_expected"])
 
     def test_parse_claude_counts_only_skill_reads(self):
         with TemporaryDirectory() as tmp:
@@ -62,6 +65,7 @@ class DistPerformanceTests(unittest.TestCase):
                     {"type": "tool_result", "tool_use_id": "b", "content": "hosts"},
                     {"type": "tool_result", "tool_use_id": "c", "content": [{"type": "text", "text": "xxxxxxxxxx"}]}]}},
                 {"type": "result", "result": "Which class?", "session_id": "s1", "duration_ms": 1200,
+                 "permission_denials": [{"tool_name": "Bash", "tool_input": {"command": "rm -rf x"}}],
                  "num_turns": 2, "total_cost_usd": 0.01, "usage": {"input_tokens": 5, "output_tokens": 7}},
             ]
             result = dist.parse_claude([json.dumps(e) for e in events], workspace)
@@ -69,6 +73,7 @@ class DistPerformanceTests(unittest.TestCase):
         self.assertEqual(result["skill_bytes_read"], 22)
         self.assertEqual(result["reads_outside_workspace"], ["/etc/hosts"])
         self.assertEqual((result["session_id"], result["reply"], result["tool_calls"]), ("s1", "Which class?", 3))
+        self.assertEqual(result["permission_denials"][0]["tool"], "Bash")
 
     def test_workspace_files_skip_installed_skill_and_scripts_are_counted(self):
         with TemporaryDirectory() as tmp:
@@ -84,6 +89,37 @@ class DistPerformanceTests(unittest.TestCase):
                 {"type": "result", "result": "", "session_id": "s"}]
             result = dist.parse_claude([json.dumps(e) for e in events], workspace)
         self.assertEqual(result["scripts_run"], {"dnd_api.py": 1})
+
+    def test_state_checks_read_the_saved_companion(self):
+        companion = {"name": "Robin", "species": "Human", "cls": "Ranger", "sub": "Hunter", "level": 3,
+                     "bg": "Guide", "attacks": [["Longbow", "+5", "1d8+3", ""]]}
+        expected = {"name": "Robin", "species": "Human", "class": "Ranger", "subclass": "Hunter", "level": 3,
+                    "background": "Guide", "weapon": None}
+        self.assertEqual(dist.state_errors(companion, expected),
+                         ["attacks: weapon should be open, saved ['Longbow']"])
+        expected["weapon"] = "Longbow"
+        self.assertEqual(dist.state_errors(companion, expected), [])
+        companion["level"] = 5
+        self.assertEqual(dist.state_errors(companion, expected), ["level: expected 3, saved 5"])
+
+    def test_turn_checks_fail_without_saved_notes_and_on_early_sheets(self):
+        with TemporaryDirectory() as tmp:
+            workspace = Path(tmp)
+            turn = {"ask": "subclass", "expected": {"name": "Rowan"}}
+            result = {"asked_expected": True, "question_text": ["Which subclass?"],
+                      "workspace_files": {"output/character_sheets/Rowan.pdf": 10}}
+            checks = {c["check"]: c["passed"] for c in dist.turn_checks(turn, result, workspace)}
+            self.assertEqual(checks, {"asks about subclass": True, "no sheet before the player asks": False,
+                                      "running notes saved once named": False})
+            (workspace / "output/character_notes/.json").mkdir(parents=True)
+            (workspace / "output/character_notes/Rowan Character Notes.md").write_text("notes")
+            (workspace / "output/character_notes/.json/Rowan Character Notes.json").write_text('{"name": "Rowan"}')
+            result["workspace_files"] = {}
+            checks = {c["check"]: c["passed"] for c in dist.turn_checks(turn, result, workspace)}
+        self.assertTrue(all(checks.values()))
+        run = {"scenario": "creation", "turns": [{"scripts_run": {}, "offers_suggestions": True}]}
+        required = [c for c in dist.run_checks(run) if c["required"]]
+        self.assertEqual([(c["check"], c["passed"]) for c in required], [("calculation step ran", False)])
 
     def test_live_requires_explicit_model(self):
         with patch.object(sys, "stderr"), self.assertRaises(SystemExit):

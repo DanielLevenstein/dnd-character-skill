@@ -80,7 +80,21 @@ def installed_qwen():
     raise ValueError(f"No Qwen model layer in {manifest}")
 
 
-def qwen_completion(path, body, timeout):
+def qwen_timings(log):
+    """Normalize llama.cpp stderr counters to the Ollama response units."""
+    metrics = {}
+    for line in log.splitlines():
+        match = re.search(r"\b(prompt eval|eval|load|total) time\s*=\s*([0-9.]+) ms(?:\s*/\s*(\d+) (?:tokens?|runs?))?", line)
+        if match:
+            phase, ms, count = match.groups()
+            key = phase.replace(" ", "_")
+            metrics[key + "_duration"] = round(float(ms) * 1_000_000)
+            if count:
+                metrics[key + "_count"] = int(count)
+    return metrics
+
+
+def qwen_completion(path, body, timeout, *, measure=False):
     """Run Qwen2.5 ChatML locally with llama.cpp, without a model server."""
     prompt = "".join(f"<|im_start|>{m['role']}\n{m['content']}<|im_end|>\n"
                      for m in body["messages"]) + "<|im_start|>assistant\n"
@@ -91,17 +105,19 @@ def qwen_completion(path, body, timeout):
         "--no-display-prompt", "--no-escape", "--temp", "0", "-c", str(options["num_ctx"]),
         "-n", str(options["num_predict"]), "-j", '{"type":"object"}', "-p", prompt,
     ]
-    result = subprocess.run(command, stdout=subprocess.PIPE, text=True, timeout=timeout, check=True)
+    result = subprocess.run(command, stdout=subprocess.PIPE, stderr=subprocess.PIPE if measure else None,
+                            text=True, timeout=timeout, check=True)
     # llama-completion appends this status marker after the model's JSON.
     output = result.stdout.strip().removesuffix("[end of text]").rstrip()
-    return {"done": True, "message": {"content": output}}
+    metrics = qwen_timings(result.stderr) if measure else {}
+    return {"done": True, "message": {"content": output}, **metrics}
 
 
 def chat_command(model, context, cpu, skill_dir):
     skill = (skill_dir / "SKILL.md").read_text(encoding="utf-8")
-    questions = (skill_dir / "assets/templates/question_template.md").read_text(encoding="utf-8")
+    questions = (skill_dir / "references/character-interview.md").read_text(encoding="utf-8")
     system = (
-        skill + "\n\n# assets/templates/question_template.md\n" + questions
+        skill + "\n\n# references/character-interview.md\n" + questions
         + "\n\n# Offline interview environment\n"
         "Conduct the player interview. Keep choices in this conversation. You have no tools, "
         "file access, or online sources. Do not claim to save files, run commands, verify "

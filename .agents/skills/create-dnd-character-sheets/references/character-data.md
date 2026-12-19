@@ -64,29 +64,7 @@ Record each confirmed attack mode separately, with its own damage and any mode-s
 
 In the JSON companion, record `ability_score_history.base_scores` in Strength, Dexterity, Constitution, Intelligence, Wisdom, Charisma order before applying increases. Add one `increases` entry per affected ability and grant. Use the full lowercase `ability` name, positive integer `amount`, named `source`, and precise `reference`. A reference can be a book and section, an approved rules URL, or the saved note or ruling that confirms the change. Use `level` when the character level at which the change applies is known.
 
-```json
-{
-  "ability_score_history": {
-    "base_scores": [8, 15, 13, 12, 10, 15],
-    "increases": [
-      {
-        "ability": "charisma",
-        "amount": 2,
-        "source": "Charlatan background",
-        "reference": "Barbra Bard Character Notes, Final ability scores",
-        "level": 1
-      },
-      {
-        "ability": "dexterity",
-        "amount": 1,
-        "source": "Charlatan background",
-        "reference": "Barbra Bard Character Notes, Final ability scores",
-        "level": 1
-      }
-    ]
-  }
-}
-```
+For a worked example, see [Barbra’s two background increases](record/ability-score-example.json). Use the player’s own scores and sources.
 
 Use `null` for unassigned base scores or an unconfirmed list of increases. Use an empty list when the player has confirmed there are no increases. Record the actual amount applied under each grant's rules. Add new entries as the player advances and retain earlier entries. The calculator writes the final `scores` and recomputes dependent totals.
 
@@ -101,3 +79,7 @@ Ask for the original allocation only when the player requests a rebuild, an audi
 When a score needs clarification, start with the value shown and ask whether it already includes the named increase. During a point-buy review, ask which score the player wants to prioritize. If the confirmed allocation goes over budget, explain how many points need to move and let the player choose where they come from.
 
 > I see Dexterity is 15 on your sheet. Does that include your Charlatan bonus, or was 15 the score you bought? If you want Dexterity to start at 15 before the bonus and the allocation exceeds your budget, which other scores would you like to take points from?
+
+## Record confirmed base ability scores
+
+During creation, once the character has a name, start the notes and load the blank companion into memory as described under [Running character notes](record/character-notes.md#running-character-notes). Record base scores directly in that working companion, including a partial set if the player is still assigning them. For an existing published character, use the working copy selected by the [versioning workflow](file-versioning.md). From the skill directory run `python3 scripts/calculate_character_data.py "PATH/TO/COMPANION.json" --base-score dexterity 14`, substituting the player's ability and value. Repeat the flag in the same command for a batch. The command performs the edit and calculation together and prints the base scores and changed totals. Use those values to update the affected notes and log, then continue with the next relevant question. Leave unresolved increases and dependent totals pending. Skip creation questions, rule lookups and export steps unrelated to the correction. For a changed grant or an imported final score, follow the [ability history instructions](character-data.md#trace-ability-score-increases).

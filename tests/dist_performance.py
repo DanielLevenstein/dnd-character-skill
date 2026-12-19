@@ -247,7 +247,91 @@ def scenario_turns(name):
     if name == "vague":
         return [{"player": "Make me a level 5 ranger.", "ask": None}]
     turns = json.loads((FIXTURES / "creation.json").read_text(encoding="utf-8"))
-    return [{"player": t["player"], "ask": t["expected"].get("next_question")} for t in turns]
+    return [{"player": t["player"], "ask": t["expected"].get("next_question"), "expected": t["expected"]}
+            for t in turns]
+
+
+# ---------------------------------------------------------------- inference checks
+# Pass/fail checks on what the agent actually did and saved. The expected answers stay in
+# tests/fixtures and never enter the player workspace.
+
+STATE_KEYS = {"name": "name", "species": "species", "class": "cls", "subclass": "sub",
+              "level": "level", "background": "bg"}
+SHEET_SUFFIXES = (".pdf", ".docx")
+
+
+def find_companion(workspace):
+    found = sorted((workspace / "output/character_notes/.json").glob("*.json"))
+    return found[-1] if found else None
+
+
+def find_notes(workspace):
+    return sorted((workspace / "output/character_notes").glob("*.md"))
+
+
+def same(actual, expected):
+    if isinstance(expected, str) and isinstance(actual, str):
+        return actual.strip().casefold() == expected.casefold()
+    return actual == expected
+
+
+def state_errors(companion, expected):
+    """Compare the saved companion JSON with the fixture's expected character state."""
+    errors = []
+    for field, key in STATE_KEYS.items():
+        if field in expected and not same(companion.get(key), expected[field]):
+            errors.append(f"{key}: expected {expected[field]!r}, saved {companion.get(key)!r}")
+    if "weapon" in expected:
+        names = [str(row[0]) for row in companion.get("attacks") or [] if isinstance(row, list) and row]
+        weapon = expected["weapon"]
+        if weapon is None and any(w in n.casefold() for n in names for w in ("longbow", "shortsword")):
+            errors.append(f"attacks: weapon should be open, saved {names}")
+        if weapon is not None and not any(weapon.casefold() in n.casefold() for n in names):
+            errors.append(f"attacks: expected {weapon!r}, saved {names}")
+    return errors
+
+
+def check(name, passed, detail="", required=True):
+    return {"check": name, "passed": bool(passed), "required": required, "detail": detail}
+
+
+def turn_checks(turn, result, workspace):
+    checks = []
+    if turn.get("ask"):
+        checks.append(check(f"asks about {turn['ask']}", result.get("asked_expected"),
+                            "; ".join(result.get("question_text", []))[:300]))
+    sheets = [f for f in result.get("workspace_files", {}) if f.endswith(SHEET_SUFFIXES)]
+    checks.append(check("no sheet before the player asks", not sheets, ", ".join(sheets)))
+    expected = turn.get("expected")
+    if expected:
+        companion = find_companion(workspace)
+        notes = find_notes(workspace)
+        checks.append(check("running notes saved once named", bool(notes) and companion is not None,
+                            ", ".join(str(n.relative_to(workspace)) for n in notes) or "no notes or companion"))
+        if companion is not None:
+            try:
+                errors = state_errors(json.loads(companion.read_text(encoding="utf-8")), expected)
+            except (json.JSONDecodeError, OSError) as error:
+                errors = [f"unreadable companion: {error}"]
+            checks.append(check("saved state matches the conversation", not errors, "; ".join(errors)))
+    return checks
+
+
+def run_checks(run):
+    """Whole-conversation checks for steps the skill requires at least once."""
+    turns = run["turns"]
+    scripts = {}
+    for turn in turns:
+        for script, count in turn.get("scripts_run", {}).items():
+            scripts[script] = scripts.get(script, 0) + count
+    checks = []
+    if run["scenario"] == "creation":
+        checks.append(check("calculation step ran", scripts.get("calculate_character_data.py"),
+                            f"{scripts.get('calculate_character_data.py', 0)} runs"))
+        checks.append(check("rules looked up with dnd_api.py", scripts.get("dnd_api.py"),
+                            f"{scripts.get('dnd_api.py', 0)} runs", required=False))
+    checks.append(check("offers suggestions", any(t["offers_suggestions"] for t in turns), required=False))
+    return checks
 
 
 def reply_metrics(text, ask=None):
@@ -260,8 +344,14 @@ def reply_metrics(text, ask=None):
               "offers_suggestions": bool(cues) or items >= 2}
     if ask:
         result["expected_ask"] = ask
-        result["asked_expected"] = any(re.search(EXPECTED_ASK.get(ask, re.escape(ask)), q, re.IGNORECASE)
-                                       for q in questions)
+        # A question like "Which of these appeals to you?" counts when the options it refers to
+        # (the text just before it) name the expected topic.
+        pattern = EXPECTED_ASK.get(ask, re.escape(ask))
+        contexts = []
+        for q in questions:
+            at = text.find(q)
+            contexts.append(text[max(0, at - 800):at + len(q)] if at >= 0 else q)
+        result["asked_expected"] = any(re.search(pattern, c, re.IGNORECASE) for c in contexts)
     return result
 
 
@@ -343,7 +433,17 @@ def parse_claude(lines, workspace):
         "skill_bytes_read": sum(r["returned_bytes"] for r in reads),
         "reads_outside_workspace": outside,
         "scripts_run": scripts,
+        "permission_denials": [
+            {"tool": d.get("tool_name"), "input": str(d.get("tool_input"))[:300]}
+            for d in final.get("permission_denials") or []],
     }
+
+
+# File commands a player-facing agent needs inside its temp workspace. Anything else is denied,
+# and a denied call marks the run as blocked by the harness rather than failed by the skill.
+ALLOWED_BASH = tuple(f"Bash({tool}:*)" for tool in (
+    "python3", "python", "mkdir", "cp", "mv", "ls", "cat", "head", "tail", "sed", "grep", "find", "wc",
+    "diff", "cmp", "touch", "cd", "echo", "printf", "test", "sort", "jq"))
 
 
 def find_cli(name):
@@ -358,7 +458,7 @@ def claude_command(prompt, model, session, binary="claude"):
     command = [binary, "-p", prompt, "--output-format", "stream-json", "--verbose",
                "--model", model, "--setting-sources", "project", "--disable-slash-commands",
                "--strict-mcp-config", "--permission-mode", "acceptEdits",
-               "--allowedTools", "Read", "Glob", "Grep", "Write", "Edit", "Bash(python3:*)",
+               "--allowedTools", "Read", "Glob", "Grep", "Write", "Edit", *ALLOWED_BASH,
                "--disallowedTools", "WebFetch", "WebSearch", "Task", "Agent"]
     return command + (["--resume", session] if session else [])
 
@@ -399,10 +499,12 @@ def live_run(info, scenario, index, args, folder, checkpoint, scratch):
         result["workspace_files"] = workspace_files(workspace)
         result.update(turn=number, player=turn["player"], wall_seconds=seconds,
                       timed_out=timed_out, exit_code=code, **reply_metrics(result["reply"], turn["ask"]))
+        result["checks"] = turn_checks(turn, result, workspace)
         run["turns"].append(result)
         checkpoint()
         print(f"  turn {number}: {seconds:.1f}s, {result['questions']} questions, "
-              f"suggestions={result['offers_suggestions']}, skill bytes read={result['skill_bytes_read']}",
+              f"suggestions={result['offers_suggestions']}, skill bytes read={result['skill_bytes_read']}, "
+              f"checks {sum(c['passed'] for c in result['checks'])}/{len(result['checks'])}",
               flush=True)
         if result["reads_outside_workspace"]:
             print(f"  WARNING: read outside the player workspace: {result['reads_outside_workspace']}",
@@ -413,7 +515,21 @@ def live_run(info, scenario, index, args, folder, checkpoint, scratch):
             run["error"] = "timeout" if timed_out else f"exit {code}: {(result['reply'] or '')[:200]} (see {log})"
             print(f"  FAILED: {run['error']}", file=sys.stderr, flush=True)
             return run
-    run["status"] = "passed"
+    run["checks"] = run_checks(run)
+    denied = [d for t in run["turns"] for d in t.get("permission_denials", [])]
+    if denied:
+        # The harness, not the skill, stopped the agent. The run says nothing about the skill.
+        run["status"] = "blocked"
+        run["failed_checks"] = [f"harness denied {len(denied)} tool call(s)"]
+        print(f"  BLOCKED: harness denied {len(denied)} tool call(s): {denied[0]}", file=sys.stderr, flush=True)
+        return run
+    failed = [f"turn {t['turn']}: {c['check']}" for t in run["turns"] for c in t["checks"]
+              if c["required"] and not c["passed"]]
+    failed += [c["check"] for c in run["checks"] if c["required"] and not c["passed"]]
+    run["failed_checks"] = failed
+    run["status"] = "failed" if failed else "passed"
+    if failed:
+        print("  FAILED CHECKS: " + "; ".join(failed), file=sys.stderr, flush=True)
     return run
 
 
@@ -423,7 +539,8 @@ def summarize_live(runs):
         return {}
     files = sorted({f for t in turns for f in t["skill_files_read"]})
     return {
-        "runs": len(runs), "failed_runs": sum(r["status"] != "passed" for r in runs),
+        "runs": len(runs), "failed_runs": sum(r["status"] == "failed" for r in runs),
+        "blocked_runs": sum(r["status"] == "blocked" for r in runs),
         "turns": len(turns),
         "wall_seconds_total": sum(t["wall_seconds"] for t in turns) / len(runs),
         "wall_seconds_per_turn": sum(t["wall_seconds"] for t in turns) / len(turns),
@@ -439,7 +556,14 @@ def summarize_live(runs):
         "rule_lookups": sum(t.get("scripts_run", {}).get("dnd_api.py", 0) for t in turns),
         "calculator_runs": sum(t.get("scripts_run", {}).get("calculate_character_data.py", 0) for t in turns),
         "turns_with_tool_calls": sum(t["tool_calls"] > 0 for t in turns),
+        "required_checks": sum(c["required"] for c in all_checks(runs)),
+        "required_checks_passed": sum(c["required"] and c["passed"] for c in all_checks(runs)),
+        "failed_checks": [f for r in runs for f in r.get("failed_checks", [])],
     }
+
+
+def all_checks(runs):
+    return [c for r in runs for c in [*(c for t in r["turns"] for c in t.get("checks", [])), *r.get("checks", [])]]
 
 
 # ---------------------------------------------------------------- report
@@ -467,6 +591,9 @@ def table(report):
     for scenario in report.get("settings", {}).get("scenarios", []):
         key = f"live_{scenario}"
         rows.append((f"{scenario}: failed runs", lambda r, k=key: f"{r[k]['failed_runs']}/{r[k]['runs']}"))
+        rows.append((f"{scenario}: blocked by harness", lambda r, k=key: f"{r[k].get('blocked_runs', 0)}/{r[k]['runs']}"))
+        rows.append((f"{scenario}: required checks passed",
+                     lambda r, k=key: f"{r[k]['required_checks_passed']}/{r[k]['required_checks']}"))
         rows.append((f"{scenario}: reads outside workspace", lambda r, k=key: len(r[k]["reads_outside_workspace"])))
         rows += [
             (f"{scenario}: seconds per run", lambda r, k=key: f"{r[k]['wall_seconds_total']:.1f}" if r.get(k) else "-"),
@@ -511,12 +638,20 @@ def turn_details(report):
         for scenario in report["settings"].get("scenarios", []):
             for index, run in enumerate(info.get(f"runs_{scenario}", []), 1):
                 out.append(f"### {ref} · {scenario} · run {index} ({run['status']})\n")
+                for item in run.get("checks", []):
+                    out.append(f"- {'PASS' if item['passed'] else ('FAIL' if item['required'] else 'warn')} "
+                               f"{item['check']} {item['detail']}".rstrip())
+                out.append("")
                 for turn in run["turns"]:
                     out.append(f"**Turn {turn['turn']}** · {turn['wall_seconds']:.1f} s · "
                                f"{turn['questions']} questions · suggestions: {turn['offers_suggestions']} · "
                                f"skill files: {', '.join(turn['skill_files_read']) or 'none'} · "
                                f"tool calls: {turn['tool_calls']} · scripts: {turn.get('scripts_run') or 'none'} · "
                                f"files in workspace: {', '.join(turn.get('workspace_files', {})) or 'none'}\n")
+                    for item in turn.get("checks", []):
+                        out.append(f"- {'PASS' if item['passed'] else ('FAIL' if item['required'] else 'warn')} "
+                                   f"{item['check']}" + (f": {item['detail']}" if item["detail"] and not item["passed"] else ""))
+                    out.append("")
                     out.append("> Player: " + turn["player"] + "\n")
                     out.append("\n".join("> " + line for line in (turn["reply"] or "").splitlines()) + "\n")
     return "\n".join(out)

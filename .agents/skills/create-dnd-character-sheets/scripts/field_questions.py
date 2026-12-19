@@ -2,8 +2,8 @@
 
 from file_safety import check_output
 import json
-from pathlib import Path
 
+from character_interview import interview_section
 from review_inventory import large_text_review
 
 
@@ -38,8 +38,7 @@ def default_questions(targets):
 
 
 def model_prompt(targets, context):
-    template = Path(__file__).resolve().parents[1] / "assets/templates/question_template.md"
-    stage = template.read_text(encoding="utf-8").split("## Stage 5 ", 1)[1].split("\n## Stage 6 ", 1)[0]
+    stage = interview_section(5)
     return ("Write only the player questions for this review. Use the Stage 5 guidance below. "
             "Return a JSON object mapping each supplied field ID to one specific question. "
             "Use the notes to tailor the wording. Do not answer the questions or populate the sheet.\n"

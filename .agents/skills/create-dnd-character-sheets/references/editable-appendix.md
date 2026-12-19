@@ -1,6 +1,6 @@
 # Fill the Fancy appendix
 
-Use Fancy v4 only for the Fancy Classic and Fancy Modern layouts. Extended and Dynamic PDFs use `scripts/layout_appendix.py` instead. Use the finalized character sheet and latest Character Abilities document as the sources for confirmed content. Read the [template README](../assets/templates/README.md) for shared appendix instructions and use the [file rules](file-versioning.md) for draft numbers and downloads.
+Use Fancy v4 only for the Fancy Classic and Fancy Modern layouts. Extended and Dynamic PDFs use `scripts/layout_appendix.py` instead. Use the finalized character sheet and latest Character Abilities document as the sources for confirmed content. Read the [appendix guide](export/appendix.md) for shared appendix instructions and use the [file rules](file-versioning.md) for draft numbers and downloads.
 
 ## Select the PDF
 
@@ -15,7 +15,7 @@ Apply this check to bundled merged templates as well. Remove the omitted page an
 
 ## Arrange and populate the form fields
 
-Follow the skill’s [template preservation instructions](sheet-export.md#preserve-the-supplied-template) for the selected appendix. Measure wrapped content using the template’s typography and usable field widths. Adjust section heights and dividers together, and add continuation fields or pages when needed.
+Follow the skill’s [template preservation instructions](export/trackers.md#preserve-the-supplied-template) for the selected appendix. Measure wrapped content using the template’s typography and usable field widths. Adjust section heights and dividers together, and add continuation fields or pages when needed.
 
 - On **Character Abilities**, put race features in **Racial Abilities** and the background name and benefits in the separate **Background** field directly below it. Put class and subclass features in the right field. Use the full-width **Feats & Magic Items** field for feats (including origin feats) and magic items.
 - Use Fancy v4 template page 4 for **Full Backstory**, after the spell sections. If it overflows, continue at a paragraph boundary in a full-width editable field on a **Full Backstory (continued)** page. Keep the Sources field at the bottom of the last page only. If only sources apply, use a **References** page and remove the empty backstory box. Omit this page when both sections are empty. Keep background features with Character Abilities.
@@ -30,7 +30,7 @@ Keep each section independently editable with one multiline AcroForm field per s
 Include the full rules description for every cantrip and prepared spell, the spells in the notes' `### Cantrips` and `### Prepared Spells` groups. Leave unprepared spells, such as the rest of a Wizard's spellbook, out of the Fancy appendix. Use the character’s rules edition and approved sources from the [rule lookup guide](rule-lookup.md). Use the Character Abilities source when it contains the complete entry. If it contains only a name, a first line, or a summary, retrieve the full entry from the approved source and carry it into the Character Abilities source before export. Include every description paragraph, rules table or list, and any higher-level casting or cantrip scaling text. If complete text is unavailable, identify the affected spell and ask the player for its source or text.
 
 1. Group spells by their printed spell level. Label the first group **Cantrips**, then label each populated level in ascending order (**Level 1 Spells**, **Level 2 Spells**, and so on). Skip empty levels. Give each group its own labeled box and multiline field.
-2. Replace the starting spell boxes with boxes sized to the wrapped content. See [Bera’s Fancy v3 example](../assets/examples/Bera-Stonewick-Character-Sheet-Fancy.pdf) for a page that carries 1st-level overflow in the left column and 2nd-level spells in the right. Account for the heading, field padding, and spacing between boxes. Place the next box after the preceding box within the template’s column grid. Keep the visual reading order and form tab order aligned with the level order.
+2. Replace the starting spell boxes with boxes sized to the wrapped content. Account for the heading, field padding, and spacing between boxes. Place the next box after the preceding box within the template’s column grid. Keep the visual reading order and form tab order aligned with the level order.
 3. When a spell level fills the first column, continue it at the top of the second column in its own box labeled with the same level and **(continued)**. Start the next level in the next available space, including the right column beside a lower-level continuation. Move the entire spell entry to the next column or page when it will not fit. If a spell is too tall for an empty column, use a full-width spell page. Use unique field names for every box, including continuations. Place all spell pages before **Full Backstory**.
 
 ## Handle overflow on the Character Abilities page

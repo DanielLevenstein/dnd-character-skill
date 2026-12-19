@@ -37,14 +37,14 @@ class OfflineTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             skill_probe.check(dict(response, done_reason="length"), markers)
 
-    def test_chat_loads_complete_instructions_and_question_template_offline(self):
+    def test_chat_loads_complete_instructions_and_interview_offline(self):
         root = exports.ROOT / ".agents/skills/create-dnd-character-sheets"
         command = skill_probe.chat_command("test.gguf", 16384, True, root)
         self.assertIn("--offline", command)
         self.assertIn("--conversation", command)
         self.assertIn("--no-context-shift", command)
         prompt = command[command.index("--system-prompt") + 1]
-        for name in ("SKILL.md", "assets/templates/question_template.md"):
+        for name in ("SKILL.md", "references/character-interview.md"):
             self.assertIn((root / name).read_text(encoding="utf-8"), prompt)
 
     def test_llama_completion_status_is_separate_from_json(self):

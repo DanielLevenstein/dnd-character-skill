@@ -114,3 +114,57 @@ class PerformanceTests(unittest.TestCase):
         self.assertTrue(result["success"])
         self.assertEqual(result["usage"]["input_tokens"], 23)
         self.assertEqual(result["tool_count"], 1)
+
+    def test_qwen_cpu_timings_and_creation_scores(self):
+        from types import SimpleNamespace
+        probe = performance.skill_probe
+        log = ("0.12 I common_perf_print: prompt eval time =  1524.50 ms /  713 tokens (2 ms per token)\n"
+               "0.12 I common_perf_print:        eval time =   321.25 ms /    42 runs (7 ms per token)\n"
+               "0.12 I common_perf_print:       total time =  1849.75 ms /  755 tokens\n")
+        self.assertEqual(probe.qwen_timings("unknown log format"), {})
+        turns = json.loads((performance.questions.FIXTURES / "creation.json").read_text())
+        turns[0]["expected"]["weapon"] = "Longbow"
+        replies = [SimpleNamespace(stdout=json.dumps(turn["expected"]), stderr=log) for turn in turns]
+        with (patch.object(probe, "installed_qwen", return_value=Path(__file__)),
+              patch.object(probe.subprocess, "run", side_effect=[SimpleNamespace(returncode=1), *replies]) as call,
+              patch.object(performance, "ask_ollama") as server):
+            status, report = self.run_report("--qwen", "creation")
+        server.assert_not_called()
+        self.assertEqual(status, 1)
+        self.assertEqual(report["settings"]["suite"], "qwen")
+        self.assertEqual(call.call_args.args[0][0], "llama-completion")
+        case = report["cases"]["creation"]
+        self.assertNotIn("median_seconds", case)
+        trial, = case["runs"]
+        self.assertEqual([t["status"] for t in trial], ["failed", "passed", "passed", "passed"])
+        self.assertIn("weapon", trial[0]["error"])
+        self.assertNotIn("error", trial[-1])
+        for turn in trial:
+            self.assertEqual(turn["prompt_eval_tokens"], 713)
+            self.assertEqual(turn["prompt_eval_seconds"], 1.5245)
+            self.assertEqual(turn["eval_tokens"], 42)
+            self.assertEqual(turn["eval_seconds"], .32125)
+            self.assertGreater(turn["prompt_bytes"], 0)
+
+    def test_custom_qwen_and_timeout(self):
+        from subprocess import TimeoutExpired
+        with patch.object(performance.skill_probe, "qwen_completion",
+                          side_effect=TimeoutExpired(["private prompt"], 1)):
+            status, report = self.run_report("--qwen", "probe", "--qwen-gguf", __file__, "--timeout", "1")
+        self.assertEqual(status, 1)
+        case = report["cases"]["probe"]
+        self.assertIn("exceeded", case["error"])
+        self.assertNotIn("private prompt", json.dumps(report))
+        self.assertEqual(case["runs"][0][0]["status"], "failed")
+
+    def test_passing_qwen_can_be_compared_only_with_matching_settings(self):
+        expected = json.loads((performance.questions.FIXTURES / "saint-nicolas.json").read_text())["expected"]
+        response = {"done": True, "message": {"content": json.dumps(expected)}}
+        with patch.object(performance.skill_probe, "qwen_completion", return_value=response):
+            status, report = self.run_report("--qwen", "saint-nicolas", "--qwen-gguf", __file__, "--repeat", "2")
+        self.assertEqual(status, 0)
+        case = report["cases"]["saint-nicolas"]
+        self.assertEqual(case["samples"], 2)
+        self.assertEqual(case["runs"][0][0]["status"], "passed")
+        with self.assertRaisesRegex(ValueError, "same suite"):
+            performance.compare(report, {"settings": {"suite": "questions"}}, None)

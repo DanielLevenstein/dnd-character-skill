@@ -32,9 +32,9 @@ def verify_candidate(candidate):
                 raise ValueError(f"Invalid Word download: {download}")
 
     files = {"LICENSE.txt": ROOT / "LICENSE.txt", "SKILL.md": SKILL / "SKILL.md"}
-    for folder in ("assets/examples", "assets/templates", "references", "scripts"):
-        for path in (SKILL / folder).iterdir():
-            if (path.is_file() and not path.name.startswith((".", "~$"))
+    for folder in ("assets/templates", "references", "scripts"):
+        for path in (SKILL / folder).rglob("*"):
+            if (path.is_file() and not any(part.startswith((".", "~$")) for part in path.relative_to(SKILL).parts)
                     and path.suffix in {".md", ".json", ".pdf", ".docx", ".py"}):
                 files[str(path.relative_to(SKILL))] = path
     with ZipFile(candidate / f"{SKILL.name}.zip") as archive:
