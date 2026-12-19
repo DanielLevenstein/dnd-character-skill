@@ -19,7 +19,6 @@ The skill ZIP and blank templates are under `dist/`.
 
 ### Improved Word Character Templates
 - Introduced **Character Notes v3** and **Character Abilities v2**.
-- Added separate downloadable Word documents for character notes and abilities.
 - Improved spell tables, equipment formatting, and column spacing.
 - Added support for omitting unused Unprepared Spells tables.
 - Improved formatting consistency across generated Word documents.
