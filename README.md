@@ -202,9 +202,9 @@ The runner prints the path of each JSON report under `output/test/performance/`.
 
 Start Ollama with a locally installed model. The default is `qwen2.5:7b`. Run only the multi-turn test with `./run_live_model_tests.sh --creation`. Use `--case` repeatedly to combine cases, or omit selectors for the full suite. Set `--model`, `--num-ctx`, `--timeout` or a loopback `--ollama-url` to change the defaults. The runner also reads `OLLAMA_MODEL` and `OLLAMA_URL`.
 
-The [creation scenario](tests/fixtures/creation.json) sends the complete skill and question template. Each new turn includes the model's actual previous replies. The scorer checks corrections to level, name and background, carries forward confirmed choices, and checks that the weapon stays open, becomes confirmed and is later withdrawn. It checks the question topic using keywords, including an immediately preceding choice when the question asks “Which one?”. It also checks explicit standard arrays in the reply. The expected state and scoring rules stay out of the conversation. Review the printed replies for tone and quality.
+The [creation scenario](tests/fixtures/creation.json) sends the complete skill and question template. Each new turn includes the model's actual previous replies. The scorer checks corrections to level, name and background, carries forward confirmed choices, and checks that the weapon stays open, becomes confirmed and is later withdrawn. It checks the question topic in `next_question` and validates any scores supplied in `standard_array`. The expected state and scoring rules stay out of the conversation. Review the printed replies for tone and quality.
 
-A full pass requires six live responses across three cases. Exit code 1 means a case failed. Exit code 2 indicates a blocked connection or invalid arguments. This suite evaluates dialogue and inferred state. It does not execute model tool calls or export sheets.
+A full pass requires six live responses across three cases. Exit code 1 means a case failed. Exit code 2 indicates a blocked connection or invalid arguments. All three cases score JSON fields only. The printed `reply` is for human review. It does not execute model tool calls or export sheets.
 
 ### Offline release check
 
@@ -237,13 +237,13 @@ Chat loads the complete `SKILL.md` and question template into one llama.cpp conv
 
 Run `python3 tests/skill_probe.py --saint-nicolas --qwen-gguf` for a server-free CPU run, or `./run_live_model_tests.sh --saint-nicolas` for local Ollama. The model receives the full `SKILL.md`, a scripted exchange and a response format. Only the scorer reads the expected answers in [saint-nicolas.json](tests/fixtures/saint-nicolas.json).
 
-The player accepts a suggested subclass, corrects the level from 5 to 10 and leaves a weapon undecided. The scorer checks the final decisions, default edition, unarmored AC, proficiency bonus, remaining Focus Points, export deferral and presence of a question. Review the printed reply for question quality. This tests one inferred response to a fixed history. It does not build a PDF. A missing model, malformed response or wrong result fails the command. Run this separately from the model-free release check.
+The player accepts a suggested subclass, corrects the level from 5 to 10 and leaves a weapon undecided. The scorer checks the final decisions, default edition, unarmored AC, proficiency bonus, remaining Focus Points, export deferral and the `follow_up` flag. Review the printed reply for question quality. This tests one inferred response to a fixed history. It does not build a PDF. A missing model, malformed response or wrong result fails the command. Run this separately from the model-free release check.
 
 ### Local model check
 
 Run `./run_live_model_tests.sh --probe` with Ollama running and Qwen 2.5 7B installed. To run on CPU without a server, use `python3 tests/skill_probe.py --qwen-gguf` with llama.cpp installed. It reads the local Ollama copy of qwen2.5:7b. You can also supply a Qwen2.5 Instruct GGUF path after the flag.
 
-The probe sends all of `SKILL.md` with random codes at both ends and a level 5 ranger request. It checks code recall and looks for 2024, ranger and a question mark in the reply. Inspect the printed answer for quality. A failure can reflect instruction following or truncation. Adjust `--num-ctx` (default 16384) to compare. This single turn excludes linked references, tool calls and prior conversation.
+The probe sends all of `SKILL.md` with random codes at both ends and a level 5 ranger request. It checks both codes and the JSON fields `edition`, `class`, `level` and `follow_up`. Inspect the printed answer for quality. A failure can reflect instruction following or truncation. Adjust `--num-ctx` (default 16384) to compare. This single turn excludes linked references, tool calls and prior conversation.
 
 ### Fixture population
 

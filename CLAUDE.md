@@ -5,6 +5,9 @@ To implement proper separation of concerns, Claude is only authorized to update 
 Skill issues should be reported in the bugs folder with reproduction scenarios. 
 Proposed Skill refactoring should go into the design folder as human-readable modular instructions.
 
+Ask the user before triggering long-running scripts and set a timer to update them every 30 seconds while the script is running. 
+
+
 ## Skill Distribution
 
 Install a latest version of the skill from dist folder before manual testing located under dist folder.
