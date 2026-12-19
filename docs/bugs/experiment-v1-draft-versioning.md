@@ -7,7 +7,7 @@ patch v0.2.2 only removed the language specifically instructing the model to ign
 
 The [December incident analysis](v0.2.2_patch_RCA.md) proposed eliminating the managed current copy to prevent overwrites. The branch adopted flat numbered outputs, including one notes version per changed turn. [Changes v1, T1](../changes/changes-v1.md) then labeled the original drafts workflow SUPERSEDED. That label turned a proposed remedy into an apparent user decision during context consolidation.
 
-**Daniel did not approve removing the drafts folder or making the highest number current.** He confirmed this during the v2 review. [Requirements v1 §2.12](../specs/requirements-extraction-v1.md) explicitly retains “storing drafts in the drafts folder and then keeping a single downloaded file for the final sheet.” The [original workflow, R16–R18](../specs/requirements-extraction-v0.md) supplies the mechanics.
+**Daniel did not approve removing the drafts folder or making the highest number current.** He confirmed this during the v2 review. [Requirements v1 §2.12](../specs/deprecated/requirements-extraction-v1.md) explicitly retains “storing drafts in the drafts folder and then keeping a single downloaded file for the final sheet.” The [original workflow, R16–R18](../specs/requirements-extraction-v0.md) supplies the mechanics.
 
 ## Reproduction scenario
 
