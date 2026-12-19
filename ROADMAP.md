@@ -16,6 +16,12 @@
 
 ## Future releases
 
+### Local model performance
+
+- [ ] Make the full skill run smoothly on local Ollama with `qwen2.5:7b`. Load only the instructions needed for each turn.
+  - Compare prompt size, time to first reply and total run time on the same machine with the same context window.
+  - Verify character creation and [Bob’s file revision test](docs/design/file-versioning-e2e.md) with the full skill installed.
+
 ### Testing Upgrades
 
 - [ ] Run the full skill in a local model test.
