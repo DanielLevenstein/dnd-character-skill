@@ -48,6 +48,10 @@ def verify_candidate(candidate):
 
 
 def main():
+    from e2e.bob import Failure, State, attachment
+    from e2e.checks import Journey
+    from e2e.offline import run_offline
+
     with tempfile.TemporaryDirectory(prefix="dnd-release-") as temp:
         work = Path(temp)
         candidate = work / "dist"
@@ -56,6 +60,20 @@ def main():
         verify_candidate(candidate)
         shutil.copytree(ROOT / "tests", work / "tests", ignore=shutil.ignore_patterns("__pycache__"))
         failed = []
+        print("== Bob PDF versioning", flush=True)
+        with tempfile.TemporaryDirectory(prefix="bob-release-") as folder:
+            area = Path(folder).resolve()
+            source = area / "attachment/img.pdf"
+            attachment(source)
+            source.chmod(0o444)
+            (area / "player").mkdir()
+            journey = Journey(area / "player", source, "pdf")
+            try:
+                run_offline(work / ".agents/skills" / SKILL.name, journey, area,
+                            {"checked": []}, State(9, 7, True))
+            except Failure as exc:
+                print(f"Bob PDF versioning: {exc}", file=sys.stderr)
+                failed.append("Bob PDF versioning")
         for name, command in [
             ("unit tests and blank downloads", ["tests/run_unit.py"]),
             ("Fixture population", ["tests/fixture_population.py"]),

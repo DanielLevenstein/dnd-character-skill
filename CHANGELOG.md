@@ -1,4 +1,6 @@
 # develop
+- 2026-12-19 — `develop` — Added `docs/roadmap/roadmap-candidates-from-experiment.md`, an unchanged copy of the roadmap candidates from the versioning experiment. Its links to `docs/specs/` and `docs/bugs/` resolve.
+- 2026-12-19 — `develop` — Added Bob’s offline PDF versioning test to the release suite. It checks upload backups, rejects stale drafts and verifies that player edits survive later revisions. Live chat testing is optional and remains unverified. Added Ollama performance to the roadmap.
 - 2026-12-18 — `develop` — Reserved input/ for direct player uploads and shortened the versioning workflow while retaining draft approval and edit checks.
 - 2026-12-18 — `develop` — Added verified, collision-safe upload backups in `input/uploads/` before import. Moved generated rules caches to `output/.cache/`. Scheduled for the next release.
 # v0.3.0 Christmas Release

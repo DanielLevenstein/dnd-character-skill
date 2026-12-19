@@ -151,15 +151,40 @@ Install dependencies with `python3 -m pip install -r requirements.txt` and run t
 | `./run_unit_tests.sh` | Tests in `tests/unit/`, including calculations, template checks, PDF regressions and scoring logic | No |
 | `./run_fixture_population_tests.sh` | Populate and reopen nine full PDFs, two focused PDFs and six Word documents using saved character data | No |
 | `./run_fixture_population_tests.sh --live-summary` | Generate a fresh summary from an existing story and check it in a PDF | Local Ollama |
-| `./run_release_tests.sh` | Verify a temporary release, run packaged unit and fixture population tests, and check six preset field reviews | No |
+| `./run_release_tests.sh` | Verify a temporary release, test Bob’s PDF revisions, run packaged unit and fixture population tests, and check six preset field reviews | No |
 | `./run_performance_tests.sh` | Time four verified PDF exports and write a JSON report | No |
 | `./run_performance_tests.sh --updates` | Measure character data processing and score updates | No |
 | `./run_performance_tests.sh --codex` | Run four isolated character-update scenarios with the configured Codex account | Codex CLI |
 | `./run_performance_tests.sh --questions creation` | Measure individual turns of the scored conversation | Local Ollama |
+| `./run_e2e_tests.sh` | Test uploads, PDF edits and versioning with the scripts from a fresh ZIP | No |
+| `./run_e2e_tests.sh --live` | Install a fresh skill ZIP and follow Bob’s download, edits and restart | Codex CLI with local Ollama |
 | `./run_live_model_tests.sh` | Four-turn creation, Saint Nicolas inference and context probe | Local Ollama |
 | `python3 tests/skill_probe.py --chat` | Manual interview | Local llama.cpp |
 
 Use `./run_unit_tests.sh -v` to list individual results or `-k LiveRunnerTests` to check the scorer with simulated replies. The unit runner blocks Python socket connections and direct Codex, Ollama and llama.cpp launches in the test process.
+
+### Test file revisions offline
+
+Run `./run_e2e_tests.sh` to build a fresh ZIP and run its scripts in an empty player folder. The test supplies Bob’s choices and writes his notes. The packaged scripts back up the upload, fill the Modern PDF, save drafts and publish each reviewed sheet.
+
+The test edits HP in the latest PDF and gold in the notes while a draft is waiting for review. It checks that the old draft cannot overwrite those edits. It then reads the files again to add a rope and later a lantern. It checks the PDF fields, matching notes, upload backups and earlier drafts after each publication. The offline release suite runs this case too.
+
+### Test live chat and download links
+
+Run `./run_e2e_tests.sh --live` with Codex CLI and a running local Ollama server. The default model is `qwen2.5:7b`. It must already be installed and support tools. The runner creates a temporary model tag with a 32,768-token context and removes the tag when the session ends. It uses a fresh Codex home and a temporary player project. It does not need a paid account.
+
+The live runner builds and checks a ZIP, installs it and gives the agent paths to the installed guide and Bob’s PDF. Use `--live --discovery` to test invocation by skill name alone. It follows the link in the reply. It changes HP in the latest sheet and gold in the notes. The next prompt asks for a rope without revealing the edits. A fresh session then adds a lantern. The runner checks the downloads, working files, original uploads and previous versions after each turn.
+
+| Command | Purpose |
+| --- | --- |
+| `./run_unit_tests.sh -p test_e2e_checks.py` | Test the checker offline with synthetic results and deliberate errors. |
+| `./run_e2e_tests.sh --seed 42` | Vary the edits while keeping the case repeatable. |
+| `./run_e2e_tests.sh --live --format docx` | Request Word output from the same PDF input. This case is experimental. |
+| `./run_e2e_tests.sh --live --model qwen2.5:7b --context 32768 --timeout 600` | Choose a local model, context and time limit in seconds per turn. |
+
+Open `output/test/e2e/<run-id>/report.json` for the result. Exit 0 means the selected case passed, 1 means an observed check failed and 2 means a prerequisite or required evidence was missing. Offline evidence includes script commands, PDFs, notes and page images. Only live runs check agent replies and download links. A blocked run leaves the release check open. Keep reports private. They can include local paths and model output.
+
+The live runner samples file changes every 100 ms. It can miss shorter writes. It checks stored PDF values and text in the field areas, and saves page images for visual review. Review of Word previews, exact file access order and hosted chat downloads still need separate verification. See the [test design](docs/design/file-versioning-e2e.md) for the full plan.
 
 ### Performance tests
 
@@ -196,7 +221,7 @@ python3 scripts/check_pdf_fonts.py Modern "Character Sheet.pdf"
 
 Use `Classic`, `Modern` or `Christmas` for the editable base. The PDF check allows the renderer’s normal auto-fit and bold spell names. Sizes below 8 pt produce a readability warning. Sizes below 6 pt fail validation. Review generated appendix pages and viewer-specific font substitutions visually.
 
-Run `./run_release_tests.sh` from the repository root. It builds a temporary candidate from source, compares every ZIP entry with source, checks the six blank PDFs and both Word downloads, and runs the unit suite and saved fixtures against the extracted skill. It leaves `dist/` and prior exports untouched. The temporary files disappear on exit.
+Run `./run_release_tests.sh` from the repository root. It builds a temporary candidate from source, compares every ZIP entry with source, checks the six blank PDFs and both Word downloads, and runs Bob’s PDF revision test, the unit suite and saved fixtures against the extracted skill. It leaves `dist/` and prior exports untouched. The temporary files disappear on exit.
 
 Word Warrior and Unprepared Practitioner check Character Notes and Character Abilities with and without unprepared spells. Complex Captions checks weapon and spell overflow in both formats. The nine v1 characters test PDF rendering and field values. A fixture that needs a model summary fails with the missing keys. The six v0 characters test preset questions against fresh previews. This mode does not evaluate conversation quality, model-generated notes or live rules.
 
