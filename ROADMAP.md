@@ -4,8 +4,10 @@
 
 ### Character files
 
+[File versioning requirements](docs/specs/file-versioning-requirements.md) · [Skill guide](.agents/skills/create-dnd-character-sheets/references/file-versioning.md)
+
 - [ ] Verify the v3 upload safeguards in a fresh session. Preserve each direct upload byte-for-byte in `input/uploads/`, keep same-name uploads separate and stop if verification fails.
-- [ ] Verify that the model keeps the final sheet in session context and saves it in `output/character_sheets/`. Edit the visible sheet between revisions and confirm those edits override internal drafts in `output/character_sheets/drafts/`.
+- [ ] Check that chat links to the numbered draft and updates the latest sheet. Edit a sheet and its notes between turns. Verify both edits survive and no JSON is left in the project.
 
 ### Templates
 

@@ -1,25 +1,15 @@
 # develop
-
+# v0.3.0 Christmas Release
 - 2026-12-18 — `develop` — Added Rambling Ranger to verify multiline field limits and complete journal text across two appendix pages. Restored Complex Captions data, adapted Word exports to the revised appendix headings and separated fixture warnings from passes and failures.
-
 - 2026-12-18 — `develop` — Set an 8 pt recommended minimum and 6 pt absolute floor for populated text. Added guidance for individual table cells, linked overflow notes and the Complex Captions Word and Modern PDF release checks. Preserved the wider Character Notes spell column.
-
 - 2026-12-18 — `develop` — Added separate Word and PDF template font checks and saved export comparisons. Release now checks both formats before replacing downloads. Preserved Word table font settings during population, retained 8 pt Notes spell rows, and matched Weapons spacing to Armor. Confirmed both font suites block deliberately altered releases. PDF auto-fit below 6 pt is reported separately. Live model exports remain unverified.
-
 - 2026-12-18 — `develop` — Added standalone Character Notes v3 and Character Abilities v2 downloads and checks that both match the templates bundled with the skill.
-
 - 2026-12-18 — `develop` — Switched new Character Abilities documents to Appendix Template Extended v2. Treat sample wording as formatting guidance, retain spell column labels and keep Equipment details below the heading. Verified nine spell tables for Word Warrior and seven for Unprepared Practitioner. Visual pagination remains unchecked.
-
 - 2026-12-18 — `develop` — Removed Heading 5 from Equipment in Character Notes v3 so it matches Pack. Added regression checks in both Word fixtures.
-
 - 2026-12-18 — `develop` — Renamed the Word fixture without unprepared spells to Unprepared Practitioner. Verified its name in both document filenames, headings and backstory.
-
 - 2026-12-18 — `develop` — Renamed the Python runner to `fixture_population.py`. Both Word Warrior cases now export Notes and Abilities alongside the nine PDF fixtures in `output/test/character_sheets/v1/`.
-
 - 2026-12-18 — `develop` — Included both Word Warrior checks in fixture population and isolated release tests. Added numbered Word exports and updated the README for both renamed shell scripts.
-
 - 2026-12-18 — `develop` — Added Word Warrior to test Character Notes v3 and Character Abilities using the renamed Extended v1 appendix. Covered unprepared rituals and omission of an unused Word spell table. Updated appendix references. All 66 unit tests passed. Visual pagination remains unchecked.
-
 - 2026-12-17 — Merged character consistency v6 into `develop` at 9a6d6fd. Preserved all develop templates and rebuilt the skill ZIP.
 - 2026-12-17 — Fast-forwarded `experiment/character-consistency-v6` to `develop` at 9a6d6fd.
 - 2026-12-17 — `develop` — Added isolated offline release validation and a separate local model probe. Verified 47 ZIP entries, seven generated downloads, 43 tests, eight exports and six question fixtures.
