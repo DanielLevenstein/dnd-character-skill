@@ -97,6 +97,39 @@ def draft(root, name, source, baseline, number=None, character=None):
     return {"draft": str(target), "baseline": fingerprint(current, state["files"], notes, target.name)}
 
 
+def render_draft(root, name, baseline, render, review, *, inputs, character=None, number=None):
+    """Render once, freeze the result, then review the numbered file read-only.
+
+    inputs is a Markdown record of layout, render settings and additional source
+    values needed to replay this attempt. Publication stays a separate step.
+    """
+    state = inspect(root, name, character)
+    if state["baseline"] != baseline:
+        raise ValueError("Reload output edits before rendering.")
+    notes = Path(state["notes"])
+    original = notes.read_text(encoding="utf-8")
+    if not original.strip() or not inputs.strip():
+        raise ValueError("Supply working notes and render inputs before rendering.")
+    with TemporaryDirectory() as temp:
+        target = Path(temp) / name
+        render(target)
+        result = draft(root, name, target, baseline, number, character)
+    saved = Path(result["draft"])
+    try:
+        if review(saved) is False:
+            raise ValueError("Draft review failed.")
+    except Exception as error:
+        # Keep failed inputs distinct from the snapshots of published sheets.
+        folder = notes.parent / "drafts" / "failed"
+        check_output(folder / (saved.stem + ".md"))
+        folder.mkdir(parents=True, exist_ok=True)
+        with (folder / (saved.stem + ".md")).open("x", encoding="utf-8") as report:
+            report.write(f"# {saved.name} — review failed\n\n{type(error).__name__}: {error}\n\n"
+                         f"## Render inputs\n\n{inputs}\n\n## Working notes\n\n{original}")
+        raise
+    return result
+
+
 def show(root, name, version, baseline, character=None):
     """After review, pair the notes with the draft and refresh the latest sheet."""
     output, current, notes = paths(root, name, character)

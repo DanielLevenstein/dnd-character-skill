@@ -25,6 +25,8 @@ Keep the **Detailed Spells** and **Full Backstory** page headings in separate, p
 
 Keep each section independently editable with one multiline AcroForm field per section box. Match the widget rectangle to the box interior and regenerate its visible appearance whenever its dimensions or content change. Keep the base sheet and appendix fields interactive in the saved copy.
 
+For each repeated continuation, use `pdf_spell_names.fancy_template_key(widget.field_name)` for page-local lookup of headings, casting information and both columns. Keep the unique PDF names, including numeric suffixes. Clear unused titles and their saved appearances. Reopen the numbered draft and use `is_fancy_column` to check every complete entry once in stored and visible text. Verify each footer and the final sources.
+
 ## Lay out Detailed Spells by level
 
 Include the full rules description for every cantrip and prepared spell, the spells in the notes' `### Cantrips` and `### Prepared Spells` groups. Leave unprepared spells, such as the rest of a Wizard's spellbook, out of the Fancy appendix. Use the character’s rules edition and approved sources from the [rule lookup guide](rule-lookup.md). Use the Character Abilities source when it contains the complete entry. If it contains only a name, a first line, or a summary, retrieve the full entry from the approved source and carry it into the Character Abilities source before export. Include every description paragraph, rules table or list, and any higher-level casting or cantrip scaling text. If complete text is unavailable, identify the affected spell and ask the player for its source or text.

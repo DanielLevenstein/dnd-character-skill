@@ -41,9 +41,9 @@ Before you change an existing character, follow these steps.
 
 ## 3. Make and check a draft
 
-Save a numbered draft in the sheet’s `drafts/` folder. Start at `_1`. Add one to the highest number used for that name across sheets and notes. Keep old drafts and skip used numbers.
+Use [render_draft](file-management.md#sheet-tools) before validation, preview or review. Never render twice into a shared temporary file. For each attempt, save a numbered draft in the sheet’s `drafts/` folder. Start at `_1`. Add one to the highest number used for that name across sheets and notes. Keep old drafts and skip used numbers.
 
-Open the draft and check each page. Check the values, layout and fields. For Word, check a PDF preview too. Keep the Word file as the download. If the draft needs work, fix it in a new draft. Leave the latest sheet alone until you show a draft.
+Open only the numbered draft for review. Name previews after that draft and page. If review fails, keep the failed sheet, its inputs and error in the attempt history. Inspect again before retrying. Check each page. Check the values, layout and fields. For Word, check a PDF preview too. Keep the Word file as the download. If the draft needs work, fix it in a new draft. Leave the latest sheet alone until you show a draft.
 
 ## 4. Share the draft
 

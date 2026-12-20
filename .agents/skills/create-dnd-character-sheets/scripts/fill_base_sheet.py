@@ -90,6 +90,20 @@ def normalize_layout(layout):
     return layout
 
 
+def record_appendix_choice(data, reply):
+    """Resolve a Fancy or Dynamic menu reply against the prior sheet before export."""
+    choice = normalize_layout(" ".join(reply.title().split()))
+    if choice in ("Fancy", "Dynamic"):
+        previous = normalize_layout(data.get("layout", ""))
+        base = "Classic" if previous in ("Classic", "Default Classic", "Extended Classic",
+                                         "Dynamic Classic", "Fancy Classic") else "Modern"
+        choice = f"{choice} {base}"
+    if choice not in ("Fancy Modern", "Fancy Classic", "Dynamic Modern", "Dynamic Classic"):
+        raise ValueError("Expected a Fancy or Dynamic choice with an optional base.")
+    data["layout"] = choice
+    return f"Recorded: {choice} (PDF)"
+
+
 def check_layout(layout):
     """Reject layout names the renderers would misread. Base-first names such as "Classic Fancy"
     are accepted; load_notes stores them in the canonical style-first order."""

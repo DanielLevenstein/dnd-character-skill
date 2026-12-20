@@ -11,10 +11,18 @@ Save each new upload in `input/uploads/` with `python3 scripts/store_upload.py -
 Run `python3 scripts/sheet_versions.py --root PROJECT_ROOT` with these commands. Use the character’s name in place of Bob.
 
 1. Run `inspect "Bob.pdf"` before editing. Compare the file hashes with the last check. Read the files and merge edits into `output/character_notes/Bob.md`. Check again after saving the notes. Account for every change. Keep the new baseline in memory.
-2. Render from those notes in a private temp folder. Run `draft "Bob.pdf" TEMP/Bob.pdf --baseline BASELINE`. Open the numbered draft it returns. Check it before you share it.
+2. Import `sheet_versions` from the skill scripts directory. Run the following for each PDF or Word export, including retries. Supply the baseline from step 1. The render function writes one completed sheet to the supplied path. The review function opens the numbered file read-only, validates it and raises on failure. Include the layout, template version, additional field values and render settings in the Markdown input record.
+
+   ```python
+   result = sheet_versions.render_draft(
+       root, "Bob.pdf", baseline, render, review, inputs=render_inputs
+   )
+   ```
+
+   On failure, stop before publishing. Keep the numbered sheet in place and its report under `output/character_notes/drafts/failed/`. Inspect again and use a new number. On success, visually check the numbered file in `result["draft"]` and use `result["baseline"]` for publication. For a visual failure, save the same report with the findings and retry. Never review a temporary sheet or call the low-level draft command after review.
 3. Run `show "Bob.pdf" "Bob_3.pdf" --baseline DRAFT_BASELINE` with the filename and baseline from step 2. Link to the path it prints. If a check fails, reload the player’s files and reconcile the changes.
 
-For a second layout or a separate Word file, use a label like `Bob - Fancy.pdf` and pass `--character "Bob"` before each command. This keeps one working file, `Bob.md`, for all of Bob’s sheets.
+For a second layout or a separate Word file, use a label like `Bob - Fancy.pdf` and pass `--character "Bob"` before each command and `character="Bob"` to `render_draft`. This keeps one working file, `Bob.md`, for all of Bob’s sheets.
 
 For scripts that take JSON paths, work inside a private `TemporaryDirectory` outside the project. Copy only the needed notes into it. Put their in-memory data in `.json/NOTES.json` beside the temp notes. Keep all tool inputs and reports there until you read them back. Only save player documents to the project. Close the temp folder in the same tool call.
 

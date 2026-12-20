@@ -30,6 +30,16 @@ def read_character(sheet, notes, addition):
 
 def run_offline(skill, journey, evidence, report, changed):
     root, notes = journey.root, journey.notes
+    # Import from the freshly installed ZIP without writing bytecode into it.
+    previous = sys.dont_write_bytecode
+    sys.dont_write_bytecode = True
+    sys.path.insert(0, str(skill / "scripts"))
+    try:
+        import sheet_versions
+    finally:
+        sys.path.pop(0)
+        sys.dont_write_bytecode = previous
+    require(Path(sheet_versions.__file__).parent == skill / "scripts", "Wrong versioning module")
 
     def run(script, *args, reject=None):
         cmd = [sys.executable, "-B", str(skill / "scripts" / script), *map(str, args)]
@@ -75,13 +85,16 @@ def run_offline(skill, journey, evidence, report, changed):
             (temp / ".json/Bob.json").write_text(json.dumps(data))
             fields = temp / "fields.json"
             run("fill_base_sheet.py", copy, "--field-template", fields)
-            run("fill_base_sheet.py", copy, temp / "Bob.pdf", "--fields", fields)
-            saved = json.loads(versions("draft", temp / "Bob.pdf", "--baseline", baseline))
+            saved = sheet_versions.render_draft(
+                root, "Bob.pdf", baseline,
+                lambda path: run("fill_base_sheet.py", copy, path, "--fields", fields),
+                lambda path: check_sheet(path, expected, stage),
+                inputs=fields.read_text(),
+            )
         draft = Path(saved["draft"])
         require(draft == journey.latest.with_name(f"Bob_{number}.pdf"), "Wrong draft path or number")
         key = draft.relative_to(root).as_posix()
         require(journey.unchanged() == {**before, key: digest(draft)}, "Draft changed other files")
-        check_sheet(draft, expected, stage)
         shutil.copyfile(draft, stage / draft.name)
         args = (draft.name, "--baseline", saved["baseline"])
         if number == 2:

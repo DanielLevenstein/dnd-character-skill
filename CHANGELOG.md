@@ -1,4 +1,8 @@
 # feature/new-year
+- 2026-12-20 — `feature/new-year` — Proposed [separate responsibilities for sheet versioning](docs/design/sheet-file-management.md) across the workflow guide, tool reference and Python safeguards.
+- 2026-12-20 — `feature/new-year` — Consolidated Stage 4 menus and layout defaults in `template-selection-prompt.md`. Export uses the recorded layout. Removed duplicate prompts and added a regression check for the shared guide.
+- 2026-12-20 — `feature/new-year` — `references/template-selection-prompt.md` now tells the model never to ask Classic or Modern when the player names Fancy or Dynamic alone; it records `Fancy Modern` or `Dynamic Modern` (or the existing base) and exports. Spec update left as a TODO.
+- 2026-12-20 — `feature/new-year` — Fixed the three New Year UAT blockers in source. Save numbered renders before review, preserve failed attempts, populate repeated Fancy spell pages and resolve Fancy or Dynamic to the requested or inherited base, otherwise Modern. All 124 unit tests, the seven-page New Light replay, the release build and the packaged offline PDF journey passed. Live UAT remains open.
 - 2026-12-20 — `feature/new-year` — Extended New Light PDF fixture coverage to Midnight Chimes, Festivals and New Life. All three exports passed without warnings. The regression test checks each page title and populated character, story and spell fields.
 - 2026-12-20 — `feature/new-year` — Repaired links to `directory_management.md` and aligned holiday export names and font checks with the PDF renderer. Added regression coverage.
 - 2026-12-20 — `feature/new-year` — Moved the Stage 4 menu into `references/template-selection-prompt.md`. Current shows the holiday designs and an Other option. Choosing Other opens the second menu.

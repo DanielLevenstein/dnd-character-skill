@@ -21,6 +21,21 @@ class ExportReferences(unittest.TestCase):
             for link in re.findall(r"\]\(([^)]+directory_management\.md|directory_management\.md)\)", text):
                 self.assertEqual((path.parent / link).resolve(), guide, str(path))
 
+    def test_stage_four_and_export_share_one_selection_guide(self):
+        guide = "template-selection-prompt.md"
+        for path in (SKILL / "SKILL.md", SKILL / "assets/templates/question_template.md",
+                     SKILL / "references/chat-workflow.md", SKILL / "references/sheet-export.md"):
+            text = path.read_text()
+            self.assertIn(guide, text, path)
+            self.assertNotIn("Use Default Modern if", text, path)
+            self.assertNotIn("sheet-export.md#template-selection", text, path)
+        export = (SKILL / "references/sheet-export.md").read_text()
+        self.assertNotIn("## Template selection", export)
+        self.assertNotIn("ask which format", export)
+        selection = (SKILL / "references" / guide).read_text()
+        self.assertIn("## Fancy and Dynamic", selection)
+        self.assertIn("Proceed directly to export.", selection)
+
     def test_holiday_export_names_and_templates(self):
         export = (SKILL / "references/sheet-export.md").read_text()
         catalog = (renderer.TEMPLATES / "README.md").read_text()

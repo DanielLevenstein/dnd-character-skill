@@ -16,6 +16,8 @@ def verify_candidate(candidate):
     templates = candidate / "templates"
     expected = {f"{base}-{layout}-Sheet.pdf" for base in ("Classic", "Modern")
                 for layout in ("Default", "Dynamic", "Fancy")}
+    expected.update({"Holiday-New-Year-Midnight-Chimes.pdf",
+                     "Holiday-New-Year-Festivals.pdf", "Holiday-New-Year-New-Life.pdf"})
     actual = {path.name for path in templates.glob("*.pdf")}
     if actual != expected:
         raise ValueError(f"Unexpected or missing downloads: {actual ^ expected}")
@@ -59,6 +61,8 @@ def main():
                        check=True, stdout=subprocess.DEVNULL)
         verify_candidate(candidate)
         shutil.copytree(ROOT / "tests", work / "tests", ignore=shutil.ignore_patterns("__pycache__"))
+        evidence = Path("docs/bugs/evidence/new-light-fancy")
+        shutil.copytree(ROOT / evidence, work / evidence)
         failed = []
         print("== Bob PDF versioning", flush=True)
         with tempfile.TemporaryDirectory(prefix="bob-release-") as folder:

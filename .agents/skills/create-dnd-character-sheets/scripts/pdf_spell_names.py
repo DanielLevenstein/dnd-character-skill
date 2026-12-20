@@ -20,6 +20,18 @@ BOLD_FONT = pdf.Font("hebo").buffer
 PLACEHOLDER = " "
 
 
+def fancy_template_key(name):
+    """Use the template key for page-local lookup only. Keep unique PDF field names."""
+    if name.startswith("Appendix_SpellContinuation_"):
+        return re.sub(r" \[\d+\]$", "", name)
+    return name
+
+
+def is_fancy_column(name):
+    return bool(re.fullmatch(r"Appendix_(?:DetailedSpells|SpellContinuation)_(?:Left|Right)",
+                             fancy_template_key(name)))
+
+
 def is_spell_name_field(name):
     """Recognize Classic and Modern spell-list widget names."""
     return re.fullmatch(r"spell_(?:level_\d_)?\d+_name", name) is not None

@@ -45,7 +45,7 @@ from fill_base_sheet import (
 )
 from layout_appendix import MIN_SIZE, appendix_height, render as render_appendix
 from normalize_classic_fields import register_widgets
-from pdf_spell_names import bold_spell_lines, bold_spell_lines_rich, is_spell_name_field
+from pdf_spell_names import fancy_template_key, is_fancy_column, bold_spell_lines, bold_spell_lines_rich, is_spell_name_field
 
 # Only base PDF fields intended to hold a summary of a named notes section.
 SUMMARY_SECTIONS = {
@@ -313,8 +313,7 @@ def validate_pdf(path, data, note):
                     (page, widget)
                     for page in pages
                     for widget in page.widgets()
-                    if re.fullmatch(r"Appendix_(?:DetailedSpells|SpellContinuation)_(?:Left|Right)",
-                                    widget.field_name)
+                    if is_fancy_column(widget.field_name)
                 ]
             else:
                 spell_fields = [
@@ -337,7 +336,14 @@ def validate_pdf(path, data, note):
                         raise ValueError(f"Unprepared spell {name!r} must not appear in the {data['layout']} appendix.")
                     continue
                 entry = f"{name}\n{spell_text}"
-                for page, widget in spell_fields:
+                if data["layout"].startswith("Fancy"):
+                    stored = [(p, w) for p, w in spell_fields
+                              if contains_complete_text(entry, w.field_value or "")]
+                    if len(stored) != 1:
+                        raise ValueError(f"Spell {name!r} must appear in full in one appendix field.")
+                else:
+                    stored = spell_fields
+                for page, widget in stored:
                     if contains_complete_text(entry, shown_text(page, widget)):
                         if not displays_bold_spell(page, widget, name.translate(PLAIN)):
                             raise ValueError(f"Spell {name!r} must display in bold in the appendix.")
@@ -401,21 +407,27 @@ def render_fancy(data, note, base, destination):
             document.insert_pdf(appendix, from_page=number, to_page=number, widgets=True)
             page = document[-1]
             for widget in page.widgets():
-                if widget.field_name in values:
-                    spells_column = re.fullmatch(
-                        r"Appendix_(?:DetailedSpells|SpellContinuation)_(?:Left|Right)", widget.field_name
-                    )
-                    if widget.field_flags & pdf.PDF_TX_FIELD_IS_MULTILINE and values[widget.field_name]:
+                key = fancy_template_key(widget.field_name)
+                if key in values:
+                    spells_column = is_fancy_column(key)
+                    if widget.field_flags & pdf.PDF_TX_FIELD_IS_MULTILINE and values[key]:
                         size = widget.text_fontsize
-                        while size > MIN_SIZE and appendix_height(values[widget.field_name], size, widget.rect.width) > widget.rect.height:
+                        while size > MIN_SIZE and appendix_height(values[key], size, widget.rect.width) > widget.rect.height:
                             size = max(MIN_SIZE, size - 0.5)
-                        if spells_column and appendix_height(values[widget.field_name], size, widget.rect.width) > widget.rect.height:
-                            name = values[widget.field_name].splitlines()[0]
+                        if spells_column and appendix_height(values[key], size, widget.rect.width) > widget.rect.height:
+                            name = values[key].splitlines()[0]
                             raise ValueError(f"Spell {name!r} cannot fit in a full Fancy spell column.")
                         widget.text_fontsize = size
-                    widget.field_value = str(values[widget.field_name]).translate(PLAIN)
+                    widget.field_value = str(values[key]).translate(PLAIN)
+                    # An empty string alone leaves PyMuPDF's prefilled appearance intact.
+                    empty = not widget.field_value
+                    if empty:
+                        widget.field_value = " "
                     widget.update()
-                    if spells_column:
+                    if empty:
+                        document.xref_set_key(widget.xref, "V", "()")
+                        document.xref_set_key(widget.xref, "DV", "null")
+                    if spells_column and not empty:
                         bold_spell_lines_rich(page, widget, (name.translate(PLAIN) for name, _, _, _ in spells))
                 elif number == 3 and not story and widget.field_name == "Appendix_FullBackstory":
                     page.delete_widget(widget)
@@ -451,6 +463,7 @@ def render_fancy(data, note, base, destination):
                 values[f"{prefix}_{side}"] = text
             if len(pair) == 1:
                 values[f"{prefix}_Right_Title"] = ""
+                values[f"{prefix}_Right"] = ""
             add(1 if index == 0 else 2, values)
         if story or sources:
             closing = {"Appendix_Sources": sources}

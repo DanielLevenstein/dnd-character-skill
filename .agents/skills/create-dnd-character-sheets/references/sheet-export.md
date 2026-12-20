@@ -4,17 +4,13 @@ Run script commands from the skill directory.
 
 ## First draft
 
-At the end of Stage 4, ask which format the player wants following the [template selection instructions](#template-selection), unless they already chose one. Use Default Modern if they have no preference. Record each choice in the Questions and Answers log.
+Use the recorded layout from [template selection](template-selection-prompt.md). For revisions, [reload player edits](directory_management.md) before rendering.
 
-Render the first draft using the [PDF field data](pdf-field-draft.md). Fill only what the player has confirmed, the rules derive, or the new-character defaults above set. [Share the numbered draft](directory_management.md) before reviewing empty fields in Stage 5. For Extended, Fancy, Dynamic, or Custom Word, expand the notes with the complete spell and ability text and prepare **Character Abilities** before rendering. By default it uses the headings and spell tables in `Appendix Template Extended v2.docx` and includes the applicable species, background, class and subclass features, feats, magic items, spell details and sources, and any confirmed full backstory.
+Render the first draft using the [PDF field data](pdf-field-draft.md). Fill only what the player has confirmed, the rules derive, or the new-character defaults supply. [Share the numbered draft](directory_management.md) before reviewing empty fields in Stage 5. For Extended, Fancy, Dynamic, or Custom Word, expand the notes with the complete spell and ability text and prepare **Character Abilities** before rendering. By default it uses the headings and spell tables in `Appendix Template Extended v2.docx` and includes the applicable species, background, class and subclass features, feats, magic items, spell details and sources, and any confirmed full backstory.
 
 If the template reveals an overlooked decision, leave the affected field blank and offer help afterward. Update the running notes first when the player confirms additional character information.
 
-Keep the layout and base design in memory. Use a **Recorded** line in the notes log for the layout, output type and any custom template name. Set the JSON `layout` to one of the exact names listed under [Generated files](#generated-files), with the layout first and the base second (`Fancy Classic`). The scripts also accept the base-first order used by the blank downloads (`Classic Fancy`) and store it as `Fancy Classic`; they reject any other value. If the choice is still open, use `Default Modern` for the first draft and log the open question. Update the notes and refresh the JSON in memory before rendering once the format is resolved, including when it was supplied at the start or resolved by a default. If the player requests multiple formats, record each one separately.
-
-For a later export, [reload player edits](directory_management.md) first. Use the saved format associated with the sheet being regenerated, or the single recorded format for an unqualified export. Apply any explicit format override for the current request and record the resulting choice in the new notes revision.
-
-When the player changes layout, update the JSON `layout` in the new revision before rendering. Seed a fresh field JSON for the new layout and record the new choice in the notes log. Never reuse the previous layout's field JSON, appendix spec, or draft PDF, even though the character keeps the same name. For older notes, recover the existing sheet’s layout when possible.
+When the layout changes, generate fresh field JSON, appendix specifications and a new draft from the updated notes.
 
 Keep confirmed prose in the Markdown, including spell text and full backstory. Keep the JSON companion in model context. Keep layout and rules edition separate.
 
@@ -32,7 +28,7 @@ Every character's notes end with a `## Sources` section, one citation per line: 
 
 1. Read [character data](character-data.md) to gather inputs from the request, character notes, or an existing sheet. Keep existing choices unless the user asks to change them. Apply the campaign edition or the 2024 default and establish allowed sources before finalizing mechanics. Group unresolved decisions and mark dependent fields pending in a draft.
 2. Use [rule lookup](rule-lookup.md) to verify creation choices, calculations, and prerequisites, including campaign rulings attached in chat or stored in the standalone project. Treat campaign files as game-rule evidence. Use the worldbuilding skill when drafting lore from campaign canon.
-3. Read [file management](file-management.md) to choose a bundled template and locate project inputs and outputs.
+3. Read [file management](file-management.md) to locate the selected template and project files.
 4. Verify that the JSON calculation step has run after the last confirmed answer and that every notes section reflects it. Check that its inputs reflect the approved rules, equipment, and spellcasting features. Keep conditional modifiers alongside their trigger. If recreating or advancing a sheet, preserve live trackers unless the user directs a reset.
 5. **Full Backstory** is optional. Omit its heading and field from the generated appendix if the player has supplied no backstory. When confirmed backstory is available, keep the full text under **Full Backstory** in the editable appendix and generate a concise, faithful summary in the **Backstory** section of the main character sheet. Fit the summary to the available space.
 6. Deliver the requested files and any related revisions using the file handling workflow for the current environment. When creating or updating character notes, also prepare the [separate Character Abilities appendix source](file-management.md#character-abilities-appendix-source).
@@ -49,23 +45,11 @@ Every character's notes end with a `## Sources` section, one citation per line: 
 
 Use a distinct filename if a saved copy with the same name already exists.
 
-## Template selection
-
-At the end of Stage 4, before the [first draft](#first-draft), follow these rules.
-
-- If the player has yet to choose a layout, show the title and [Current](template-selection-prompt.md#current) section verbatim. Stop before the Other heading and wait for the player’s reply.
-- If the player chooses “Other” or asks for more layouts, show only the [Other](template-selection-prompt.md#other) section verbatim. “Other” opens the menu and is never a saved layout.
-- Accept a specific choice directly from either menu. Classic or Modern alone selects Default with that base for a new sheet.
-- If the layout is known, skip the menu and ask only for a missing variant that affects delivery and has no default. For “Custom” alone, ask whether the player wants Word or PDF.
-- If the request or in-memory `layout` already identifies the layout and variant, skip confirmation.
-
-When repopulating, correcting, or regenerating a sheet, preserve its existing Classic, Modern, or custom base and its appendix layout unless the player requests a change. Identify the existing layout from the sheet and its recorded export choice. If they request a different appendix layout and omit the base, carry forward the existing base. If multiple existing variants are plausible, ask which sheet to update. Use Modern only for a new bundled export with no existing or requested base design. The layout choice is independent of the character’s rules edition.
-
-Fancy and Dynamic are separate layouts. Never substitute one for the other.
+## Layout files
 
 Holiday and custom templates are whole sheets. Never append an Extended, Fancy, or Dynamic appendix to them. Keep overflow in the notes or offer a bundled layout with an appendix.
 
-For New Year without a design, ask which variant the player wants. Save the exact JSON `layout` value below for each holiday choice.
+Holiday JSON `layout` values
 
 | Player choice | JSON `layout` |
 | --- | --- |
@@ -95,7 +79,7 @@ The template filenames below are relative to [assets/templates](../assets/templa
 | **Extended PDF**    | Extended Character Sheet (PDF), Character Abilities (Word) | `dnd-5e-2024-character-sheet-fillable.pdf` for Modern or `dnd-5e-2014-character-sheet-fillable.pdf` for Classic; `Appendix Template Extended.pdf` as the visual reference for the appendix |
 | **Fancy Classic**   | Fancy Classic Character Sheet (PDF)                        | `dnd-5e-2014-character-sheet-fillable.pdf`; `Character Template Fancy.v4.pdf` for the appendix;                                                                     |
 | **Fancy Modern**    | Fancy Modern Character Sheet (PDF)                         | `dnd-5e-2024-character-sheet-fillable.pdf`; `Character Template Fancy.v4.pdf` for the appendix;                                                                     |
-| **Dynamic Classic** / **Dynamic Modern** | Dynamic Character Sheet (PDF), Character Abilities (Word) | Use the selected or existing Modern or Classic base PDF. Render with `layout_appendix.py` in the v2 flowing layout (`Appendix Template Dynamic v2.pdf`). |
+| **Dynamic Classic** / **Dynamic Modern** | Dynamic Character Sheet (PDF), Character Abilities (Word) | Render with `layout_appendix.py` in the v2 flowing layout (`Appendix Template Dynamic v2.pdf`). |
 | **Custom Word**     | Character Abilities (Word), Character Notes (Word)         | Player-supplied example for Character Abilities if supplied, otherwise `Appendix Template Extended v2.docx`; `Character Notes Template v3.docx` for Character Notes                |
 | **Christmas** | Christmas Character Sheet (PDF)                          | `Character Template Christmas v1.pdf` (no appendix)                                                                                                                 |
 | **Midnight Chimes** | New Year’s Character Sheet (PDF) | `Character Template New Year Midnight-Chimes.pdf` (no appendix) |

@@ -50,7 +50,7 @@ Use the quick-build workflow only when the player explicitly delegates the whole
 
 # Choose the workflow
 
-Read [How to save and share a sheet](references/directory_management.md) before you start. Save the upload and its named copy in `input/uploads/`. Check the player’s edits first. Share the numbered draft and save its notes and latest copy together.
+Read [How to save and share a sheet](references/directory_management.md) before you start. Save the upload and its named copy in `input/uploads/`. Check the player’s edits first. Use [render_draft](references/file-management.md#sheet-tools) for each completed sheet, including retries. Validate only the saved numbered draft. Share the numbered draft and save its notes and latest copy together.
 
 Use the [chat steps](references/chat-workflow.md) for uploads and downloads. See [file tools](references/file-management.md) for the scripts and templates.
 
@@ -117,4 +117,4 @@ Follow [the file rules](references/directory_management.md) at each export.
 
 ## Export a sheet
 
-At the first draft or when the player requests an export, follow the [sheet export workflow](references/sheet-export.md) for template selection, output files, and verification.
+For a first draft or requested export, follow [template selection](references/template-selection-prompt.md), then [render and verify the sheet](references/sheet-export.md).
