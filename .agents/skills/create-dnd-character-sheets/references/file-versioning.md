@@ -54,10 +54,6 @@ Open the draft and check each page. Check the values, layout and fields. For Wor
 
 If a save fails, check what was saved before you retry. Keep earlier files safe. Ask before sending a sheet to Drive or another service.
 
-## Keep JSON in memory
-
-Keep JSON in the chat’s working memory. Do not save it in the player’s folders or paste it into the notes. If a tool needs a file, use a private temp folder outside the project. Read the result back into memory and clear the temp files. In a new chat, build the data again from the player’s files.
-
 ## Example
 
 Bob has 17 HP in draft 3. The player changes `Bob.pdf` to 9 HP and asks for a rope. Keep 9 HP and add the rope to `Bob.md`. Check draft 4. Save `Bob_4.md`, update `Bob.pdf` and link to `Bob_4.pdf`. The old link still opens draft 3.

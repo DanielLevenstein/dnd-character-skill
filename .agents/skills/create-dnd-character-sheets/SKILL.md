@@ -5,7 +5,7 @@ description: Make or update a D&D sheet with the 2014 or 2024 rules. Help the pl
 
 ## Record confirmed base ability scores
 
-During creation, once the character has a name, start the notes and load the blank companion into memory as described under [Running character notes](#running-character-notes). Record base scores directly in that working companion, including a partial set if the player is still assigning them. For an existing published character, use the working copy selected by the [versioning workflow](references/file-versioning.md). From the skill directory run `python3 scripts/calculate_character_data.py "PATH/TO/COMPANION.json" --base-score dexterity 14`, substituting the player's ability and value. Repeat the flag in the same command for a batch. The command performs the edit and calculation together and prints the base scores and changed totals. Use those values to update the affected notes and log, then continue with the next relevant question. Leave unresolved increases and dependent totals pending. Skip creation questions, rule lookups and export steps unrelated to the correction. For a changed grant or an imported final score, follow the [ability history instructions](references/character-data.md#trace-ability-score-increases).
+During creation, once the character has a name, copy the blank notes and companion once as described under [Running character notes](#running-character-notes). Record base scores directly in that working companion, including a partial set if the player is still assigning them. For an existing published character, use the working copy selected by the [versioning workflow](references/file-versioning.md). From the skill directory run `python3 scripts/calculate_character_data.py "PATH/TO/COMPANION.json" --base-score dexterity 14`, substituting the player's ability and value. Repeat the flag in the same command for a batch. The command performs the edit and calculation together and prints the base scores and changed totals. Use those values to update the affected notes and log, then continue with the next relevant question. Leave unresolved increases and dependent totals pending. Skip creation questions, rule lookups and export steps unrelated to the correction. For a changed grant or an imported final score, follow the [ability history instructions](references/character-data.md#trace-ability-score-increases).
 
 # External skills
 - Use the PDF skill when available to fill the character sheet and verify the rendered values. Otherwise, use the available PDF tools to perform the same checks.
@@ -50,7 +50,7 @@ Use the quick-build workflow only when the player explicitly delegates the whole
 
 # Choose the workflow
 
-Read [How to save and share a sheet](references/file-versioning.md) before you start. Save the upload and its named copy in `input/uploads/`. Check the player’s edits first. Keep JSON in memory. Share the numbered draft and save its notes and latest copy together.
+Read [How to save and share a sheet](references/file-versioning.md) before you start. Save the upload and its named copy in `input/uploads/`. Check the player’s edits first. Share the numbered draft and save its notes and latest copy together.
 
 Use the [chat steps](references/chat-workflow.md) for uploads and downloads. See [file tools](references/file-management.md) for the scripts and templates.
 
