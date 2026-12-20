@@ -1,10 +1,10 @@
 # Extended Character Sheet
 
-Follow the [template selection table](sheet-export.md#template-selection) for delivery. Render the selected extended layout after finalizing the base sheet.
+Follow the [template selection rules](sheet-export.md#template-selection) for delivery. Render the selected extended layout after finalizing the base sheet.
 
 ## Prepare the appendix
 
-Use the entire latest matching Character Abilities document as the appendix source. Follow the [versioning workflow](file-versioning.md) to locate it. Preserve its heading text, order, and nesting, applying the selected template’s placement instructions. If creating an appendix without a saved version, fill a copy of `Appendix Template Extended v2.docx` and populate it with verified character information.
+Use the entire latest matching Character Abilities document as the appendix source. Follow the [versioning workflow](directory_management.md) to locate it. Preserve its heading text, order, and nesting, applying the selected template’s placement instructions. If creating an appendix without a saved version, fill a copy of `Appendix Template Extended v2.docx` and populate it with verified character information.
 
 For the **Extended** layout, reproduce each approved spell and character ability entry in full. Do not summarize, abridge, or replace an entry with a name or quick-reference note. Preserve rules text, examples supplied in the source, lists, tables, options, and scaling details. If an entry is incomplete, identify the missing material and request the approved source before calling the appendix complete. Use continuation pages when the full entries need more space.
 
@@ -33,6 +33,6 @@ Reopen the extended PDF. Verify the visible heading text, order, and nesting aga
 
 ## Version export
 
-Use the [file rules](file-versioning.md) for the PDF and its Character Abilities file.
+Use the [file rules](directory_management.md) for the PDF and its Character Abilities file.
 
 For fancy character sheet export default to using the latest version of the template. 

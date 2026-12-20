@@ -1,6 +1,6 @@
 # File tools and templates
 
-Follow [How to save and share a sheet](file-versioning.md) for all file rules.
+Follow [How to save and share a sheet](directory_management.md) for all file rules.
 
 ## Preserve uploads
 
@@ -31,11 +31,11 @@ Use the bundled templates below. Their paths resolve from the skill directory co
 - Default fillable Fancy v4 appendix at `assets/templates/Character Template Fancy.v4.pdf`
 - Dynamic abilities and backstory reference at `assets/templates/Appendix Template Dynamic v1.pdf`
 
-Follow the [file rules](file-versioning.md) for sheets and notes. Keep other sources and feedback under `output/character_notes/`.
+Follow the [file rules](directory_management.md) for sheets and notes. Keep other sources and feedback under `output/character_notes/`.
 
 When generating files, use docx as your output format unless working from a PDF template. 
 
-Resolve game rules using campaign homebrew, then approved rulebooks, then default rules for the campaign’s edition. Use the [file rules](file-versioning.md) when files disagree.
+Resolve game rules using campaign homebrew, then approved rulebooks, then default rules for the campaign’s edition. Use the [file rules](directory_management.md) when files disagree.
 
 Use the player’s character name for new files. Check old names and paths for edits before saving in the new layout.
 
@@ -67,4 +67,4 @@ Treat bundled sample text as formatting examples. Replace it with confirmed char
 
 For maintenance, start from a copy of the player's own DOCX for each supplied document. Keep its headings, paragraph styles, run formatting, tables, headers, footers, page breaks, and section order. Edit only affected runs and cells. Never rebuild the document from extracted plain text. A formatting-only example supplies no character facts. Remove its sample data on the copy. Use the bundled template for a missing document or at the player's request. Ask before any substitution if preservation fails.
 
-For Extended, preserve the existing notes as the appendix source when selected. Restructure them for Dynamic only by request. Reopen and render the result, compare unchanged sections and check that updated text fits and remains editable. Keep the original and follow the [file rules](file-versioning.md).
+For Extended, preserve the existing notes as the appendix source when selected. Restructure them for Dynamic only by request. Reopen and render the result, compare unchanged sections and check that updated text fits and remains editable. Keep the original and follow the [file rules](directory_management.md).

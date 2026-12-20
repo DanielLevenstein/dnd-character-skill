@@ -2,7 +2,7 @@
 
 The blank notes file is [Character Notes Template.md](../assets/templates/Character%20Notes%20Template.md): only the headings and summary lines, with no instructions. This file holds the rules for filling it and the JSON companion's keys.
 
-Use the [file rules](file-versioning.md) for the notes and working data.
+Use the [file rules](directory_management.md) for the notes and working data.
 
 - The JSON companion in model context holds the base sheet values. See [JSON companion](#json-companion) for its keys.
 - `$CHARACTER_NAME.md`, the notes, follows the field order of the Word Extended template, with Traits & Other Fields in place of the base document's Traits: a readable summary of the base-sheet fields, then the appendix content (the Fancy and Dynamic Character Abilities pages and the Extended appendix), Sources and the questions and answers log.

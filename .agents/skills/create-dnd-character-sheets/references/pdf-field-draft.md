@@ -20,7 +20,7 @@ Run all commands below in a [private temp folder](file-management.md#sheet-tools
    ```
 
    Produce the requested appendix if applicable, reopen the initial PDF draft, and verify that the available information is visible and editable. Leave unsupported fields empty.
-5. [Share the draft](file-versioning.md) and apply the [post-render question template](../assets/templates/question_template.md#stage-5-review-the-first-draft). Use the blank report and reopened PDF to distinguish population errors from genuine gaps in the notes. Record the applicable review questions in the running Character Notes under **Questions and Answers**, in the order of importance from Stage 5. Reload the visible sheet and merge player edits into the notes and field data before creating the next JSON/PDF pair.
+5. [Share the draft](directory_management.md) and apply the [post-render question template](../assets/templates/question_template.md#stage-5-review-the-first-draft). Use the blank report and reopened PDF to distinguish population errors from genuine gaps in the notes. Record the applicable review questions in the running Character Notes under **Questions and Answers**, in the order of importance from Stage 5. Reload the visible sheet and merge player edits into the notes and field data before creating the next JSON/PDF pair.
 
 ## Generate the next Character Notes draft
 

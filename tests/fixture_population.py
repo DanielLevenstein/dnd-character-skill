@@ -234,6 +234,10 @@ def run_ollama(url, model, timeout, num_ctx, sources, log_path):
     return validated
 
 
+def has_appendix(data):
+    return data["layout"].startswith(("Fancy", "Extended", "Dynamic"))
+
+
 def validate_pdf(path, data, note):
     with pdf.open(path) as document:
         if document.is_repaired or not document.page_count:
@@ -247,6 +251,11 @@ def validate_pdf(path, data, note):
                 base == "Modern" and data["layout"] == "Default Modern" and len(pages) != required_pages
             ):
                 raise ValueError(f"{data['layout']} has the wrong number of base pages.")
+            if base in fill_base_sheet.EXTRA_BASES:
+                spells = any(data.get(key) for key in ("casting", "cantrips", "prepared", "unprepared", "slots"))
+                required_pages = template.page_count if spells else template.page_count - 1
+                if len(pages) != required_pages:
+                    raise ValueError(f"{base} expected {required_pages} pages, got {len(pages)}.")
             for index in range(required_pages):
                 page, blank = pages[index], template[index]
                 exported = {widget.field_name for widget in page.widgets()}
@@ -297,7 +306,7 @@ def validate_pdf(path, data, note):
                 if not displays_bold_spell(page, widget, widget.field_value):
                     raise ValueError(f"Spell {widget.field_value!r} must display in bold on the base sheet.")
 
-        if data["layout"] != "Custom" and not data["layout"].startswith("Default"):
+        if has_appendix(data):
             if data["layout"].startswith("Fancy"):
                 text = " ".join(page.get_text() for page in pages)
                 spell_fields = [
@@ -342,7 +351,7 @@ def validate_pdf(path, data, note):
             page, widget = entry
             if page.number != pages[-1].number or not contains_complete_text(sources, page.get_textbox(widget.rect)):
                 raise ValueError("Fancy Sources must be fully visible at the bottom of the last page.")
-        elif not data["layout"].startswith("Default") and (sources := fancy_sources(note, spell_entries(note))):
+        elif has_appendix(data) and (sources := fancy_sources(note, spell_entries(note))):
             if not contains_complete_text(sources, text):
                 raise ValueError(f'{data["layout"]} Sources section is missing or incomplete.')
 
@@ -630,7 +639,7 @@ def render_pdf(data, note, values, workspace):
     base = workspace / "base.pdf"
     candidate = workspace / "character-sheet.pdf"
     fill(base_for(data), values, base, casting=bool(data.get("casting")))
-    if data["layout"] == "Custom" or data["layout"].startswith("Default"):
+    if not has_appendix(data):
         return base
     if data["layout"].startswith("Fancy"):
         render_fancy(data, note, base, candidate)
@@ -670,9 +679,20 @@ def verify_summary(path, summary):
     raise ValueError("Missing backstory widget")
 
 
-def run_fixture(args, fixture, workspace, log_path, *, output=None, warn=None, font_warnings=None):
+# New Life uses the saved layout. Reuse the same character for the other designs.
+NEW_LIGHT_VARIANTS = {
+    "new-light-midnight-chimes": "Midnight Chimes",
+    "new-light-festivals": "New Year Festivals",
+}
+
+
+def run_fixture(args, fixture, workspace, log_path, *, output=None, warn=None, font_warnings=None,
+                layout=None):
     """Populate one fixture. Live summaries require a successful model call and visible text."""
     data, note = load_notes(fixture)
+    if layout is not None:
+        fill_base_sheet.check_layout(layout)
+        data["layout"] = layout
     if data["layout"] == "Custom":
         return run_christmas_fixture(args, data, note, workspace, log_path, output, warn, font_warnings)
     return populate(args, data, note, workspace, log_path, output, warn, font_warnings)
@@ -809,7 +829,7 @@ def main():
         for path in sorted(FIXTURES.glob("*.md"))
         if path.is_file()
     }
-    choices = [*fixtures, *DOCUMENT_FIXTURES]
+    choices = [*fixtures, *NEW_LIGHT_VARIANTS, *DOCUMENT_FIXTURES]
     parser.add_argument(
         "--ollama-url",
         default=os.getenv("OLLAMA_URL", OLLAMA_URL),
@@ -871,8 +891,12 @@ def main():
                     destination = run_document_fixture(slug, workspace)
                 else:
                     log_path = LOGS / f"{slug}_{next_number(LOGS, slug, '.log')}.log"
-                    destination = run_fixture(args, fixtures[slug], workspace, log_path,
-                                              font_warnings=font_warnings)
+                    if slug in NEW_LIGHT_VARIANTS:
+                        destination = run_fixture(args, fixtures["new-light"], workspace, log_path,
+                                                  layout=NEW_LIGHT_VARIANTS[slug], font_warnings=font_warnings)
+                    else:
+                        destination = run_fixture(args, fixtures[slug], workspace, log_path,
+                                                  font_warnings=font_warnings)
             except (OSError, RuntimeError, ValueError) as error:
                 failed += 1
                 print(f"FAIL {slug}: {error}", file=sys.stderr, flush=True)

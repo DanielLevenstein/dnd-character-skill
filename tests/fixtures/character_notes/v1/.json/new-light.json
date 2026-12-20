@@ -1,0 +1,233 @@
+{
+  "name": "New Light",
+  "layout": "New Year New Life",
+  "species": "Aasimar",
+  "cls": "Druid",
+  "sub": null,
+  "level": 2,
+  "bg": "Acolyte",
+  "scores": [
+    8,
+    14,
+    13,
+    10,
+    17,
+    13
+  ],
+  "ability_score_history": {
+    "base_scores": [
+      8,
+      14,
+      13,
+      10,
+      15,
+      12
+    ],
+    "increases": [
+      {
+        "ability": "wisdom",
+        "amount": 2,
+        "level": 1,
+        "source": "Acolyte background",
+        "reference": "2024 Player’s Handbook, Character Origins, Acolyte"
+      },
+      {
+        "ability": "charisma",
+        "amount": 1,
+        "level": 1,
+        "source": "Acolyte background",
+        "reference": "2024 Player’s Handbook, Character Origins, Acolyte"
+      }
+    ]
+  },
+  "save_mods": [
+    -1,
+    2,
+    1,
+    2,
+    5,
+    1
+  ],
+  "skill_mods": [
+    2,
+    5,
+    3,
+    -1,
+    1,
+    0,
+    5,
+    1,
+    0,
+    3,
+    3,
+    5,
+    1,
+    1,
+    2,
+    2,
+    2,
+    3
+  ],
+  "saves": "34",
+  "skills": [
+    "Insight",
+    "Religion",
+    "Animal Handling",
+    "Perception"
+  ],
+  "pb": 2,
+  "ac": 15,
+  "hp": 15,
+  "current_hp": 15,
+  "temp_hp": 0,
+  "speed": "30 ft.",
+  "size": "Medium",
+  "init": 2,
+  "passive": 15,
+  "xp": null,
+  "hd": "d8",
+  "langs": "Common, Elvish, Druidic",
+  "arms": "Simple weapons",
+  "tools": "Herbalism Kit, Calligrapher's Supplies",
+  "gear": "Leather armor, shield, sickle, quarterstaff (Druidic focus), Explorer's Pack and Herbalism Kit.\n\nCalligrapher's Supplies, prayer book, golden rising-sun pendant (holy symbol), 10 sheets of parchment and a robe.\n\nSunrise Deer: cast Light on the pendant before Wild Shape if the DM allows the deer to wear it. Otherwise the glowing antlers are cosmetic.",
+  "cp": 0,
+  "sp": 0,
+  "ep": 0,
+  "gp": 17,
+  "pp": 0,
+  "summary": "Born at sunrise on New Year's Day, New Light grew up among priests who taught that every dawn offered a fresh start.\n\nOne winter morning they followed a wounded deer out of the temple gardens. Hours later they emerged on four hooves, golden light shimmering in their antlers.\n\nTravelers now tell of a glowing deer that finds those who have lost their way and guides them safely through the dark.",
+  "attacks": [
+    [
+      "Starry Wisp",
+      "+5",
+      "1d8 Radiant",
+      "60 ft."
+    ],
+    [
+      "Quarterstaff",
+      "+1",
+      "1d6-1 Bludgeoning",
+      "One-handed, 5 ft."
+    ],
+    [
+      "Sickle",
+      "+1",
+      "1d4-1 Slashing",
+      "One-handed, 5 ft."
+    ]
+  ],
+  "casting": "Wisdom",
+  "dc": 13,
+  "attack": 5,
+  "slots": [
+    3
+  ],
+  "cantrips": [
+    "Starry Wisp",
+    "Guidance",
+    "Light",
+    "Thaumaturgy",
+    "Spare the Dying",
+    "Druidcraft"
+  ],
+  "prepared": [
+    "Faerie Fire",
+    "Entangle",
+    "Healing Word",
+    "Goodberry",
+    "Longstrider",
+    "Speak with Animals",
+    "Bless"
+  ],
+  "always_prepared": [
+    "Speak with Animals",
+    "Bless"
+  ],
+  "unprepared": [],
+  "prepared_limit": 5,
+  "calculation_inputs": {
+    "class_levels": null,
+    "saving_throws": {},
+    "skill_checks": {
+      "bonuses": {
+        "arcana": 3,
+        "nature": 3
+      }
+    },
+    "initiative": {
+      "proficiency": "none"
+    },
+    "passive_perception": {},
+    "armor_class": {
+      "base": 11,
+      "dexterity": true,
+      "shield_bonus": 2
+    },
+    "hit_points": {
+      "die_values": [
+        8,
+        5
+      ]
+    },
+    "spellcasting": {},
+    "attack_profiles": [
+      {
+        "name": "Starry Wisp",
+        "ability": "wisdom",
+        "proficiency": "full",
+        "dice": "1d8",
+        "damage_type": "Radiant",
+        "add_ability_to_damage": false,
+        "notes": "60 ft."
+      },
+      {
+        "name": "Quarterstaff",
+        "dice": "1d6",
+        "damage_type": "Bludgeoning",
+        "proficiency": "full",
+        "ability": "strength",
+        "notes": "One-handed, 5 ft."
+      },
+      {
+        "name": "Sickle",
+        "dice": "1d4",
+        "damage_type": "Slashing",
+        "proficiency": "full",
+        "ability": "strength",
+        "notes": "One-handed, 5 ft."
+      }
+    ],
+    "spell_slots": {
+      "rows": {
+        "2": [
+          3
+        ]
+      }
+    },
+    "walking_speed": {
+      "base": 30
+    }
+  },
+  "mods": [
+    -1,
+    2,
+    1,
+    0,
+    3,
+    1
+  ],
+  "hit_dice_total": "2d8",
+  "hit_dice_remaining": "2d8",
+  "spellcasting_modifier": 3,
+  "alignment": "Neutral Good",
+  "shield": true,
+  "hd_spent": 0,
+  "edition": 2024,
+  "armor": [
+    12,
+    13
+  ],
+  "appearance": "In Sunrise Deer form, translucent golden antlers glow like the first light of dawn.",
+  "class_text": "Wild Shape (2 uses, 1 hour). Bonus Action. Gain 2 temporary HP. Recover 1 use on a Short Rest or all on a Long Rest.\n\nSunrise Deer (Deer): golden antlers, 50 ft.\nDawnwolf (Wolf): ivory fur and gold eyes, 40 ft.\nStarlight Spider (Spider): starry markings, climb 20 ft.\nMoonbeam Rat (Rat): silver fur, climb 20 ft.\n\nWild Companion: spend a spell slot or Wild Shape use for Find Familiar.\nMagician: Druidcraft and +3 to Arcana and Nature (included).\n\nAasimar: Darkvision 60 ft., resistance to Radiant and Necrotic damage. Healing Hands 2d4 once per Long Rest. Light uses Charisma.\n\nDruidic: Speak with Animals always prepared.\nMagic Initiate (Cleric): Wisdom. Bless always prepared, 1 free cast per Long Rest.",
+  "ideals": "No creature is beyond redemption. Even the longest night must eventually end."
+}

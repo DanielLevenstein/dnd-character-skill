@@ -1,6 +1,6 @@
 # Fill the Fancy appendix
 
-Use Fancy v4 only for the Fancy Classic and Fancy Modern layouts. Extended and Dynamic PDFs use `scripts/layout_appendix.py` instead. Use the finalized character sheet and latest Character Abilities document as the sources for confirmed content. Read the [template README](../assets/templates/README.md) for shared appendix instructions and use the [file rules](file-versioning.md) for draft numbers and downloads.
+Use Fancy v4 only for the Fancy Classic and Fancy Modern layouts. Extended and Dynamic PDFs use `scripts/layout_appendix.py` instead. Use the finalized character sheet and latest Character Abilities document as the sources for confirmed content. Read the [template README](../assets/templates/README.md) for shared appendix instructions and use the [file rules](directory_management.md) for draft numbers and downloads.
 
 ## Select the PDF
 

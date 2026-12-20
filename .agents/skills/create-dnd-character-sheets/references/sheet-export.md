@@ -4,15 +4,15 @@ Run script commands from the skill directory.
 
 ## First draft
 
-At the end of Stage 4, ask which format the player wants using the [template selection](#template-selection) table, unless they already chose one. Use Default Modern if they have no preference. Record each choice in the Questions and Answers log.
+At the end of Stage 4, ask which format the player wants following the [template selection instructions](#template-selection), unless they already chose one. Use Default Modern if they have no preference. Record each choice in the Questions and Answers log.
 
-Render the first draft using the [PDF field data](pdf-field-draft.md). Fill only what the player has confirmed, the rules derive, or the new-character defaults above set. [Share the numbered draft](file-versioning.md) before reviewing empty fields in Stage 5. For Extended, Fancy, Dynamic, or Custom Word, expand the notes with the complete spell and ability text and prepare **Character Abilities** before rendering. By default it uses the headings and spell tables in `Appendix Template Extended v2.docx` and includes the applicable species, background, class and subclass features, feats, magic items, spell details and sources, and any confirmed full backstory.
+Render the first draft using the [PDF field data](pdf-field-draft.md). Fill only what the player has confirmed, the rules derive, or the new-character defaults above set. [Share the numbered draft](directory_management.md) before reviewing empty fields in Stage 5. For Extended, Fancy, Dynamic, or Custom Word, expand the notes with the complete spell and ability text and prepare **Character Abilities** before rendering. By default it uses the headings and spell tables in `Appendix Template Extended v2.docx` and includes the applicable species, background, class and subclass features, feats, magic items, spell details and sources, and any confirmed full backstory.
 
 If the template reveals an overlooked decision, leave the affected field blank and offer help afterward. Update the running notes first when the player confirms additional character information.
 
 Keep the layout and base design in memory. Use a **Recorded** line in the notes log for the layout, output type and any custom template name. Set the JSON `layout` to one of the exact names listed under [Generated files](#generated-files), with the layout first and the base second (`Fancy Classic`). The scripts also accept the base-first order used by the blank downloads (`Classic Fancy`) and store it as `Fancy Classic`; they reject any other value. If the choice is still open, use `Default Modern` for the first draft and log the open question. Update the notes and refresh the JSON in memory before rendering once the format is resolved, including when it was supplied at the start or resolved by a default. If the player requests multiple formats, record each one separately.
 
-For a later export, [reload player edits](file-versioning.md) first. Use the saved format associated with the sheet being regenerated, or the single recorded format for an unqualified export. Apply any explicit format override for the current request and record the resulting choice in the new notes revision.
+For a later export, [reload player edits](directory_management.md) first. Use the saved format associated with the sheet being regenerated, or the single recorded format for an unqualified export. Apply any explicit format override for the current request and record the resulting choice in the new notes revision.
 
 When the player changes layout, update the JSON `layout` in the new revision before rendering. Seed a fresh field JSON for the new layout and record the new choice in the notes log. Never reuse the previous layout's field JSON, appendix spec, or draft PDF, even though the character keeps the same name. For older notes, recover the existing sheet’s layout when possible.
 
@@ -51,32 +51,30 @@ Use a distinct filename if a saved copy with the same name already exists.
 
 ## Template selection
 
-At the end of Stage 4, before the [first draft](#first-draft), show the layout choices below when the player has yet to choose an export. Ask about a variant only when it affects delivery and the request has no default variant. For a request that says only “Custom,” ask whether the player wants Word or PDF.
+At the end of Stage 4, before the [first draft](#first-draft), follow these rules.
 
-Skip the table and template confirmation when the request or the in-memory `layout` already identifies the requested layout and variant.
-
-
-| Layout        | Variants                             | Appendix                                  | What you get                                                           |
-|---------------|--------------------------------------|-------------------------------------------|------------------------------------------------------------------------|
-| **Default**   | Classic or Modern                    | None                                      | Fillable official 2014 or 2024 sheet                                   |
-| **Extended**  | Word, PDF                            | Standard layout with an editable appendix | Editable Word sheet, or a PDF with an editable appendix                |
-| **Fancy**     | Classic or Modern                    | Fancy layout, editable                    | Base sheet with an editable Fancy appendix                             |
-| **Dynamic**   | Classic or Modern                    | Fillable template, one field per spell    | Base sheet with an editable appendix and a separate field per spell    |
-| **Christmas** | One design                           | None                                      | Fillable three-page holiday sheet (character, story & gear, spells)    |
-| **New Year**  | Midnight Chimes, Festivals, New Life | None                                      | Fillable three-page New Year’s sheet (character, story & gear, spells) |
-| **Custom**    | Word or PDF                          | None                                      | Your own Word layout, or your uploaded PDF filled in                   |
-
-> Which layout would you like me to use?
-> If you select a custom PDF template, you have to upload the template you would like me to populate.
-> For Custom word templates you can either upload an example character sheet from a previous campaign or edit the generated character doc.
+- If the player has yet to choose a layout, show the title and [Current](template-selection-prompt.md#current) section verbatim. Stop before the Other heading and wait for the player’s reply.
+- If the player chooses “Other” or asks for more layouts, show only the [Other](template-selection-prompt.md#other) section verbatim. “Other” opens the menu and is never a saved layout.
+- Accept a specific choice directly from either menu. Classic or Modern alone selects Default with that base for a new sheet.
+- If the layout is known, skip the menu and ask only for a missing variant that affects delivery and has no default. For “Custom” alone, ask whether the player wants Word or PDF.
+- If the request or in-memory `layout` already identifies the layout and variant, skip confirmation.
 
 When repopulating, correcting, or regenerating a sheet, preserve its existing Classic, Modern, or custom base and its appendix layout unless the player requests a change. Identify the existing layout from the sheet and its recorded export choice. If they request a different appendix layout and omit the base, carry forward the existing base. If multiple existing variants are plausible, ask which sheet to update. Use Modern only for a new bundled export with no existing or requested base design. The layout choice is independent of the character’s rules edition.
 
 Fancy and Dynamic are separate layouts. Never substitute one for the other.
 
-Christmas and custom templates are whole sheets: never append an Extended, Fancy, or Dynamic appendix to them (Daniel). Content that doesn't fit stays in the notes, or the player can choose a bundled layout with an appendix instead. Save Christmas as `"layout": "Default Christmas"`; `fill_base_sheet.py` fills it like Classic and Modern, with the same [style rules](template-style.md).
+Holiday and custom templates are whole sheets. Never append an Extended, Fancy, or Dynamic appendix to them. Keep overflow in the notes or offer a bundled layout with an appendix.
 
-New Year is also a whole sheet with no appendix. It has three designs: Midnight Chimes (clock faces and brass Art Deco borders), New Year - Festivals (fireworks and shooting stars above a torchlit town) and New Year New Life (sunrise over mountains, light ink-saving frame). Ask which design when the player asks for New Year without naming one. Save the chosen design as `"layout": "Default Midnight Chimes"`, `"Default New Year Festivals"` or `"Default New Year New Life"`; `fill_base_sheet.py` fills it like Christmas, with the same [style rules](template-style.md). The script fills both name fields and keeps the third page, Spells, only for characters with spells or granted castings. Blank downloads keep all three pages. The corner tab shows only the page number, so nothing needs renumbering.
+For New Year without a design, ask which variant the player wants. Save the exact JSON `layout` value below for each holiday choice.
+
+| Player choice | JSON `layout` |
+| --- | --- |
+| Christmas | `Christmas` |
+| New Year – Midnight Chimes | `Midnight Chimes` |
+| New Year – Festivals | `New Year Festivals` |
+| New Year – New Life | `New Year New Life` |
+
+Use `fill_base_sheet.py` and the [style rules](template-style.md) for all four designs. Fill both name fields. Keep the Spells page only for characters with spells or granted castings. Blank downloads keep all three pages.
 
 - **Fancy** appends pages from `Character Template Fancy.v4.pdf` and fills them with the [Fancy appendix workflow](editable-appendix.md).
 - **Dynamic** renders with `scripts/layout_appendix.py` (`"template": "dynamic"`) in the v2 flowing layout (`Appendix Template Dynamic v2.pdf`): Character Abilities, the spell levels one after another, each under its full "Detailed Spells - Level N" header, then Backstory and Sources. Each spell gets its own name and description fields. `Appendix Template Dynamic v1.pdf` (one page per level) is the blank standalone download. Its Character Abilities page borrows the Fancy boxes (Racial Abilities, Background, Class Abilities, Feats & Magic Items) through each section's `box` key. Follow the [Dynamic spell workflow](dynamic-spells.md) for full spell descriptions and editable slot trackers.
@@ -99,8 +97,10 @@ The template filenames below are relative to [assets/templates](../assets/templa
 | **Fancy Modern**    | Fancy Modern Character Sheet (PDF)                         | `dnd-5e-2024-character-sheet-fillable.pdf`; `Character Template Fancy.v4.pdf` for the appendix;                                                                     |
 | **Dynamic Classic** / **Dynamic Modern** | Dynamic Character Sheet (PDF), Character Abilities (Word) | Use the selected or existing Modern or Classic base PDF. Render with `layout_appendix.py` in the v2 flowing layout (`Appendix Template Dynamic v2.pdf`). |
 | **Custom Word**     | Character Abilities (Word), Character Notes (Word)         | Player-supplied example for Character Abilities if supplied, otherwise `Appendix Template Extended v2.docx`; `Character Notes Template v3.docx` for Character Notes                |
-| **Default Christmas** | Christmas Character Sheet (PDF)                          | `Character Template Christmas v1.pdf` (no appendix)                                                                                                                 |
-| **New Year** | New Year’s Character Sheet (PDF)            | `Character Template New Year Midnight-Chimes.pdf`, `Character Template New Year New-Year-Festivals.pdf` or `Character Template New Year New-Year-New-Life.pdf` (no appendix) |
+| **Christmas** | Christmas Character Sheet (PDF)                          | `Character Template Christmas v1.pdf` (no appendix)                                                                                                                 |
+| **Midnight Chimes** | New Year’s Character Sheet (PDF) | `Character Template New Year Midnight-Chimes.pdf` (no appendix) |
+| **New Year Festivals** | New Year’s Character Sheet (PDF) | `Character Template New Year New-Year-Festivals.pdf` (no appendix) |
+| **New Year New Life** | New Year’s Character Sheet (PDF) | `Character Template New Year New-Year-New-Life.pdf` (no appendix) |
 | **Custom PDF**      | Completed character sheet (PDF)                            | Blank working copy made from the player’s upload (no appendix)                                                                                |
 
 ## Select Classic base pages
@@ -126,7 +126,7 @@ When a value would clip, require scrolling, or crowd the row, leave a concise id
 Run these checks from the skill folder on the actual saved documents before delivery. Preserve the formatting of player-supplied layouts separately.
 
 - For the bundled Word layouts, run `python3 scripts/check_word_fonts.py --notes "NOTES.docx" --abilities "ABILITIES.docx"`. Omit the flag for a document you did not create. Preserve the source paragraph and run fonts, including the point size on the blank row when adding spell entries.
-- For a bundled editable base PDF, run `python3 scripts/check_pdf_fonts.py Modern "SHEET.pdf"` after merging. Use `Classic` or `Christmas` for those bases. Review warnings below 8 pt. A size below 6 pt fails the check. Keep approved text intact.
+- For a bundled editable base PDF, run `python3 scripts/check_pdf_fonts.py Modern "SHEET.pdf"` after merging. For Classic, use `Classic`. For holiday sheets, quote the exact layout name, such as `"New Year New Life"`. Review warnings below 8 pt. A size below 6 pt fails the check. Keep approved text intact.
 - Correct unexpected font changes in the working copy and recheck it. These checks complement visual inspection of the rendered pages. If a check cannot run, report what remains unverified.
 
 ## Verify the base PDF
@@ -151,7 +151,7 @@ For Custom PDF, ask the player to upload the PDF template if they have not provi
 
 Render, save, and link the files listed for the selected layout. Prepare any rendering sources the export needs and link individual files when requested. Mention any edition-specific details that do not fit the selected design.
 
-Use the [file rules](file-versioning.md) for all PDF and Word downloads. Use the character’s name, such as `Bob.pdf` or `Bob.docx`. Keep layout names in the working data. For extra files or more than one layout, add a short label to keep the sheets apart. Keep one set of working notes for the character.
+Use the [file rules](directory_management.md) for all PDF and Word downloads. Use the character’s name, such as `Bob.pdf` or `Bob.docx`. Keep layout names in the working data. For extra files or more than one layout, add a short label to keep the sheets apart. Keep one set of working notes for the character.
 
 Read the [template instructions](../assets/templates/README.md) before rendering. Use `Character Notes Template v3.docx` for the Word notes, `Appendix Template Extended.pdf` as the visual reference for Extended, and `Character Template Fancy.v4.pdf` for Fancy. For an extended PDF, use the finalized base sheet and current Character Abilities document. Follow the [extended PDF workflow](extended-character-sheet.md) for rendering and versioning.
 

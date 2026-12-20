@@ -6,7 +6,7 @@ Install dependencies with `python3 -m pip install -r requirements.txt` and run t
 | Command | Coverage | Model required |
 |---|---|---|
 | `./run_unit_tests.sh` | Tests in `tests/unit/`, including calculations, template checks, PDF regressions and scoring logic | No |
-| `./run_fixture_population_tests.sh` | Populate and reopen nine full PDFs, two focused PDFs and six Word documents using saved character data | No |
+| `./run_fixture_population_tests.sh` | Populate and reopen ten full PDFs, two focused PDFs and six Word documents using saved character data | No |
 | `./run_fixture_population_tests.sh --live-summary` | Generate a fresh summary from an existing story and check it in a PDF | Local Ollama |
 | `./run_release_tests.sh` | Verify a temporary release, test Bob’s PDF revisions, run packaged unit and fixture population tests, and check six preset field reviews | No |
 | `./run_performance_tests.sh` | Time four verified PDF exports and write a JSON report | No |
@@ -80,7 +80,7 @@ Use `Classic`, `Modern` or `Christmas` for the editable base. The PDF check allo
 
 Run `./run_release_tests.sh` from the repository root. It builds a temporary candidate from source, compares every ZIP entry with source, checks the six blank PDFs and both Word downloads, and runs Bob’s PDF revision test, the unit suite and saved fixtures against the extracted skill. It leaves `dist/` and prior exports untouched. The temporary files disappear on exit.
 
-Word Warrior and Unprepared Practitioner check Character Notes and Character Abilities with and without unprepared spells. Complex Captions checks weapon and spell overflow in both formats. The nine v1 characters test PDF rendering and field values. A fixture that needs a model summary fails with the missing keys. The six v0 characters test preset questions against fresh previews. This mode does not evaluate conversation quality, model-generated notes or live rules.
+Word Warrior and Unprepared Practitioner check Character Notes and Character Abilities with and without unprepared spells. Complex Captions checks weapon and spell overflow in both formats. The ten v1 characters test PDF rendering and field values. A fixture that needs a model summary fails with the missing keys. The six v0 characters test preset questions against fresh previews. This mode does not evaluate conversation quality, model-generated notes or live rules.
 
 ### Interactive offline interview
 
@@ -104,7 +104,7 @@ The probe sends all of `SKILL.md` with random codes at both ends and a level 5 r
 
 ### Fixture population
 
-Run `./run_fixture_population_tests.sh` for all 13 fixtures. The runner saves numbered copies of the nine full PDFs, two focused PDFs and six Word documents together in `output/test/character_sheets/v1/`.
+Run `./run_fixture_population_tests.sh` for all 14 fixtures. The runner saves numbered copies of the ten full PDFs, two focused PDFs and six Word documents together in `output/test/character_sheets/v1/`.
 
 Each fixture counts once as passed, warning or failed. A warning means the exported file passed validation with text below the preferred 8 pt. Failures take precedence and return a nonzero exit status.
 
@@ -118,9 +118,17 @@ Each Word fixture generates and reopens Character Notes and Character Abilities.
 ./run_fixture_population_tests.sh --fixture word-warrior --fixture unprepared-practitioner
 ```
 
+[New Light](fixtures/character_notes/v1/new-light.md) is a level 2 Aasimar Druid. The three New Year cases share one saved character and check all three pages, including four Wild Shape forms and the spell list. The second standard language remains open.
+
+```bash
+bash run_fixture_population_tests.sh --fixture new-light --fixture new-light-midnight-chimes --fixture new-light-festivals
+```
+
+Use `new-light` alone for New Life. The full offline fixture run includes all three designs.
+
 Run `./run_fixture_population_tests.sh --fixture saint-nicolas` to generate the Christmas test sheet. The [saved notes](tests/fixtures/character_notes/v1/saint-nicolas.md) and companion use the corrected level and unspent Focus Points. The weapon remains undecided. Only the PDF fixture includes the joke about one level of exhaustion. This test binds the v2 Custom form filler to a temporary copy of the holiday template, omits the unused spell page and checks the printed page count. The packaged v2 renderer still lacks native `Default Christmas` layout selection. The separate Saint Nicolas inference test continues to score the model response.
 
-Select individual PDFs with `--fixture barbra-bard` or repeat `--fixture` to combine characters. The nine v1 PDF fixtures contain all required field values. The test checks the saved values, appearance and appendix content after opening the generated PDF. Missing summaries with source text fail this mode.
+Select individual PDFs with `--fixture barbra-bard` or repeat `--fixture` to combine characters. The ten v1 PDF fixtures contain all required field values. The test checks the saved values, appearance and appendix content after opening the generated PDF. Missing summaries with source text fail this mode.
 
 For Classic and Modern, [fill_base_sheet.py](.agents/skills/create-dnd-character-sheets/scripts/fill_base_sheet.py) reads the form's widget names. Its `values_from_notes()` function maps companion keys such as `ac` to `armor_class`, `gear` to `equipment`, and `summary` to `backstory`. The field draft lists the layout's actual fields. The renderer matches each value by name. Custom templates require an inspection of the supplied form.
 

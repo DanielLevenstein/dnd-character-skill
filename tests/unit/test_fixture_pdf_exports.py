@@ -43,6 +43,47 @@ class FixturePDFExports(unittest.TestCase):
         fields = v1.field_template(data, note)["fields"]
         return v1.render_pdf(data, note, {k: v for k, v in fields.items() if v is not None}, self.root), data, note
 
+    def test_new_light_new_year_population(self):
+        designs = {
+            "new-light": "New Life",
+            "new-light-midnight-chimes": "Midnight Chimes",
+            "new-light-festivals": "New Year - Festivals",
+        }
+        for slug, title in designs.items():
+            with self.subTest(fixture=slug):
+                output = self.root / slug
+                with (patch.object(v1, "OUTPUT", output), patch.object(v1, "LOGS", output),
+                      patch("sys.argv", ["fixture_population", "--fixture", slug]),
+                      patch.object(v1, "ask_ollama", side_effect=AssertionError("Unexpected inference"))):
+                    self.assertEqual(v1.main(), 0)
+                paths = list(output.glob("*.pdf"))
+                self.assertEqual(len(paths), 1)
+                self.check_new_light_pdf(paths[0], title)
+
+    def check_new_light_pdf(self, path, title):
+        with v1.pdf.open(path) as document:
+            self.assertEqual(document.page_count, 3)
+            pages = list(document)
+            for page in pages:
+                self.assertIn(title.casefold(), page.get_text().casefold().splitlines())
+            character, story, spells = [
+                {w.field_name: w.field_value for w in page.widgets()} for page in pages
+            ]
+            self.assertEqual(character["character_name"], "New Light")
+            self.assertEqual(character["class_and_level"], "Druid 2")
+            self.assertEqual(character["armor_class"], "15")
+            self.assertEqual(character["hit_points_current"], "15")
+            self.assertEqual(character["passive_perception"], "15")
+            self.assertEqual(story["character_name_2"], "New Light")
+            for form in ("Sunrise Deer", "Dawnwolf", "Starlight Spider", "Moonbeam Rat"):
+                self.assertIn(form, story["features_and_traits"])
+            self.assertIn("rising-sun pendant", story["equipment"])
+            self.assertIn("wounded deer", story["backstory"])
+            self.assertEqual(spells["spell_slots_1_total"], "3")
+            self.assertEqual(spells["spell_save_dc"], "13")
+            self.assertEqual(spells["spell_level_0_06_name"], "Druidcraft")
+            self.assertEqual(spells["spell_level_1_07_name"], "Bless")
+
     def test_saint_nicolas_christmas_population(self):
         fixture = v1.FIXTURES / "saint-nicolas.md"
         data, _ = v1.load_notes(fixture)

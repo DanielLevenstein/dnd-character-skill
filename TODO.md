@@ -2,12 +2,17 @@
 
 - [ ] Update `docs/specs/file-versioning-requirements.md` item 4 ("Store JSON model context in chat's working memory") to match the skill, which no longer tells the model to keep JSON in memory. Edit the spec in its own change, not together with skill or design files.
 
-- [ ] Update `docs/specs/requirements-extraction-v0.md` R12 (layout table) and R13 (blank downloads) to add the holiday layouts `Default Christmas`, `Default Midnight Chimes`, `Default New Year Festivals` and `Default New Year New Life`, which the skill now supports. Edit the spec in its own change.
+- [ ] Update `docs/specs/requirements-extraction-v0.md` R12 (layout table) and R13 (blank downloads) to add the holiday layouts `Christmas`, `Midnight Chimes`, `New Year Festivals` and `New Year New Life`, which the skill now supports. Edit the spec in its own change.
 
 
 - [ ] Repeat the live creation test and verify running notes, rule lookups and calculations.
 ## Completed
 
+- [x] Test New Light PDF population on all three New Year templates.
+
+- [x] Repair directory management links and align holiday export names with the renderer and font checker.
+
+- [x] Centralize the template selection prompt and show Current first, with Other on request.
 - [x] Created and checked three [New Year’s fillable PDF candidates](docs/design/new-year/README.md).
 - [x] Renamed the sunrise sheet to New Year New Life and revised Starfall. Preserved Midnight Chimes and the original candidates.
 - [x] Renamed the fireworks sheet to New Year - Festivals across all three pages and updated the comparison.

@@ -5,7 +5,7 @@ from pathlib import Path
 import pymupdf as pdf
 
 from font_limits import MIN_SIZE, PREFERRED_SIZE
-from fill_base_sheet import TEMPLATES, fitted_size, template_path
+from fill_base_sheet import EXTRA_BASES, TEMPLATE_NAMES, fitted_size, template_path
 from pdf_spell_names import is_spell_name_field
 
 
@@ -44,11 +44,10 @@ def check_pdf_fonts(template, output):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("layout", choices=("Classic", "Modern", "Christmas"))
+    parser.add_argument("layout", choices=(*TEMPLATE_NAMES, *EXTRA_BASES))
     parser.add_argument("output", type=Path)
     args = parser.parse_args()
-    source = (TEMPLATES / "Character Template Christmas v1.pdf" if args.layout == "Christmas"
-              else template_path(args.layout))
+    source = template_path(args.layout)
     small = check_pdf_fonts(source, args.output)
     if small:
         print(f"WARN below preferred {PREFERRED_SIZE} pt:", ", ".join(small))

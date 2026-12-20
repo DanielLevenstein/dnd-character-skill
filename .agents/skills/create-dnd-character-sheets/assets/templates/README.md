@@ -7,9 +7,9 @@ All template files in this folder and what each one is for. The repository relea
 | Classic Default Sheet      | `dnd-5e-2014-character-sheet-fillable.pdf` | Base sheet for every Classic layout                                     | `Classic-Default-Sheet.pdf`                             |
 | Modern Default Sheet       | `dnd-5e-2024-character-sheet-fillable.pdf` | Base sheet for every Modern layout                                      | `Modern-Default-Sheet.pdf`                              |
 | Christmas Sheet | `Character Template Christmas v1.pdf` | Standalone three-page holiday sheet | `Holiday-Christmas-Sheet.pdf` |
-| New Year Midnight Chimes | `Character Template New Year Midnight-Chimes.pdf` | Standalone three-page New Year’s sheet (`Default Midnight Chimes`) | `Holiday-New-Year-Midnight-Chimes.pdf` |
-| New Year Festivals | `Character Template New Year New-Year-Festivals.pdf` | Standalone three-page New Year’s sheet (`Default New Year Festivals`) | `Holiday-New-Year-Festivals.pdf` |
-| New Year New Life | `Character Template New Year New-Year-New-Life.pdf` | Standalone three-page New Year’s sheet (`Default New Year New Life`) | `Holiday-New-Year-New-Life.pdf` |
+| New Year Midnight Chimes | `Character Template New Year Midnight-Chimes.pdf` | Standalone three-page New Year’s sheet (`Midnight Chimes`) | `Holiday-New-Year-Midnight-Chimes.pdf` |
+| New Year Festivals | `Character Template New Year New-Year-Festivals.pdf` | Standalone three-page New Year’s sheet (`New Year Festivals`) | `Holiday-New-Year-Festivals.pdf` |
+| New Year New Life | `Character Template New Year New-Year-New-Life.pdf` | Standalone three-page New Year’s sheet (`New Year New Life`) | `Holiday-New-Year-New-Life.pdf` |
 | Fancy appendix v4          | `Character Template Fancy.v4.pdf`          | Fancy exports                                                           | `Classic-Fancy-Sheet.pdf`, `Modern-Fancy-Sheet.pdf`     |
 | Fancy appendix v2          | `Character Template Fancy.v2.pdf`          | Old version, on request only                                            | None                                                    |
 | Dynamic appendix v2        | `Appendix Template Dynamic v2.pdf`         | Dynamic exports (flowing spell levels)                                  | None                                                    |
@@ -34,10 +34,10 @@ The model uses the latest version of each template unless the player asks for an
 |----------------------------------|--------------------------------------------|---------------------------------------------------------------------------------------|
 | Default Classic                  | `dnd-5e-2014-character-sheet-fillable.pdf` | None                                                                                  |
 | Default Modern                   | `dnd-5e-2024-character-sheet-fillable.pdf` | None                                                                                  |
-| Default Christmas | `Character Template Christmas v1.pdf` | None |
-| Default Midnight Chimes | `Character Template New Year Midnight-Chimes.pdf` | None |
-| Default New Year Festivals | `Character Template New Year New-Year-Festivals.pdf` | None |
-| Default New Year New Life | `Character Template New Year New-Year-New-Life.pdf` | None |
+| Christmas | `Character Template Christmas v1.pdf` | None |
+| Midnight Chimes | `Character Template New Year Midnight-Chimes.pdf` | None |
+| New Year Festivals | `Character Template New Year New-Year-Festivals.pdf` | None |
+| New Year New Life | `Character Template New Year New-Year-New-Life.pdf` | None |
 | Fancy Classic / Fancy Modern     | 2014 / 2024 fillable                       | `Character Template Fancy` (latest)                                                   |
 | Dynamic Classic / Dynamic Modern | 2014 / 2024 fillable                       | `Appendix Template Dynamic` (latest)                                                  |
 | Extended PDF                     | 2014 / 2024 fillable                       | `Appendix Template Extended v2.docx` with `Appendix Template Extended.pdf` for formatting |
@@ -143,7 +143,7 @@ Previous fillable version, available on request. It has the same page roles and 
 
 ## `Appendix Template Dynamic v1.pdf`
 
-Page 1 is the Character Abilities page in Fancy's arrangement: Racial Abilities above Background on the left, Class Abilities on the right, and Feats & Magic Items across the bottom, each a fillable box. It is a standalone fillable template, like Fancy v4. Pages: 1 Character Abilities; 2 to 5 the Cantrips, Level 1, Level 2, and Level 3 spell pages; 6 Backstory and Sources (Full Backstory box, then Sources). One set of spell pages serves both bases; a subtitle field names the base. The blank template has no sample text. Each spell page has a heading field ("DETAILED SPELLS - LEVEL N"), Spellcasting Ability, Spell Save DC and Spell Attack Bonus fields, a level title field, Slots Total and Slots Expended on leveled pages, and one Spells field for the level's text. The blank template has no per-spell fields because no spells are defined yet; `layout_appendix.py` creates a bold name field and a description field for each spell when it fills a character's pages. Levels above 3 use a copy of the Level 3 page with their own titles. Render populated, content-sized spell pages with the [Dynamic spell workflow](../../references/dynamic-spells.md). Match the sheet number to its [notes snapshot](../../references/file-versioning.md).
+Page 1 is the Character Abilities page in Fancy's arrangement: Racial Abilities above Background on the left, Class Abilities on the right, and Feats & Magic Items across the bottom, each a fillable box. It is a standalone fillable template, like Fancy v4. Pages: 1 Character Abilities; 2 to 5 the Cantrips, Level 1, Level 2, and Level 3 spell pages; 6 Backstory and Sources (Full Backstory box, then Sources). One set of spell pages serves both bases; a subtitle field names the base. The blank template has no sample text. Each spell page has a heading field ("DETAILED SPELLS - LEVEL N"), Spellcasting Ability, Spell Save DC and Spell Attack Bonus fields, a level title field, Slots Total and Slots Expended on leveled pages, and one Spells field for the level's text. The blank template has no per-spell fields because no spells are defined yet; `layout_appendix.py` creates a bold name field and a description field for each spell when it fills a character's pages. Levels above 3 use a copy of the Level 3 page with their own titles. Render populated, content-sized spell pages with the [Dynamic spell workflow](../../references/dynamic-spells.md). Match the sheet number to its [notes snapshot](../../references/directory_management.md).
 
 Put Racial Abilities and Background in the left column and Class and Subclass features in the right column, with Feats & Magic Items at full width below both. Use the Letter-size PDF as a visual reference. If the export includes a running character name, render it once per page.
 

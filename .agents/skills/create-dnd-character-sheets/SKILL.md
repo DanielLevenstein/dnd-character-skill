@@ -5,7 +5,7 @@ description: Make or update a D&D sheet with the 2014 or 2024 rules. Help the pl
 
 ## Record confirmed base ability scores
 
-During creation, once the character has a name, copy the blank notes and companion once as described under [Running character notes](#running-character-notes). Record base scores directly in that working companion, including a partial set if the player is still assigning them. For an existing published character, use the working copy selected by the [versioning workflow](references/file-versioning.md). From the skill directory run `python3 scripts/calculate_character_data.py "PATH/TO/COMPANION.json" --base-score dexterity 14`, substituting the player's ability and value. Repeat the flag in the same command for a batch. The command performs the edit and calculation together and prints the base scores and changed totals. Use those values to update the affected notes and log, then continue with the next relevant question. Leave unresolved increases and dependent totals pending. Skip creation questions, rule lookups and export steps unrelated to the correction. For a changed grant or an imported final score, follow the [ability history instructions](references/character-data.md#trace-ability-score-increases).
+During creation, once the character has a name, copy the blank notes and companion once as described under [Running character notes](#running-character-notes). Record base scores directly in that working companion, including a partial set if the player is still assigning them. For an existing published character, use the working copy selected by the [versioning workflow](references/directory_management.md). From the skill directory run `python3 scripts/calculate_character_data.py "PATH/TO/COMPANION.json" --base-score dexterity 14`, substituting the player's ability and value. Repeat the flag in the same command for a batch. The command performs the edit and calculation together and prints the base scores and changed totals. Use those values to update the affected notes and log, then continue with the next relevant question. Leave unresolved increases and dependent totals pending. Skip creation questions, rule lookups and export steps unrelated to the correction. For a changed grant or an imported final score, follow the [ability history instructions](references/character-data.md#trace-ability-score-increases).
 
 # External skills
 - Use the PDF skill when available to fill the character sheet and verify the rendered values. Otherwise, use the available PDF tools to perform the same checks.
@@ -16,7 +16,7 @@ For blank sheets, use the [bundled generator](scripts/generate_blank_sheets.py).
 
 # Maintain an existing character
 
-First [reload the latest sheet and notes](references/file-versioning.md). Compare them with the last draft shown and its notes. Apply the player’s edits to the notes before you change the sheet. Preserve the player’s document and confirmed choices. Distinguish current facts, formatting examples and prior versions. Resolve conflicting annotations with the player before advancing. Keep live trackers and trace each confirmed grant once before recalculating. Follow [document and tracker checks](references/sheet-export.md#editable-trackers) for custom sheets and existing Word notes. Keep these maintenance decisions out of new-character dialogue.
+First [reload the latest sheet and notes](references/directory_management.md). Compare them with the last draft shown and its notes. Apply the player’s edits to the notes before you change the sheet. Preserve the player’s document and confirmed choices. Distinguish current facts, formatting examples and prior versions. Resolve conflicting annotations with the player before advancing. Keep live trackers and trace each confirmed grant once before recalculating. Follow [document and tracker checks](references/sheet-export.md#editable-trackers) for custom sheets and existing Word notes. Keep these maintenance decisions out of new-character dialogue.
 
 # Guide character creation
 
@@ -50,7 +50,7 @@ Use the quick-build workflow only when the player explicitly delegates the whole
 
 # Choose the workflow
 
-Read [How to save and share a sheet](references/file-versioning.md) before you start. Save the upload and its named copy in `input/uploads/`. Check the player’s edits first. Share the numbered draft and save its notes and latest copy together.
+Read [How to save and share a sheet](references/directory_management.md) before you start. Save the upload and its named copy in `input/uploads/`. Check the player’s edits first. Share the numbered draft and save its notes and latest copy together.
 
 Use the [chat steps](references/chat-workflow.md) for uploads and downloads. See [file tools](references/file-management.md) for the scripts and templates.
 
@@ -85,7 +85,7 @@ Start a new character at full HP (current HP equal to the maximum) and with no H
 
 Ask for the character's name in Stage 1. If the player has none yet, offer a few names that fit the concept or use a clearly marked placeholder, and record the name before saving any file.
 
-During creation, keep one [running Character Notes file](#running-character-notes) per character instead of separate files per stage. Follow the [file rules](references/file-versioning.md) when you save or share a sheet.
+During creation, keep one [running Character Notes file](#running-character-notes) per character instead of separate files per stage. Follow the [file rules](references/directory_management.md) when you save or share a sheet.
 
 # Resolve choices before exporting
 
@@ -113,7 +113,7 @@ Once you know the name, keep one file at `output/character_notes/$CHARACTER_NAME
 
 Before generating any sheet, draft or final, bring the whole notes file up to date. The notes are never checked by code, because they may be written by a model or come from another source; for notes the skill writes, follow the template, and for notes from elsewhere, read what they hold and take every sheet value from the JSON.
 
-Follow [the file rules](references/file-versioning.md) at each export.
+Follow [the file rules](references/directory_management.md) at each export.
 
 ## Export a sheet
 
