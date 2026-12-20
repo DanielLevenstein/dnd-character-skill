@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Generate six blank character sheet PDFs and both Word templates."""
+"""Generate nine blank character sheet PDFs and both Word templates."""
 from __future__ import annotations
 
 from file_safety import check_output
@@ -143,6 +143,9 @@ def main() -> None:
             'dnd-5e-2024-character-sheet-fillable.pdf': 'Modern-Default-Sheet.pdf',
             'Character Notes Template v3.docx': 'Extended-Character-Notes.docx',
             'Appendix Template Extended v2.docx': 'Extended-Character-Abilities.docx',
+            'Character Template New Year Midnight-Chimes.pdf': 'Holiday-New-Year-Midnight-Chimes.pdf',
+            'Character Template New Year New-Year-Festivals.pdf': 'Holiday-New-Year-Festivals.pdf',
+            'Character Template New Year New-Year-New-Life.pdf': 'Holiday-New-Year-New-Life.pdf',
         }
         for source, filename in downloads.items():
             target = templates_dir / filename

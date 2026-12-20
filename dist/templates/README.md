@@ -10,6 +10,9 @@
 | [Modern Dynamic Sheet](Modern-Dynamic-Sheet.pdf)          | Modern sheet with a fillable Dynamic appendix: one page per spell level (Cantrips to Level 3) and a Backstory and Sources page  |
 | [Extended Character Notes](Extended-Character-Notes.docx) | Editable Character Notes v3 template                                                                                               |
 | [Extended Character Abilities](Extended-Character-Abilities.docx) | Editable v2 appendix with spell tables |
+| [New Year - Midnight Chimes](Holiday-New-Year-Midnight-Chimes.pdf) | Three-page New Year’s sheet: clock faces and brass Art Deco borders |
+| [New Year - Festivals](Holiday-New-Year-Festivals.pdf) | Three-page New Year’s sheet: fireworks and shooting stars above a torchlit town |
+| [New Year New Life](Holiday-New-Year-New-Life.pdf) | Three-page New Year’s sheet: sunrise over mountains with a light ink-saving frame |
 
 
 Fancy Template Preview:

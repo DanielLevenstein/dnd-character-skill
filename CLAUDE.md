@@ -1,6 +1,4 @@
-# CLaude Instructions
-
-To implement proper separation of concerns, Claude is only authorized to update project docs and test files and is not allowed to update the skill itself. 
+# Agent Instructions
 
 Skill issues should be reported in the bugs folder with reproduction scenarios. 
 Proposed Skill refactoring should go into the design folder as human-readable modular instructions.

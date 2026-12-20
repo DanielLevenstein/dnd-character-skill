@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build the standalone skill ZIP and eight blank template downloads.
+"""Build the standalone skill ZIP and eleven blank template downloads.
 
 Install: python3 -m pip install -r requirements.txt
 Run:     python3 release_skill.py

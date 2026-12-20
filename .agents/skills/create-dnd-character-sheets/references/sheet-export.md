@@ -51,19 +51,20 @@ Use a distinct filename if a saved copy with the same name already exists.
 
 ## Template selection
 
-At the end of Stage 4, before the [first draft](#first-draft), show the five layout choices below when the player has yet to choose an export. Ask about a variant only when it affects delivery and the request has no default variant. For a request that says only “Custom,” ask whether the player wants Word or PDF.
+At the end of Stage 4, before the [first draft](#first-draft), show the layout choices below when the player has yet to choose an export. Ask about a variant only when it affects delivery and the request has no default variant. For a request that says only “Custom,” ask whether the player wants Word or PDF.
 
 Skip the table and template confirmation when the request or the in-memory `layout` already identifies the requested layout and variant.
 
 
-| Layout       | Variants          | Appendix                                  | What you get                                                        |
-| ------------ | ----------------- | ----------------------------------------- | ------------------------------------------------------------------- |
-| **Default**  | Classic or Modern | None                                      | Fillable official 2014 or 2024 sheet                                |
-| **Extended** | Word, PDF         | Standard layout with an editable appendix | Editable Word sheet, or a PDF with an editable appendix             |
-| **Fancy**    | Classic or Modern | Fancy layout, editable                    | Base sheet with an editable Fancy appendix                          |
-| **Dynamic**  | Classic or Modern | Fillable template, one field per spell    | Base sheet with an editable appendix and a separate field per spell |
-| **Christmas** | One design       | None                                      | Fillable three-page holiday sheet (character, story & gear, spells) |
-| **Custom**   | Word or PDF       | None                                      | Your own Word layout, or your uploaded PDF filled in                |
+| Layout        | Variants                             | Appendix                                  | What you get                                                           |
+|---------------|--------------------------------------|-------------------------------------------|------------------------------------------------------------------------|
+| **Default**   | Classic or Modern                    | None                                      | Fillable official 2014 or 2024 sheet                                   |
+| **Extended**  | Word, PDF                            | Standard layout with an editable appendix | Editable Word sheet, or a PDF with an editable appendix                |
+| **Fancy**     | Classic or Modern                    | Fancy layout, editable                    | Base sheet with an editable Fancy appendix                             |
+| **Dynamic**   | Classic or Modern                    | Fillable template, one field per spell    | Base sheet with an editable appendix and a separate field per spell    |
+| **Christmas** | One design                           | None                                      | Fillable three-page holiday sheet (character, story & gear, spells)    |
+| **New Year**  | Midnight Chimes, Festivals, New Life | None                                      | Fillable three-page New Year’s sheet (character, story & gear, spells) |
+| **Custom**    | Word or PDF                          | None                                      | Your own Word layout, or your uploaded PDF filled in                   |
 
 > Which layout would you like me to use?
 > If you select a custom PDF template, you have to upload the template you would like me to populate.
@@ -74,6 +75,8 @@ When repopulating, correcting, or regenerating a sheet, preserve its existing Cl
 Fancy and Dynamic are separate layouts. Never substitute one for the other.
 
 Christmas and custom templates are whole sheets: never append an Extended, Fancy, or Dynamic appendix to them (Daniel). Content that doesn't fit stays in the notes, or the player can choose a bundled layout with an appendix instead. Save Christmas as `"layout": "Default Christmas"`; `fill_base_sheet.py` fills it like Classic and Modern, with the same [style rules](template-style.md).
+
+New Year is also a whole sheet with no appendix. It has three designs: Midnight Chimes (clock faces and brass Art Deco borders), New Year - Festivals (fireworks and shooting stars above a torchlit town) and New Year New Life (sunrise over mountains, light ink-saving frame). Ask which design when the player asks for New Year without naming one. Save the chosen design as `"layout": "Default Midnight Chimes"`, `"Default New Year Festivals"` or `"Default New Year New Life"`; `fill_base_sheet.py` fills it like Christmas, with the same [style rules](template-style.md). The script fills both name fields and keeps the third page, Spells, only for characters with spells or granted castings. Blank downloads keep all three pages. The corner tab shows only the page number, so nothing needs renumbering.
 
 - **Fancy** appends pages from `Character Template Fancy.v4.pdf` and fills them with the [Fancy appendix workflow](editable-appendix.md).
 - **Dynamic** renders with `scripts/layout_appendix.py` (`"template": "dynamic"`) in the v2 flowing layout (`Appendix Template Dynamic v2.pdf`): Character Abilities, the spell levels one after another, each under its full "Detailed Spells - Level N" header, then Backstory and Sources. Each spell gets its own name and description fields. `Appendix Template Dynamic v1.pdf` (one page per level) is the blank standalone download. Its Character Abilities page borrows the Fancy boxes (Racial Abilities, Background, Class Abilities, Feats & Magic Items) through each section's `box` key. Follow the [Dynamic spell workflow](dynamic-spells.md) for full spell descriptions and editable slot trackers.
@@ -97,6 +100,7 @@ The template filenames below are relative to [assets/templates](../assets/templa
 | **Dynamic Classic** / **Dynamic Modern** | Dynamic Character Sheet (PDF), Character Abilities (Word) | Use the selected or existing Modern or Classic base PDF. Render with `layout_appendix.py` in the v2 flowing layout (`Appendix Template Dynamic v2.pdf`). |
 | **Custom Word**     | Character Abilities (Word), Character Notes (Word)         | Player-supplied example for Character Abilities if supplied, otherwise `Appendix Template Extended v2.docx`; `Character Notes Template v3.docx` for Character Notes                |
 | **Default Christmas** | Christmas Character Sheet (PDF)                          | `Character Template Christmas v1.pdf` (no appendix)                                                                                                                 |
+| **New Year** | New Year’s Character Sheet (PDF)            | `Character Template New Year Midnight-Chimes.pdf`, `Character Template New Year New-Year-Festivals.pdf` or `Character Template New Year New-Year-New-Life.pdf` (no appendix) |
 | **Custom PDF**      | Completed character sheet (PDF)                            | Blank working copy made from the player’s upload (no appendix)                                                                                |
 
 ## Select Classic base pages

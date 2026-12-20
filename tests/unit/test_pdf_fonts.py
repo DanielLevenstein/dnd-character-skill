@@ -75,13 +75,17 @@ class PdfFonts(unittest.TestCase):
             for layout, appendix in appendices.items():
                 plans[f"{base}-{layout}-Sheet.pdf"] = ([(p, "") for p in PROFILES[name]] +
                                                        [(p, layout) for p in appendix])
-        holiday = "Holiday-Christmas-Sheet.pdf"
+        holidays = {"Holiday-Christmas-Sheet.pdf": "Character Template Christmas v1.pdf",
+                    "Holiday-New-Year-Midnight-Chimes.pdf": "Character Template New Year Midnight-Chimes.pdf",
+                    "Holiday-New-Year-Festivals.pdf": "Character Template New Year New-Year-Festivals.pdf",
+                    "Holiday-New-Year-New-Life.pdf": "Character Template New Year New-Year-New-Life.pdf"}
         available = {p.name: p for p in DOWNLOADS.glob("*.pdf")}
         if existing := os.environ.get("DND_TEST_EXISTING"):
             for path in Path(existing).glob("*.pdf"):
                 available.setdefault(path.name, path)
-        if holiday in available:
-            plans[holiday] = [(p, "") for p in PROFILES["Character Template Christmas v1.pdf"]]
+        for holiday, source in holidays.items():
+            if holiday in available:
+                plans[holiday] = [(p, "") for p in PROFILES[source]]
         self.assertEqual(set(available), set(plans))
         for name, plan in plans.items():
             self.check_document(available[name], plan)
