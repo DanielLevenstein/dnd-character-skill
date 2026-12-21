@@ -22,7 +22,7 @@ class SheetVersions(unittest.TestCase):
         self.folder = self.root / "output/character_sheets"
         self.name = "Bob Sheet.pdf"
         self.drafts = self.folder / "drafts"
-        self.current = self.drafts / self.name
+        self.current = self.folder / self.name
         self.notes = self.root / "output/character_notes/Bob Sheet.md"
 
     def prepare(self, content, **options):
@@ -31,7 +31,7 @@ class SheetVersions(unittest.TestCase):
             self.notes.write_text("17 HP")
         source = self.root / self.name
         source.write_bytes(content)
-        return sheets.draft(self.root, self.name, source, self.state()["baseline"], **options)
+        return sheets.draft(self.root, self.name, source, self.state()["baseline"], field_map={"layout": "Default Modern", "fields": {"text": content.decode()}}, **options)
 
     def state(self):
         return sheets.inspect(self.root, self.name)
@@ -52,6 +52,25 @@ class SheetVersions(unittest.TestCase):
         self.notes.write_text("new turn")
         self.assertEqual((self.notes.parent / "drafts/Bob Sheet_2.md").read_text(), "9 HP")
         self.assertFalse((self.notes.parent / "drafts/Bob Sheet_1.md").exists())
+
+    def test_reserve_failures_maps_and_matching_extensions(self):
+        self.drafts.mkdir(parents=True)
+        (self.drafts / "Bob Sheet_12.docx").touch()
+        self.assertEqual(self.state()["next"], "Bob Sheet_1.pdf")
+        failed = self.notes.parent / "drafts/failed/Bob Sheet_2.md"
+        failed.parent.mkdir(parents=True)
+        failed.touch()
+        self.assertEqual(self.state()["next"], "Bob Sheet_3.pdf")
+        orphan = self.drafts / ".fields/Bob Sheet_3.json"
+        orphan.parent.mkdir()
+        orphan.write_text("reserved")
+        result = self.prepare(b"values")
+        frozen = Path(result["fields"])
+        self.assertEqual(frozen.name, "Bob Sheet_4.json")
+        self.assertIn("values", frozen.read_text())
+        self.assertEqual(orphan.read_text(), "reserved")
+        self.assertFalse(frozen.stat().st_mode & 0o222)
+        self.assertFalse(self.current.exists())
 
     def test_review_rejects_late_sheet_change(self):
         first = self.show(b"A")
@@ -82,10 +101,10 @@ class SheetVersions(unittest.TestCase):
         second = self.show(b"9 HP + rope")
         self.assertEqual(first.read_bytes(), b"A")
         self.assertEqual(second.read_bytes(), self.current.read_bytes())
-        self.assertEqual(list(self.folder.glob("*.pdf")), [])
+        self.assertEqual(list(self.folder.glob("*.pdf")), [self.current])
         saved = list((self.drafts / ".saved").rglob("*.pdf"))
         self.assertEqual(saved[0].read_bytes(), b"9 HP")
-        self.assertFalse(list(self.folder.rglob("*.json")))
+        self.assertEqual(len(list((self.drafts / ".fields").glob("*.json"))), 2)
         self.assertFalse((self.root / "input").exists())
 
     def test_all_output_edits_invalidate_baseline(self):
@@ -96,7 +115,7 @@ class SheetVersions(unittest.TestCase):
             before = self.state()
             path.write_bytes(b"edit")
             with self.assertRaisesRegex(ValueError, "Reload"):
-                sheets.draft(self.root, self.name, self.root / self.name, before["baseline"])
+                sheets.draft(self.root, self.name, self.root / self.name, before["baseline"], field_map={})
             self.assertEqual(path.read_bytes(), b"edit")
             self.assertEqual(self.state()["next"], "Bob Sheet_2.pdf")
 
@@ -107,7 +126,7 @@ class SheetVersions(unittest.TestCase):
         source = self.root / name
         source.write_bytes(b"fancy")
         state = sheets.inspect(self.root, name, "Bob Sheet")
-        draft = sheets.draft(self.root, name, source, state["baseline"], character="Bob Sheet")
+        draft = sheets.draft(self.root, name, source, state["baseline"], character="Bob Sheet", field_map={"layout": "Fancy Modern", "fields": {"name": "Bob Sheet"}})
         version = Path(draft["draft"]).name
         sheets.show(self.root, name, version, draft["baseline"], character="Bob Sheet")
         self.assertEqual((self.notes.parent / "drafts/Bob Sheet - Fancy_1.md").read_text(),

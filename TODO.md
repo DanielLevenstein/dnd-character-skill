@@ -1,10 +1,16 @@
 # TODO
 
-- [ ] Reconcile the running JSON companion instructions and end-to-end checks. See the [file management review](docs/observations/2026-12-21-file-management-review.md).
+- [ ] Implement the [R16 spell-group comparison](docs/bugs/spell-group-mismatch-allows-export.md) before draft and final exports.
+
+- [ ] Run the live player checks in the [R16–R20 report](docs/bugs/working-data-and-export-review.md).
 - [ ] Repeat the live creation test and verify running notes, rule lookups and calculations.
 - [ ] Separate the Git worktree check in `test_dist_performance.py` from the extracted ZIP checks. The isolated release suite cannot resolve HEAD outside the checkout.
 
 ## Completed
+
+- [x] Restore the automatic comparison requirement and document the [Wired Wizard reproduction](docs/bugs/spell-group-mismatch-allows-export.md).
+
+- [x] Consolidate the [R16–R20 bug report](docs/bugs/working-data-and-export-review.md) and update working data, draft history, publication and PDF review.
 
 - [x] Consolidate sheet file management into one workflow and one tool reference. Shorten the skill entry point and test its links.
 

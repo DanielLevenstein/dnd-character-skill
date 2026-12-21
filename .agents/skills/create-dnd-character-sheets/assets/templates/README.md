@@ -23,7 +23,7 @@ All template files in this folder and what each one is for. The repository relea
 | Character Notes (Word) v1 | `Character Notes Template v1.docx` | Earlier blank layout, on request only | None |
 | Character Notes (Word) v0  | `Character Notes Template v0.docx`         | Original character notes template, on request only                      | None                                                    |
 | Character Notes (Markdown) | `Character Notes Template.md`              | Blank skeleton the model fills for running notes                        | None                                                    |
-| Character Notes (JSON)     | `Character Notes Template.json`      | Keys for the sheet data kept in model context        | None                                                    |
+| Character Notes (JSON)     | `Character Notes Template.json`      | Hidden working companion for the Markdown notes        | None                                                    |
 | Question template          | `question_template.md`                     | Wording for the player question stages                                  | None                                                    |
 
 ## Template versions the model uses

@@ -44,7 +44,7 @@ class NewYearUAT(unittest.TestCase):
         folder.mkdir(parents=True)
         earlier = folder / "New Light - New Life.pdf"
         earlier.write_bytes(b"prior layout")
-        current = folder / name
+        current = folder.parent / name
         current.write_bytes(base.read_bytes())
         notes = root / "output/character_notes/New Light.md"
         notes.parent.mkdir()
@@ -54,7 +54,9 @@ class NewYearUAT(unittest.TestCase):
             state = versions.inspect(root, name, character)
             return versions.render_draft(root, name, state["baseline"], render,
                                          lambda saved: export.validate_pdf(saved, data, note),
-                                         inputs=inputs, character=character)
+                                         inputs=inputs, character=character,
+                                         field_map={"layout": data["layout"], "fields": fields,
+                                                    "appendix": json.loads(inputs)})
 
         def correct(path):
             self.assertEqual(current.read_bytes(), base.read_bytes())
@@ -74,9 +76,23 @@ class NewYearUAT(unittest.TestCase):
         first = folder / "New Light - Fancy Modern_1.pdf"
         original = first.read_bytes()
         report = (notes.parent / "drafts/failed" / (first.stem + ".md")).read_text()
-        for value in (note, inputs, "Longstrider"):
+        first_map = folder / ".fields" / (first.stem + ".json")
+        original_map = first_map.read_bytes()
+        self.assertEqual(json.loads(original_map)["fields"], fields)
+        self.assertFalse((notes.parent / "drafts" / (first.stem + ".md")).exists())
+        for value in (note, inputs, "Longstrider", first_map.name):
             self.assertIn(value, report)
         self.assertEqual(current.read_bytes(), base.read_bytes())
+        # Without the backstory page the broken continuation is last. Removing
+        # that continuation entirely must also fail even though the base lists all spells.
+        no_story = note.split("## Full Backstory")[0] + "## Full Backstory\nNo backstory\n"
+        for count in (6, 5):
+            truncated = root / f"missing-spells-{count}.pdf"
+            with export.pdf.open(first) as doc:
+                doc.select(list(range(count)))
+                doc.save(truncated)
+            with self.subTest(pages=count), self.assertRaisesRegex(ValueError, "Longstrider"):
+                export.validate_pdf(truncated, data, no_story)
         result = attempt(correct)
         second = Path(result["draft"])
         self.assertEqual(second.name, "New Light - Fancy Modern_2.pdf")
@@ -112,6 +128,8 @@ class NewYearUAT(unittest.TestCase):
                 self.assertEqual("\n".join(columns).splitlines().count(spell), 1, spell)
         versions.show(root, name, second.name, result["baseline"], character)
         self.assertEqual(current.read_bytes(), second.read_bytes())
+        self.assertEqual(first_map.read_bytes(), original_map)
+        self.assertTrue(Path(result["fields"]).is_file())
         self.assertEqual(earlier.read_bytes(), b"prior layout")
         self.assertEqual(first.read_bytes(), original)
         with export.pdf.open(first) as doc:

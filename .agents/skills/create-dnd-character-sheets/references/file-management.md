@@ -29,17 +29,18 @@ Python example with the skill’s `scripts/` on the import path. Supply the proj
 |---|---|
 | `render` | Callback that writes one completed sheet to the supplied path |
 | `review` | Read-only callback that receives the numbered path and raises or returns `False` on failure |
+| `field_map` | Dictionary with `layout` and `fields` containing the exact values supplied to the renderer, including appendix or Word values where applicable |
 | `render_inputs` | Markdown with layout, template version, extra field values and render settings |
 
 ```python
 import sheet_versions
 
 result = sheet_versions.render_draft(
-    root, "Bob.pdf", baseline, render, review, inputs=render_inputs
+    root, "Bob.pdf", baseline, render, review, inputs=render_inputs, field_map=field_map
 )
 ```
 
-Callback rejection saves a [failure report](directory_management.md#failed-drafts) and raises. Success returns the numbered path in `result["draft"]` and a new baseline in `result["baseline"]`.
+The helper saves the map in `drafts/.fields/` before review. The CLI `draft` command requires `--fields FIELDS.json`. Callback rejection saves a [failure report](directory_management.md#failed-drafts) and raises. Success returns the numbered path in `result["draft"]` and a new baseline in `result["baseline"]`.
 
 ### Publish
 
@@ -55,7 +56,7 @@ For `Bob - Fancy.pdf` or a separate Word file, pass `--character "Bob"` before t
 
 ### Temporary files
 
-For scripts requiring JSON paths, use a private `TemporaryDirectory` outside the project. Copy the required notes there and write their in-memory data to `.json/NOTES.json` beside `NOTES.md`. Read temporary results and close the directory in the same tool call.
+Use private temporary storage for intermediate files only. If a tool needs scratch copies, copy the saved working pair together, retaining `.json/NOTES.json` beside `NOTES.md`. Merge confirmed changes back into both working files. Keep permanent field maps and working companions outside temporary storage.
 
 ## Bundled templates
 
@@ -84,9 +85,9 @@ Honor page breaks explicitly required by the selected template.
 
 ## Character Abilities appendix source
 
-When creating or updating character notes, save the full notes as an editable Word document. Also prepare a separate Word document through the versioning workflow, with its current copy at `output/character_notes/$CHARACTER_NAME Character Abilities.docx`. When requested as a download, use that document to make a numbered Word draft with the same content. Include the abilities and related rules details intended to accompany the sheet. When the player provides confirmed backstory, include it in the final Full Backstory section. Otherwise, omit the section from the Character Abilities document. Build this document from the same confirmed character information used for the sheet and notes.
+Prepare a separate Character Abilities document only for a detailed export requiring it or an explicit request. Ordinary notes edits create no Word documents. Keep internal sources under `output/character_notes/`. Publish requested Word files through the sheet workflow under `output/character_sheets/`. Include the abilities and related rules details intended to accompany the sheet. When the player provides confirmed backstory, include it in the final Full Backstory section. Otherwise, omit the section from the Character Abilities document. Build this document from the same confirmed character information used for the sheet and notes.
 
-When revising a character, carry forward player edits to the appendix and update the entries affected by confirmed changes. For older notes without a separate appendix, draft one from the verified character information and ask the player to confirm any entries whose inclusion is unclear.
+When revising a character, carry forward player edits to the appendix and update the entries affected by confirmed changes. If the export requires an appendix and older notes lack one, draft it from the verified character information and ask the player to confirm any entries whose inclusion is unclear.
 
 ## Character feedback
 

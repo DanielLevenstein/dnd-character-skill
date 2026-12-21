@@ -6,7 +6,7 @@ Accept a layout directly from either menu. For a revision, keep the saved layout
 - For New Year without a design, ask which design. For Extended or Custom without a format, ask Word or PDF.
 - If no layout is known, show the title and Current section below verbatim. Show only the Other section when the player asks for more options or selects Other.
 
-Log each layout, output type and custom template name on a **Recorded** line. Set JSON `layout` before [export](sheet-export.md#first-draft). For Fancy and Dynamic, `fill_base_sheet.record_appendix_choice(data, reply)` sets the layout and returns the log line. Keep the rules edition unchanged.
+Log each layout, output type and custom template name on a **Recorded** line. When selecting or changing a layout, immediately save the same canonical value in Markdown `Current layout:` and JSON `layout`. Keep earlier exports in the log. Verify both working files before [export](sheet-export.md#first-draft). For Fancy and Dynamic, `fill_base_sheet.record_appendix_choice(data, reply)` sets the layout and returns the log line. Keep the rules edition unchanged.
 
 ## Fancy and Dynamic
 

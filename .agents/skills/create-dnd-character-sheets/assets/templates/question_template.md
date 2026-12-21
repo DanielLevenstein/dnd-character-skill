@@ -42,15 +42,15 @@ If the player wants to develop a backstory, build on their confirmed background.
 
 - Follow [template selection](../../references/template-selection-prompt.md).
 
-Record confirmed answers in the running notes: update every section the answers affect, not only Questions and Answers. Then render and check the first draft. Follow the [file rules](../../references/directory_management.md) to share it.
+Record confirmed answers in the running notes: update every section the answers affect, not only Questions and Answers. Then render and check the first draft against the frozen field map and working pair. Repair missing mappings, invisible or clipped values and omitted spells in a fresh numbered render before sharing. Follow the [file rules](../../references/directory_management.md) to share it.
 
 ## Stage 5 Review the first draft
 
 Use this stage only after the player has seen the first draft. Reopen the actual export and compare visible values, its stored form values, and its blank-field report with the running Character Notes.
 
-Review every large empty text field on every retained page first. Use the layout field data in memory to identify values that failed to render. Group short-lived play trackers separately. Ask a specific question for each unresolved narrative box or group of related boxes. Record explicit skips.
+Review every large empty text field on every retained page first. Use the verified blank report for genuine gaps. Group short-lived play trackers separately. Ask a specific question for each unresolved narrative box or group of related boxes. Record explicit skips.
 
-1. Repair missing mappings, invisible or clipped values, and derivable values from the approved notes and rules. Render and check again before asking the player.
+1. Exclude population errors from player questions.
 2. Ignore unused rows, unchecked controls with the correct state, and inapplicable or intentionally skipped fields.
 3. Group remaining applicable gaps by decision and list them to the player in order of importance:
    1. Required choices and DM rulings that change rules values, such as a subclass approval, an open proficiency, or a spell choice.
@@ -71,4 +71,4 @@ Adapt these prompts to what remains:
 
 Offer specific values for applicable blank fields and ask which the player approves. Record the proposed values with the questions so a later “yes” refers to the same proposal. When the player approves a value or delegates that choice, populate its actual PDF field in the next revision. Reopen the PDF and verify the approved values even if other decisions remain pending.
 
-Record the review questions in the running notes, present the draft, and ask only the questions that remain. Apply confirmed answers to every affected notes section first (not only Questions and Answers), then create a revised draft, and recheck it. Before final PDF delivery, apply the skill's whole-page review to any empty or redundant pages.
+Record the review questions in the running notes and ask only the questions that remain. Apply confirmed answers to every affected notes section first (not only Questions and Answers), then create a revised draft, and recheck it. Before final PDF delivery, apply the skill's whole-page review to any empty or redundant pages.

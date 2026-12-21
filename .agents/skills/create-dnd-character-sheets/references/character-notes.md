@@ -4,12 +4,12 @@ The blank notes file is [Character Notes Template.md](../assets/templates/Charac
 
 Use the [file rules](directory_management.md) for the notes and working data.
 
-- The JSON companion in model context holds the base sheet values. See [JSON companion](#json-companion) for its keys.
+- The JSON companion in `output/character_notes/.json/NAME.json` holds the base sheet values. See [JSON companion](#json-companion) for its keys.
 - `$CHARACTER_NAME.md`, the notes, follows the field order of the Word Extended template, with Traits & Other Fields in place of the base document's Traits: a readable summary of the base-sheet fields, then the appendix content (the Fancy and Dynamic Character Abilities pages and the Extended appendix), Sources and the questions and answers log.
 
 Player edits come first. Refresh the JSON from the latest files and confirmed answers. Use the new values for the sheet and notes.
 
-No code checks the notes: they are written by a model or come from another source, so the template is a layout to follow, not a format the scripts enforce.
+Compare the structured spell groups before export as required by [Running character notes](../SKILL.md#running-character-notes). The base renderer alone does not check agreement between the two files.
 
 ## Rules for the notes file
 
@@ -23,7 +23,7 @@ No code checks the notes: they are written by a model or come from another sourc
 ### Sections
 
 - **Traits & Other Fields**: a copy of the JSON's personal fields, one `Label: value` line each: Alignment, Personality Traits, Ideals, Bonds, Flaws, Appearance, Age, Height, Weight, Eyes, Skin, Hair, Allies & Organizations, Faction, Treasure, Additional Features & Traits. Leave out a line the JSON doesn't have.
-- **Character Summary** (`# CHARACTER SUMMARY`): `Class` (class, level and subclass), `Race` and `Background`, which must name the JSON `species` and `bg`; `Hit Die` and `Final Ability Scores` (`Str 17, Dex 13, Con 15, Int 8, Wis 12, Cha 10`). Its `## Ability Score Calculation` subsection shows the arithmetic: `Base Ability Scores` gives the scores before any bonus and how they were set (`Str 15, Dex 13, Con 14, Int 8, Wis 12, Cha 10 (27-point buy)`). `Class Bonuses` (Ability Score Improvements and other class-level increases), `Ancestry Bonuses` (species) and `Background Bonuses` list each bonus with where it comes from (`Str +2 (Soldier background); Con +1 (Soldier background)`), or `None`. Short notes, such as which level 4 feat gave no increase, may follow the lines. Check by hand that the final scores match the JSON `scores` and that the base scores plus every bonus add up to them; if not, the notes are stale. Never drop this provenance once recorded, since most score mistakes are found here.
+- **Character Summary** (`# CHARACTER SUMMARY`): `Current layout` (match JSON `layout`), `Class` (class, level and subclass), `Race` and `Background`, which must name the JSON `species` and `bg`; `Hit Die` and `Final Ability Scores` (`Str 17, Dex 13, Con 15, Int 8, Wis 12, Cha 10`). Its `## Ability Score Calculation` subsection shows the arithmetic: `Base Ability Scores` gives the scores before any bonus and how they were set (`Str 15, Dex 13, Con 14, Int 8, Wis 12, Cha 10 (27-point buy)`). `Class Bonuses` (Ability Score Improvements and other class-level increases), `Ancestry Bonuses` (species) and `Background Bonuses` list each bonus with where it comes from (`Str +2 (Soldier background); Con +1 (Soldier background)`), or `None`. Short notes, such as which level 4 feat gave no increase, may follow the lines. Check by hand that the final scores match the JSON `scores` and that the base scores plus every bonus add up to them; if not, the notes are stale. Never drop this provenance once recorded, since most score mistakes are found here.
 - **Attacks & Equipment**: one `- Name: +N to hit, damage; notes` line per JSON attack, then `Equipment:` and `Coins:` lines, all copied from the JSON.
 - **Character Abilities** (`# CHARACTER ABILITIES`) groups the appendix sections that follow.
 - **Racial Features**: species traits.
@@ -87,7 +87,7 @@ Ability lists are in the order Strength, Dexterity, Constitution, Intelligence, 
 | Key | Type | Required | Meaning |
 |---|---|---|---|
 | `name` | string | yes | Character name, the same as the notes title. |
-| `layout` | string | yes | Export layout: Default Classic, Default Modern, Extended, Extended Classic, Extended Modern, Fancy Classic, Fancy Modern, Dynamic Classic, Dynamic Modern or Custom. The base-first order (for example Classic Fancy) is also accepted and stored style-first. |
+| `layout` | string | yes | Export layout: Default Classic, Default Modern, Extended, Extended Classic, Extended Modern, Fancy Classic, Fancy Modern, Dynamic Classic, Dynamic Modern, Christmas, Midnight Chimes, New Year Festivals, New Year New Life or Custom. Match the Markdown `Current layout:` line. The base-first order (for example Classic Fancy) is also accepted and stored style-first. |
 | `edition` | string or null | yes | Rules edition, `2024` or `2014`. |
 | `species` | string or null | yes | Species and lineage. |
 | `cls` | string or null | yes | Class. |

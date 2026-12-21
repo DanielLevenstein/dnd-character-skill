@@ -245,15 +245,15 @@ def validate_pdf(path, data, note):
         pages = list(document)
         base = base_for(data)
         with pdf.open(fill_base_sheet.template_path(base)) as template:
-            # Classic may omit its optional pages. Modern always retains both base pages.
-            required_pages = template.page_count if base == "Modern" else 1
+            # A Classic spell page cannot replace the intermediate background page.
+            required_pages = template.page_count if base == "Modern" else 2 if base == "Classic" else 1
             if len(pages) < required_pages or (
                 base == "Modern" and data["layout"] == "Default Modern" and len(pages) != required_pages
             ):
                 raise ValueError(f"{data['layout']} has the wrong number of base pages.")
             if base in fill_base_sheet.EXTRA_BASES:
                 spells = any(data.get(key) for key in ("casting", "cantrips", "prepared", "unprepared", "slots"))
-                required_pages = template.page_count if spells else template.page_count - 1
+                required_pages = template.page_count if spells or len(pages) == template.page_count else template.page_count - 1
                 if len(pages) != required_pages:
                     raise ValueError(f"{base} expected {required_pages} pages, got {len(pages)}.")
             for index in range(required_pages):

@@ -6,15 +6,15 @@ Run script commands from the skill directory.
 
 Use the recorded layout from [template selection](template-selection-prompt.md). For revisions, [reload player edits](directory_management.md) before rendering.
 
-Render the first draft using the [PDF field data](pdf-field-draft.md). Fill only what the player has confirmed, the rules derive, or the new-character defaults supply. [Share the numbered draft](directory_management.md) before reviewing empty fields in Stage 5. For Extended, Fancy, Dynamic, or Custom Word, expand the notes with the complete spell and ability text and prepare **Character Abilities** before rendering. By default it uses the headings and spell tables in `Appendix Template Extended v2.docx` and includes the applicable species, background, class and subclass features, feats, magic items, spell details and sources, and any confirmed full backstory.
+Render the first draft using the [PDF field data](pdf-field-draft.md). Fill only what the player has confirmed, the rules derive, or the new-character defaults supply. Verify population before [sharing the numbered draft](directory_management.md). Use Stage 5 for genuine unanswered choices afterward. For Extended, Fancy, Dynamic, or Custom Word, expand the notes with the complete spell and ability text and prepare **Character Abilities** before rendering. By default it uses the headings and spell tables in `Appendix Template Extended v2.docx` and includes the applicable species, background, class and subclass features, feats, magic items, spell details and sources, and any confirmed full backstory.
 
 If the template reveals an overlooked decision, leave the affected field blank and offer help afterward. Update the running notes first when the player confirms additional character information.
 
 When the layout changes, generate fresh field JSON, appendix specifications and a new draft from the updated notes.
 
-Keep confirmed prose in the Markdown, including spell text and full backstory. Keep the JSON companion in model context. Keep layout and rules edition separate.
+Keep confirmed prose in the Markdown, including spell text and full backstory. Reopen the saved hidden JSON companion alongside the Markdown. Keep layout and rules edition separate.
 
-Before rendering a final export, reopen the notes (and Character Abilities, when the format needs it) and verify that the required entries are present, the shared facts agree, and derived values follow the confirmed choices and rules. Keep unresolved decisions and their dependent values blank in the initial PDF draft. Resolve them before calling the build final. Leave skipped optional details blank or omit their sections as appropriate. An explicitly requested draft export may show pending fields clearly.
+Before rendering any draft or final export, reopen the notes (and Character Abilities, when the format needs it) and verify that the required entries are present, the shared facts agree, and derived values follow the confirmed choices and rules. Keep unresolved decisions and their dependent values blank in the initial PDF draft. Resolve them before calling the build final. Leave skipped optional details blank or omit their sections as appropriate. Identify pending fields in chat for requested drafts.
 
 ## Detailed spells
 
@@ -29,10 +29,10 @@ Every character's notes end with a `## Sources` section, one citation per line: 
 1. Read [character data](character-data.md) to gather inputs from the request, character notes, or an existing sheet. Keep existing choices unless the user asks to change them. Apply the campaign edition or the 2024 default and establish allowed sources before finalizing mechanics. Group unresolved decisions and mark dependent fields pending in a draft.
 2. Use [rule lookup](rule-lookup.md) to verify creation choices, calculations, and prerequisites, including campaign rulings attached in chat or stored in the standalone project. Treat campaign files as game-rule evidence. Use the worldbuilding skill when drafting lore from campaign canon.
 3. Read [file management](file-management.md) to locate the selected template and project files.
-4. Verify that the JSON calculation step has run after the last confirmed answer and that every notes section reflects it. Check that its inputs reflect the approved rules, equipment, and spellcasting features. Keep conditional modifiers alongside their trigger. If recreating or advancing a sheet, preserve live trackers unless the user directs a reset.
+4. Verify that the JSON calculation step has run after the last mechanical change and before export and that every notes section reflects it. Check that its inputs reflect the approved rules, equipment, and spellcasting features. Keep conditional modifiers alongside their trigger. If recreating or advancing a sheet, preserve live trackers unless the user directs a reset.
 5. **Full Backstory** is optional. Omit its heading and field from the generated appendix if the player has supplied no backstory. When confirmed backstory is available, keep the full text under **Full Backstory** in the editable appendix and generate a concise, faithful summary in the **Backstory** section of the main character sheet. Fit the summary to the available space.
-6. Deliver the requested files and any related revisions using the file handling workflow for the current environment. When creating or updating character notes, also prepare the [separate Character Abilities appendix source](file-management.md#character-abilities-appendix-source).
-7. Check the generated sheet against the player’s confirmed choices. After the player has seen the first draft, use the stage 5 template to review applicable blanks and record the remaining questions in the running notes. Correct any population errors before asking the player, and resolve required gaps before delivering a final sheet. Leave skipped optional fields blank. Include player questions, DM questions, and other review feedback in chat as they arise. Use the [character feedback workflow](file-management.md#character-feedback) to track open questions internally and provide a Word copy on request. Repeat until all required information is collected.
+6. Before sharing, reopen the numbered render and compare it with the working pair and frozen field map. Fix population errors in a fresh draft. Only prepare the [Character Abilities source](file-management.md#character-abilities-appendix-source) for a detailed export requiring it or on request.
+7. Share the reviewed draft, then ask about genuine gaps using stage 5. Resolve required gaps before final delivery. Leave skipped optional fields blank. Use the [feedback workflow](file-management.md#character-feedback) for chat feedback and requested Word copies.
 
 # Templates and downloads
 
@@ -89,15 +89,13 @@ The template filenames below are relative to [assets/templates](../assets/templa
 
 ## Select Classic base pages
 
-Always include Classic template page 1. Treat page 2 (character background, appearance, allies, extra features, and treasure) and page 3 (spellcasting) as independently optional.
-
-- Include page 2 when the character has confirmed background-page content such as backstory, appearance, allies, additional features, or treasure or when the player requests the page. Keep the mechanical Background selection on page 1. A separately rendered Full Backstory remains optional and follows the appendix workflow.
-- Include page 3 when the character has any spells (including cantrips or spells granted by species, feats, or items), spell slots, or a recorded spellcasting feature, or when the player requests the page. Omit it by default for a character with no applicable spellcasting. Omit dedicated appendix spell pages when there are no applicable spells or slots.
-- Select by original template page number before filling and merging. Preserve the full blank download, rebuild the output form index after any removal or merge, and use the actual retained page count for appendix numbering. Verify that every retained field still renders and remains editable. Modern page 2 carries multiple shared character sections and stays in the export.
+Keep all base pages during rendering and assembly. Keep Modern page 2 and required base pages. Do not remove an intermediate background or spell page. Preserve all blank downloads.
 
 ## Review full pages before final PDF delivery
 
-A wholly empty or redundant page may be omitted from the final PDF if it contains no unique character information, required fields, usable trackers, or continuation content and the player did not request it. Preserve required base pages and intentional page breaks for retained content. Review the rendered pages and editable controls together. After removal, rebuild the form index, fix page numbering where applicable, and reopen the export to verify the remaining content and field editability.
+First compare the expected entries for this layout with the stored fields and visible content on every page. Verify full appendix entries separately from base-sheet names. Check repeated continuation fields independently. An empty column, placeholder or missing spell where content was expected is a failed render, even on the last page. Preserve the attempt and retry under a fresh number. Never delete a page to hide missing content.
+
+Only the last page of the completed PDF is eligible for removal. It must be wholly empty or redundant, unrequested and free of unique data, required fields, usable trackers and continuation content. Check cantrips, item and feature grants, free castings and remaining uses even without class slots. Preserve intentional breaks. If uncertain, keep the page. Make any correction in a new render, rebuild the form index, update numbering and recheck all retained fields, spell entries and editability before sharing.
 
 ## Handle table overflow
 
@@ -115,7 +113,7 @@ Run these checks from the skill folder on the actual saved documents before deli
 
 ## Verify the base PDF
 
-Use the [PDF field JSON workflow](pdf-field-draft.md) after the player makes their character selections and the PDF format is selected. Build separate field data in memory for each selected layout and render the first PDF draft from it. Use stage 5 after the player has seen the first draft and follow the [notes revision script workflow](pdf-field-draft.md#generate-the-next-character-notes-draft) to generate revised Markdown from the initial notes and confirmed answers.
+Use the [PDF field JSON workflow](pdf-field-draft.md) after the player makes their character selections and the PDF format is selected. Build and preserve separate field maps for each selected layout and render the first PDF draft from the selected map. Use stage 5 after the player has seen the first draft and follow the [notes revision script workflow](pdf-field-draft.md#generate-the-next-character-notes-draft) to generate revised Markdown from the initial notes and confirmed answers.
 
 Use the filled base for the chosen appendix workflow. For Extended and Dynamic, follow the [extended character sheet workflow](extended-character-sheet.md). Write each section once, in full, as plain text in the layout spec, then render it with `python3 scripts/layout_appendix.py SPEC.json BASE.pdf FINAL.pdf`. Supply the names in `spell_names` for each spell section. The renderer paginates full spell entries and bolds their names. For other sections, choose the placement and formatting described in the script's docstring.
 

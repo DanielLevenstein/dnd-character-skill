@@ -68,7 +68,7 @@ def load_notes(path, *, legacy=False):
     else:
         match = re.search(r"^```json[ \t]*\n(.*?)^```[ \t]*$", note, re.MULTILINE | re.DOTALL)
         if match is None:
-            raise ValueError(f"Supply the in-memory data as .json/{companion.name} beside a private temp copy of the notes.")
+            raise ValueError(f"Save the working companion at .json/{companion.name} beside the notes.")
         data = json.loads(match[1])
     if not isinstance(data, dict) or not {"name", "layout", "ac"} <= data.keys():
         raise ValueError("Character data must include name, layout, and ac.")
@@ -697,18 +697,10 @@ def fill(base, values, destination, *, casting=False):
     check_output(destination)
     destination.parent.mkdir(parents=True, exist_ok=True)
     with pdf.open(template) as doc, TemporaryDirectory(prefix=".base-sheet-", dir=destination.parent) as tmp:
-        if base in EXTRA_BASES and not casting and not any(
-                key.startswith(("spell_level_", "spell_slots_")) for key in values):
-            doc.delete_page(2)  # Spells is the third page; its corner tab needs no renumbering
-        if base == "Classic":
-            if not casting and not any(key.startswith(("spell_level_", "spell_slots_")) for key in values):
-                doc.delete_page(2)
-            if not any(values.get(key) for key in ("backstory", "appearance", "age", "height", "weight", "eyes",
-                                                  "skin", "hair", "allies_and_organizations", "faction_name", "faction_notes",
-                                                  "additional_features_and_traits", "treasure")):
-                doc.delete_page(1)
-            elif values.get("character_name"):
-                values = {**values, "background_character_name": values["character_name"]}
+        # The base renderer cannot know which pages were requested or what follows
+        # an appendix merge. Only review the last page of the completed document.
+        if base == "Classic" and values.get("character_name"):
+            values = {**values, "background_character_name": values["character_name"]}
         values = table_values(doc, values)
         for page in doc:
             for widget in page.widgets():

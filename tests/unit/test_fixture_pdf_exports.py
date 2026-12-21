@@ -18,6 +18,16 @@ class FixturePDFExports(unittest.TestCase):
         self.addCleanup(temporary.cleanup)
         self.root = Path(temporary.name)
 
+    def test_classic_keeps_intermediate_background_and_spell_trackers(self):
+        for casting in (False, True):
+            with self.subTest(casting=casting):
+                path = self.root / f"classic-{casting}.pdf"
+                v1.fill("Classic", {"character_name": "Bob"}, path, casting=casting)
+                with v1.pdf.open(path) as doc:
+                    self.assertEqual(len(doc), 3)
+                    self.assertIn("backstory", {w.field_name for w in doc[1].widgets()})
+                    self.assertIn("spellcasting_class", {w.field_name for w in doc[2].widgets()})
+
     def test_summary_counts_each_fixture_once(self):
         def export(args, fixture, workspace, log_path, *, font_warnings):
             if fixture.stem != "fighting-fred":

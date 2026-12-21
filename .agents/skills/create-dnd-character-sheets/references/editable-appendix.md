@@ -11,7 +11,7 @@ Use Fancy v4 only for the Fancy Classic and Fancy Modern layouts. Extended and D
 
 For the Modern base layout, compare the filled, rendered base sheet with the Character Abilities source. Omit Fancy v4 template page 1 when the base sheet already shows every applicable class, subclass, and species feature, background benefit, feat, and magic item from that page, including the mechanics needed for play. A clipped entry or a name without its needed rules still needs space on the abilities page. When including the page, use it for the details the base sheet does not cover. For the Classic layout, include the abilities page by default.
 
-Apply this check to bundled merged templates as well. Remove the omitted page and its form fields from the generated copy, preserve the remaining pages and fields, and renumber the appendix from the actual base page count. Keep the complete Character Abilities Word source.
+Select applicable appendix sections before assembly. For a supplied merged PDF, retain intermediate pages and follow the [final-page review](sheet-export.md#review-full-pages-before-final-pdf-delivery). Number the appendix from the actual base page count. Keep the complete Character Abilities Word source.
 
 ## Arrange and populate the form fields
 

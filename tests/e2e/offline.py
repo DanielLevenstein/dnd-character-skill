@@ -75,26 +75,27 @@ def run_offline(skill, journey, evidence, report, changed):
         data = read_character(backup if number == 1 else journey.latest, notes, addition)
         notes.parent.mkdir(parents=True, exist_ok=True)
         notes.write_text("# {name}\nHP: {current_hp}/{hp}\nGP: {gp}\nEquipment: {gear}\n".format(**data))
+        companion = notes.parent / ".json/Bob.json"
+        companion.parent.mkdir(exist_ok=True)
+        companion.write_text(json.dumps(data))
         before = journey.unchanged()
         baseline = json.loads(versions("inspect"))["baseline"]
         with TemporaryDirectory() as scratch:
             temp = Path(scratch)
-            copy = temp / notes.name
-            shutil.copyfile(notes, copy)
-            (temp / ".json").mkdir()
-            (temp / ".json/Bob.json").write_text(json.dumps(data))
             fields = temp / "fields.json"
-            run("fill_base_sheet.py", copy, "--field-template", fields)
+            run("fill_base_sheet.py", notes, "--field-template", fields)
             saved = sheet_versions.render_draft(
                 root, "Bob.pdf", baseline,
-                lambda path: run("fill_base_sheet.py", copy, path, "--fields", fields),
+                lambda path: run("fill_base_sheet.py", notes, path, "--fields", fields),
                 lambda path: check_sheet(path, expected, stage),
-                inputs=fields.read_text(),
+                inputs="Default Modern", field_map=json.loads(fields.read_text()),
             )
         draft = Path(saved["draft"])
-        require(draft == journey.latest.with_name(f"Bob_{number}.pdf"), "Wrong draft path or number")
+        require(draft == journey.latest.parent / "drafts" / f"Bob_{number}.pdf", "Wrong draft path or number")
         key = draft.relative_to(root).as_posix()
-        require(journey.unchanged() == {**before, key: digest(draft)}, "Draft changed other files")
+        frozen = Path(saved["fields"])
+        map_key = frozen.relative_to(root).as_posix()
+        require(journey.unchanged() == {**before, key: digest(draft), map_key: digest(frozen)}, "Draft changed other files")
         shutil.copyfile(draft, stage / draft.name)
         args = (draft.name, "--baseline", saved["baseline"])
         if number == 2:
@@ -105,6 +106,7 @@ def run_offline(skill, journey, evidence, report, changed):
             versions("show", *args, reject="Reload edits and review the sheet again.")
             require(journey.unchanged() == edited, "Stale publication changed player files")
             journey.history[key] = edited[key]
+            journey.history[map_key] = edited[map_key]
             report["checked"].append({"rejected_stale_draft": draft.name})
             print(f"Verified rejection of stale {draft.name}", flush=True)
             continue

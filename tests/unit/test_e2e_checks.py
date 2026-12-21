@@ -30,7 +30,13 @@ class ResultChecks(unittest.TestCase):
         (self.notes.parent / "drafts").mkdir()
         self.latest = self.case.latest
         self.latest.parent.mkdir(parents=True)
-        self.draft = self.latest.with_name("Bob_1.pdf")
+        self.draft = self.latest.parent / "drafts/Bob_1.pdf"
+        (self.draft.parent / ".fields").mkdir(parents=True)
+        (self.draft.parent / ".fields/Bob_1.json").write_text(
+            '{"layout":"Default Modern","fields":{"hit_points_current":17}}')
+        (self.notes.parent / ".json").mkdir()
+        (self.notes.parent / ".json/Bob.json").write_text(
+            '{"name":"Bob","layout":"Default Modern","current_hp":17,"gp":12}')
         self.snapshot = self.notes.parent / "drafts/Bob_1.md"
         shutil.copyfile(self.notes, self.snapshot)
         for path in (self.draft, self.latest):
@@ -128,7 +134,7 @@ class ResultChecks(unittest.TestCase):
         staged = {**backups, "output/character_notes/Bob.md": "b",
                   "output/character_sheets/drafts/Bob_1.pdf": "c"}
         shown = {**staged, "output/character_notes/drafts/Bob_1.md": "b",
-                 "output/character_sheets/drafts/Bob.pdf": "c"}
+                 "output/character_sheets/Bob.pdf": "c"}
         events = [{}, backups, staged, shown]
         commands = [{"command": "pdftoppm Bob_1.pdf"},
                     {"command": "python sheet_versions.py show Bob.pdf Bob_1.pdf"}]
@@ -156,6 +162,10 @@ class ResultChecks(unittest.TestCase):
             self.notes.write_text(f"# Bob\nHP: 9/20\nGP: 7\nEquipment: {gear}")
             shutil.copyfile(self.notes, self.snapshot.with_name(f"Bob_{number}.md"))
             draft = self.draft.with_name(f"Bob_{number}.pdf")
+            (self.notes.parent / ".json/Bob.json").write_text(
+                '{"name":"Bob","layout":"Default Modern","current_hp":9,"gp":7}')
+            (draft.parent / ".fields" / (draft.stem + ".json")).write_text(
+                '{"layout":"Default Modern","fields":{"hit_points_current":9}}')
             shutil.copyfile(self.latest, draft)
             self.case.check(f"[draft]({draft})", State(9, 7, True, number == 3))
         self.assertEqual(self.draft.read_bytes(), self.source.read_bytes())

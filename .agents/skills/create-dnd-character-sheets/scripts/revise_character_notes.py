@@ -88,29 +88,6 @@ def save_notes_draft(path, text, data=None):
     print(f"Saved notes: {path}", flush=True)
 
 
-def notes_revision_paths(seed, notes_dir, *, drafts=None):
-    """Choose a working path for temporary notes. Sheet sharing saves the real snapshot."""
-    data, initial = load_notes(seed)
-    name = data["name"]
-    if not isinstance(name, str) or not name.strip() or Path(name).name != name:
-        raise ValueError("Character name must be usable as a filename.")
-    stem = name
-    if drafts is None:
-        drafts = notes_dir / "drafts"
-    check_output(drafts / f"{stem}_1.md")
-    drafts.mkdir(parents=True, exist_ok=True)
-    pattern = re.compile(rf"{re.escape(stem)}_(\d+)\.md")
-    versions = {int(match[1]): path for path in drafts.iterdir()
-                if (match := pattern.fullmatch(path.name)) and path.is_file()}
-    if not versions:
-        versions[1] = drafts / f"{stem}_1.md"
-        save_notes_draft(versions[1], initial, data if notes_companion(seed, allow_legacy=True).is_file() else None)
-    latest = max(versions)
-    current = notes_dir / f"{stem}.md"
-    baseline = current if current.is_file() else versions[latest]
-    return baseline, drafts / f"{stem}_{latest + 1}.md"
-
-
 def apply_review(source, destination, review, answers=None, sheet=None):
     data, note = load_notes(source)
     if source.resolve() == destination.resolve():
@@ -266,7 +243,7 @@ def main():
     parser.add_argument("--sheet", type=Path, help="First exported PDF")
     parser.add_argument("--answers", type=Path, help="Confirmed follow-up answers in Markdown")
     parser.add_argument("--review", type=Path, help="Model review JSON to apply")
-    parser.add_argument("--output", type=Path, help="New versioned Character Notes Markdown")
+    parser.add_argument("--output", type=Path, help="Private scratch Markdown for merging into the working pair")
     args = parser.parse_args()
     if bool(args.review) != bool(args.output):
         parser.error("Use --review and --output together.")

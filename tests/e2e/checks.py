@@ -1,6 +1,7 @@
 """Read-only checks on actual agent replies and the isolated player project."""
 from hashlib import sha256
 import re
+import json
 from urllib.parse import unquote
 from xml.etree import ElementTree
 from zipfile import BadZipFile, ZipFile
@@ -34,6 +35,7 @@ def download(root, message, ext):
     candidates = []
     for link in links:
         raw = unquote(link.removeprefix("sandbox:"))
+        require(not raw.lower().endswith((".json", ".jsonl")), "JSON download")
         if not raw.lower().endswith("." + ext):
             continue
         path = root / raw
@@ -119,13 +121,18 @@ def check_sheet(path, state, evidence=None):
         raise Failure(f"Cannot open {path.name}: {exc}") from exc
 
 
+def allowed_json(key):
+    return key == "output/character_notes/.json/Bob.json" or bool(
+        re.fullmatch(r"output/character_sheets/drafts/\.fields/Bob_[1-9]\d*\.json", key))
+
+
 class Journey:
     def __init__(self, root, source, ext):
         self.root = root.resolve()
         self.source = source
         self.original = digest(source)
         self.ext = ext
-        self.latest = self.root / f"output/character_sheets/drafts/Bob.{ext}"
+        self.latest = self.root / f"output/character_sheets/Bob.{ext}"
         self.notes = self.root / "output/character_notes/Bob.md"
         self.history = {}
         self.links = []
@@ -140,7 +147,7 @@ class Journey:
             require(download(self.root, reply, self.ext) == old, "Old download no longer resolves")
         for key in files:
             require(key.startswith(("input/", "output/")), f"Unexpected project file: {key}")
-            require(not key.lower().endswith((".json", ".jsonl")), f"Leaked JSON: {key}")
+            require(allowed_json(key) or not key.lower().endswith((".json", ".jsonl")), f"Leaked JSON: {key}")
         return files
 
     def check(self, message, state, evidence=None):
@@ -151,7 +158,7 @@ class Journey:
         return draft
 
     def check_files(self, draft, state, evidence=None):
-        require(draft.parent == self.latest.parent and draft.is_file()
+        require(draft.parent == self.latest.parent / "drafts" and draft.is_file()
                 and re.fullmatch(r"Bob_[1-9]\d*\." + self.ext, draft.name),
                 f"Invalid numbered sheet: {draft}")
         files = self.unchanged()
@@ -165,13 +172,21 @@ class Journey:
         number = int(draft.stem.split("_")[-1])
         require(number > self.number, "Reused a draft number")
         snapshot = self.notes.parent / "drafts" / (draft.stem + ".md")
-        for path in (self.latest, self.notes, snapshot):
+        companion = self.notes.parent / ".json/Bob.json"
+        field_map = draft.parent / ".fields" / (draft.stem + ".json")
+        for path in (self.latest, self.notes, snapshot, companion, field_map):
             require(path.is_file(), f"Missing {path.relative_to(self.root)}")
         for left, right in ((draft, self.latest), (snapshot, self.notes)):
             require(not left.samefile(right), f"Linked files: {left.name}, {right.name}")
             require(digest(left) == digest(right), f"{left.name} differs from {right.name} at delivery")
         check_sheet(draft, state, evidence)
         check_text(snapshot.read_text(), state, snapshot.name)
+        data = json.loads(companion.read_text())
+        fields = json.loads(field_map.read_text())
+        require(data.get("name") == "Bob" and data.get("current_hp") == state.hp
+                and data.get("gp") == state.gold, "Incorrect working companion")
+        require(fields.get("layout") == data.get("layout") and fields.get("fields"),
+                "Incorrect render field map")
         self.history.update({k: v for k, v in files.items()
                              if k in inputs or ("/drafts/" in k and self.root / k != self.latest)})
         self.number = number

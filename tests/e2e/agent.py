@@ -12,7 +12,7 @@ import time
 import uuid
 
 from .bob import Blocked, Failure
-from .checks import inventory
+from .checks import allowed_json, inventory
 
 
 class LocalAgent:
@@ -94,7 +94,7 @@ class LocalAgent:
                                                           "files": files}) + "\n")
                                 changes.flush()
                                 for path in files:
-                                    if path.lower().endswith((".json", ".jsonl")):
+                                    if not allowed_json(path) and path.lower().endswith((".json", ".jsonl")):
                                         raise Failure(f"JSON in the player project: {path}")
                         if done:
                             break

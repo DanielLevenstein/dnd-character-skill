@@ -4,6 +4,8 @@
 
 # CHARACTER SUMMARY
 
+Current layout: Pending
+
 Class: 
 Race: 
 Background:
