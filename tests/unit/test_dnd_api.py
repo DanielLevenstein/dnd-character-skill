@@ -2,14 +2,20 @@
 
 Payloads below are trimmed copies of real https://www.dnd5eapi.co/api/2024/spells responses.
 """
+import os
 from pathlib import Path
+import ssl
 import sys
+from types import SimpleNamespace
 import unittest
+from unittest.mock import patch
+import urllib.error
 
 
 SCRIPTS = Path(__file__).resolve().parents[2] / ".agents/skills/create-dnd-character-sheets/scripts"
 sys.path.insert(0, str(SCRIPTS))
 
+import dnd_api
 from dnd_api import CASTING_TIMES as API_CASTING_TIMES, class_level_text, spell_entry, spell_markdown, split_casting_time
 from fill_base_sheet import CASTING_TIMES, check_casting_time
 
@@ -21,6 +27,51 @@ def payload(**fields):
             "casting_time": "Action"}
     base.update(fields)
     return base
+
+
+class CertificateTests(unittest.TestCase):
+    """The macOS certificate retry must not touch setups that already work, or trust anything new."""
+
+    def open(self, results, *, loaded=0, env=(), bundle=__file__):
+        contexts = []
+
+        def context(cafile=None):
+            contexts.append(cafile)
+            return SimpleNamespace(cert_store_stats=lambda: {"x509_ca": loaded})
+
+        with patch.object(dnd_api.urllib.request, "urlopen", side_effect=results) as urlopen, \
+                patch.object(dnd_api.ssl, "create_default_context", side_effect=context), \
+                patch.object(dnd_api, "MAC_CERTIFICATES", Path(bundle)), \
+                patch.dict(os.environ, dict(env)):
+            for name in {"SSL_CERT_FILE", "SSL_CERT_DIR"} - dict(env).keys():
+                os.environ.pop(name, None)
+            try:
+                return dnd_api.open_url("request"), urlopen.call_args_list, contexts
+            except urllib.error.URLError:
+                return None, urlopen.call_args_list, contexts
+
+    def test_working_setup_is_unchanged(self):
+        reply, calls, contexts = self.open(["ok"])
+        self.assertEqual((reply, len(calls), contexts), ("ok", 1, []))
+        self.assertEqual(calls[0].kwargs, {"timeout": 30})
+
+    def test_python_without_certificates_uses_the_macos_ones(self):
+        failed = urllib.error.URLError(ssl.SSLCertVerificationError("no issuer"))
+        reply, calls, contexts = self.open([failed, "ok"])
+        self.assertEqual((reply, len(calls), contexts), ("ok", 2, [None, __file__]))
+
+    def test_every_other_failure_is_still_a_failure(self):
+        failed = urllib.error.URLError(ssl.SSLCertVerificationError("bad certificate"))
+        for name, error, options in (
+            ("certificates loaded, so the site's is bad", failed, {"loaded": 150}),
+            ("chosen certificate file", failed, {"env": {"SSL_CERT_FILE": "/custom.pem"}}),
+            ("chosen certificate folder", failed, {"env": {"SSL_CERT_DIR": "/custom"}}),
+            ("not macOS", failed, {"bundle": "/no/such/cert.pem"}),
+            ("offline", urllib.error.URLError(OSError("no route")), {}),
+        ):
+            with self.subTest(name):
+                reply, calls, _ = self.open([error, "must not be reached"], **options)
+                self.assertEqual((reply, len(calls)), (None, 1))
 
 
 class CastingTimeTests(unittest.TestCase):

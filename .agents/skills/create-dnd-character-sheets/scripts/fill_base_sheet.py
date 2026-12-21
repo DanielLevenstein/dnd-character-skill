@@ -14,6 +14,7 @@ from font_limits import MIN_SIZE, PREFERRED_SIZE
 from checkbox_appearances import apply_checkbox_appearances
 from normalize_classic_fields import normalize, register_widgets
 from pdf_spell_names import bold_spell_lines, is_spell_name_field
+from private_notes import check_private_notes
 
 TEMPLATES = Path(__file__).resolve().parents[1] / "assets/templates"
 TEMPLATE_NAMES = {"Classic": "2014", "Modern": "2024"}
@@ -228,6 +229,67 @@ def base_sheet_spells(data, note):
     """The spells a base page prints: Classic lists every spell with its prepared circle,
     Modern has no prepared marker and lists only cantrips and prepared spells."""
     return sheet_spell_order(spell_entries(note), data.get("prepared"), unprepared=base_for(data) in ("Classic", *EXTRA_BASES))
+
+
+def check_spells(data, note):
+    """Stop an export when the notes and the JSON disagree about spells, or an entry has no usable text.
+
+    Older notes without Prepared or Unprepared headings do not say which group a leveled spell is in,
+    so only its name is compared. Notes with spells need the JSON spell lists.
+    """
+    problems = []
+    entries = {}
+    for name, level, _, _ in spell_entries(note):
+        if name in entries:
+            problems.append(f"{name} appears more than once in the notes")
+        entries[name] = level
+    headings = [title.strip() for title in re.findall(
+        r"^#{3,5} ([^\n]+)$", section(note, "Spells") or section(note, "Spellcasting"), re.MULTILINE)]
+    split = any(title.casefold() == "prepared spells" for title in headings)
+    group, placed, empty = None, {}, []
+    for title in headings:
+        if title.casefold() in SPELL_GROUP_HEADINGS:
+            group = ("cantrips", "prepared", "unprepared", "unprepared")[SPELL_GROUP_HEADINGS.index(title.casefold())]
+        elif re.fullmatch(r"Level (\d+)(?: spells)?", title, re.I):
+            if group == "cantrips":
+                group = None
+        elif title in entries:
+            if group == "cantrips" and entries[title] and not split:
+                placed[title] = None
+            else:
+                placed[title] = group or ("cantrips" if entries[title] == 0 else None)
+            if (entries[title] == 0) != (placed[title] == "cantrips") and placed[title]:
+                problems.append(f"{title} has a spell level that does not fit the notes' {placed[title]} group")
+        else:
+            empty.append(title)
+
+    groups = ("cantrips", "prepared", "unprepared")
+    listed = {}
+    for key in groups:
+        for name in data.get(key) or []:
+            if name in listed:
+                problems.append(f"{name} is listed more than once in the JSON")
+            listed[name] = key
+    titles = set(headings)
+    for name in dict.fromkeys([*empty, *(name for name in listed if name in titles and name not in entries)]):
+        problems.append(f"{name} has no usable text in the notes (it needs the "
+                        "'School | Casting time | Range | Components | Duration' line and its rules text)")
+    if entries and not any(key in data for key in groups):
+        problems.append("the notes contain spells but the JSON has no cantrips, prepared or unprepared lists")
+    else:
+        for name, key in listed.items():
+            if name not in titles:
+                problems.append(f"{name} is {key} in the JSON but missing from the notes")
+            elif name in entries and placed[name] != key and (placed[name] or key == "cantrips"):
+                problems.append(f"{name} is {placed[name] or 'a leveled spell'} in the notes but {key} in the JSON")
+        problems += [f"{name} is in the notes but missing from the JSON" for name in entries if name not in listed]
+    for name in data.get("always_prepared") or []:
+        if name not in (data.get("prepared") or []):
+            problems.append(f"{name} is always prepared but missing from the JSON prepared list")
+    if entries and not data.get("casting"):
+        problems.append("the JSON has no casting ability, and without one the sheet leaves out every spell")
+    if problems:
+        raise ValueError("Spells need correcting before export: " + "; ".join(problems) + ".")
 
 
 CASTING_TIMES = ("Action", "Bonus Action", "Reaction", "1 minute", "10 minutes", "1 hour",
@@ -751,12 +813,22 @@ def main():
     inputs.add_argument("--supplement", type=Path, help="JSON object with confirmed values missing from the notes projection.")
     inputs.add_argument("--fields", type=Path, help="Populated PDF field JSON. Unfilled fields stay blank in the draft.")
     parser.add_argument("--field-template", type=Path, help="Write a layout-specific JSON template seeded from Character Notes.")
+    parser.add_argument("--check-spells", action="store_true",
+                        help="Only compare the notes' spells with the JSON. Run this before a Word export.")
     parser.add_argument("--blank-json", type=Path, help="Write the blank fields on the exported base pages.")
     args = parser.parse_args()
     for path in (args.output, args.field_template, args.blank_json, args.missing_json):
         if path is not None:
             check_output(path)
     data, note = load_notes(args.notes)
+    from save_character import check_saved  # Imported here because that script uses this one.
+    try:
+        check_saved(args.notes)
+        check_spells(data, note)
+    except ValueError as error:
+        parser.error(str(error))
+    if args.check_spells:
+        return
     if args.field_template:
         if args.output or args.fields or args.supplement or args.missing_json or args.blank_json:
             parser.error("Use --field-template on its own to prepare the JSON.")
@@ -774,6 +846,7 @@ def main():
                 args.fields, field_template(data, note), managed="calculation_inputs" in data,
                 sourced_scores="ability_score_history" in data,
             )
+            check_private_notes(data, map(str, values.values()))
             fill(base_for(data), values, args.output, casting=bool(data.get("casting")))
         except ValueError as error:
             parser.error(str(error))
@@ -804,6 +877,10 @@ def main():
         values.update(extra)
     if missing - values.keys():
         parser.error(f"Required fields still missing: {', '.join(sorted(missing - values.keys()))}")
+    try:
+        check_private_notes(data, map(str, values.values()))
+    except ValueError as error:
+        parser.error(str(error))
     fill(base_for(data), values, args.output, casting=bool(data.get("casting")))
 
 

@@ -33,18 +33,14 @@ If a name is taken, add a number. Never write over an upload. If a copy fails, s
 
 ## 2. Start or update the notes
 
-[Inspect the workspace](file-management.md#inspect) before editing. For a new character, save the Markdown and hidden JSON templates once. Reopen and update both files in place each turn. Never number the working JSON or include it in downloads.
+[Inspect the workspace](file-management.md#inspect) before editing. Start, update, name and rename characters with [the save command](character-notes.md#save-the-notes). Never number the working JSON or include it in downloads.
 
 For an existing character, compare file hashes with the last inspection. Check all of `output/`, including older folders and names. Ask the player to resend unavailable files.
 
-- Reread preserved inputs, the latest sheet and both working files. Compare them with the last **shared** draft and matching notes. If current is missing, use the last shared draft. Ask if its identity is unclear. Resume an unshared proposal only on request.
-- Give player edits priority over drafts and memory. Merge them into both working files, including blank fields, cleared boxes and zeros. Ask about conflicting edits.
+- Reread preserved inputs, the latest sheet and the working files. Compare them with the last **shared** draft and matching notes. If current is missing, use the last shared draft. Ask if its identity is unclear. Resume an unshared proposal only on request.
+- Give player edits priority over drafts and memory. Merge them by the [manual edit rules](character-notes.md#save-the-notes), including blank fields, cleared boxes and zeros.
 
 Inspect again after saving the notes. Account for every change and keep the new baseline for rendering.
-
-### Rename a character
-
-For Rowan → Robin, reopen Rowan’s working pair and check that neither Robin file exists. If either exists, ask how to resolve the collision. Copy the confirmed data into independent `Robin.md` and `.json/Robin.json` files and update Robin’s title and JSON name. Add `**Recorded** Rowan was renamed to Robin.` once under Questions and Answers in **both** working Markdown files. Substitute the actual names. Keep Rowan’s JSON and all other original content intact. Verify both pairs, continue with Robin and keep later edits independent. Never delete, move or replace an existing character or change prior drafts.
 
 ## 3. Make and check a draft
 

@@ -9,6 +9,7 @@ import shutil
 from tempfile import TemporaryDirectory
 
 from file_safety import check_output
+from private_notes import check_sheet
 from store_upload import digest
 
 
@@ -136,6 +137,7 @@ def render_draft(root, name, baseline, render, review, *, inputs, field_map, cha
         result = draft(root, name, target, baseline, number, character, field_map=field_map)
     saved = Path(result["draft"])
     try:
+        check_sheet(notes, saved)
         if review(saved) is False:
             raise ValueError("Draft review failed.")
     except Exception as error:
@@ -168,6 +170,7 @@ def show(root, name, version, baseline, character=None):
         raise ValueError("Cannot publish a failed review.")
     if snapshot.exists():
         raise ValueError("A notes snapshot already exists. Keep it and use a new draft.")
+    check_sheet(notes, source)
     expected = digest(source)
     old = state["files"].get(current.relative_to(output).as_posix())
     snapshot.parent.mkdir(parents=True, exist_ok=True)

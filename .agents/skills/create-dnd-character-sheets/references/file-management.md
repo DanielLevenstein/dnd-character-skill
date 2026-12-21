@@ -56,7 +56,7 @@ For `Bob - Fancy.pdf` or a separate Word file, pass `--character "Bob"` before t
 
 ### Temporary files
 
-Use private temporary storage for intermediate files only. If a tool needs scratch copies, copy the saved working pair together, retaining `.json/NOTES.json` beside `NOTES.md`. Merge confirmed changes back into both working files. Keep permanent field maps and working companions outside temporary storage.
+Use private temporary storage for intermediate files only. If a tool needs scratch copies, copy the saved working pair together, retaining `.json/NOTES.json` beside `NOTES.md`. Merge confirmed changes back into the working files. Keep permanent field maps and working companions outside temporary storage.
 
 ## Bundled templates
 

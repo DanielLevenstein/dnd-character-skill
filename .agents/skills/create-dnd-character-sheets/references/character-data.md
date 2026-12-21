@@ -29,15 +29,9 @@ Use the recorded rolls or actual authorized generation method. Record which scor
 
 For multiclass builds, verify prerequisites and order-dependent starting proficiencies, calculate proficiency from total level, and check how each spellcasting feature contributes to slots and spell selection.
 
-## Calculate after each answer
+## Calculation inputs
 
-Save confirmed choices and rule inputs in the hidden working companion. Run the calculator on that file and synchronize the Markdown before continuing.
-
-```sh
-python3 scripts/calculate_character_data.py "PROJECT_ROOT/output/character_notes/.json/Bob.json"
-```
-
-The script updates only that JSON file. It refreshes calculated values from their inputs and leaves dependent values pending while inputs are missing. Use the computed values in the PDF field draft. Record current HP, temporary HP, spent Hit Dice, and expended spell slots as play state. Apply the full-HP starting rule only when creating a new character.
+[Saving the notes](character-notes.md#save-the-notes) calculates the totals. Values that depend on missing inputs stay pending. Record current HP, temporary HP, spent Hit Dice, and expended spell slots as play state. Apply the full-HP starting rule only when creating a new character.
 
 Use the template's `calculation_inputs` object for new characters. For older sheets, retain the recorded values until their underlying inputs have been verified and added. For each group below, leave the group `null` until the relevant rule and choices are confirmed. Use `{}` when the confirmed standard formula needs no extra inputs. Bonuses in these entries are effects from confirmed sources, not final totals.
 
@@ -62,7 +56,7 @@ Record each confirmed attack mode separately, with its own damage and any mode-s
 
 ## Trace ability score increases
 
-In the JSON companion, record `ability_score_history.base_scores` in Strength, Dexterity, Constitution, Intelligence, Wisdom, Charisma order before applying increases. Add one `increases` entry per affected ability and grant. Use the full lowercase `ability` name, positive integer `amount`, named `source`, and precise `reference`. A reference can be a book and section, an approved rules URL, or the saved note or ruling that confirms the change. Use `level` when the character level at which the change applies is known.
+Saving fills `ability_score_history` from the Ability Score Calculation lines in the notes. Check it, and replace the general `reference` on each increase with the exact source. `base_scores` lists Strength, Dexterity, Constitution, Intelligence, Wisdom, Charisma before increases. `increases` has one entry per ability and grant. Each uses the full lowercase `ability` name, positive integer `amount`, named `source`, and precise `reference`. A reference can be a book and section, an approved rules URL, or the saved note or ruling that confirms the change. Use `level` when the character level at which the change applies is known.
 
 ```json
 {

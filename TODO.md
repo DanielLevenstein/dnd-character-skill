@@ -1,6 +1,10 @@
 # TODO
 
-- [ ] Implement the [R16 spell-group comparison](docs/bugs/spell-group-mismatch-allows-export.md) before draft and final exports.
+- [ ] Work through the [prioritized issue list](docs/observations/2026-12-21-priority-issues.md), starting with the skipped calculation and the weapon missing from the JSON.
+- [ ] Get a [live draft PDF with spells](docs/observations/2026-12-21-save-command-live-test.md). Rule lookups must work first, or drafts must allow missing spell text.
+- [ ] Stop the model from editing the original character before a rename.
+- [ ] Rebuild `dist/` with the save command before release. The [live retest](docs/observations/2026-12-21-working-pair-retest.md) passed on saving but doubled creation time.
+- [ ] Test the [spell check](docs/bugs/spell-group-mismatch-allows-export.md) with a live model, including a Word export.
 
 - [ ] Run the live player checks in the [R16–R20 report](docs/bugs/working-data-and-export-review.md).
 - [ ] Repeat the live creation test and verify running notes, rule lookups and calculations.

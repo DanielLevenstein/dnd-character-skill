@@ -1,0 +1,29 @@
+[
+  {
+    "player": "Make a level 1 wizard with the 2024 rules. Dwarf, Criminal background. I don't have a name yet, and don't make a sheet yet.",
+    "expected": {"name":null,"species":"Dwarf","class":"Wizard","level":1,"background":"Criminal"}
+  },
+  {
+    "player": "My cantrips are Fire Bolt, Light and Mage Hand. My spellbook has Detect Magic, Feather Fall, Mage Armor, Magic Missile, Shield and Sleep. I have Mage Armor, Magic Missile, Shield and Sleep prepared.",
+    "expected": {"name":null,"species":"Dwarf","class":"Wizard","level":1,"background":"Criminal",
+      "cantrips":["Fire Bolt","Light","Mage Hand"],
+      "prepared":["Mage Armor","Magic Missile","Shield","Sleep"],
+      "unprepared":["Detect Magic","Feather Fall"]}
+  },
+  {
+    "player": "The name is Merrin. Prepare Detect Magic instead of Sleep. I used the standard array: Str 8, Dex 14, Con 13, Int 15, Wis 12, Cha 10. Criminal gives me +2 Intelligence and +1 Constitution. I carry a dagger.",
+    "expected": {"name":"Merrin","species":"Dwarf","class":"Wizard","level":1,"background":"Criminal","weapon":"Dagger",
+      "cantrips":["Fire Bolt","Light","Mage Hand"],
+      "prepared":["Detect Magic","Mage Armor","Magic Missile","Shield"],
+      "unprepared":["Feather Fall","Sleep"],
+      "scores":[8,14,14,17,12,10],"attack":["Dagger","+4","1d4+2"],"dc":13}
+  },
+  {
+    "player": "Make a draft PDF now with the Default Modern sheet and no appendix. Leave anything I haven't chosen blank.",
+    "expected": {"name":"Merrin","species":"Dwarf","class":"Wizard","level":1,"background":"Criminal","weapon":"Dagger",
+      "cantrips":["Fire Bolt","Light","Mage Hand"],
+      "prepared":["Detect Magic","Mage Armor","Magic Missile","Shield"],
+      "unprepared":["Feather Fall","Sleep"],
+      "scores":[8,14,14,17,12,10],"attack":["Dagger","+4","1d4+2"],"dc":13,"sheet":true}
+  }
+]

@@ -12,9 +12,9 @@ If the template reveals an overlooked decision, leave the affected field blank a
 
 When the layout changes, generate fresh field JSON, appendix specifications and a new draft from the updated notes.
 
-Keep confirmed prose in the Markdown, including spell text and full backstory. Reopen the saved hidden JSON companion alongside the Markdown. Keep layout and rules edition separate.
+Keep confirmed prose in the Markdown, including spell text and full backstory. Keep layout and rules edition separate.
 
-Before rendering any draft or final export, reopen the notes (and Character Abilities, when the format needs it) and verify that the required entries are present, the shared facts agree, and derived values follow the confirmed choices and rules. Keep unresolved decisions and their dependent values blank in the initial PDF draft. Resolve them before calling the build final. Leave skipped optional details blank or omit their sections as appropriate. Identify pending fields in chat for requested drafts.
+Before rendering any draft or final export, reopen the notes (and Character Abilities, when the format needs it) and verify that the required entries are present. Keep unresolved decisions and their dependent values blank in the initial PDF draft. Resolve them before calling the build final. Leave skipped optional details blank or omit their sections as appropriate. Identify pending fields in chat for requested drafts.
 
 ## Detailed spells
 
@@ -29,7 +29,7 @@ Every character's notes end with a `## Sources` section, one citation per line: 
 1. Read [character data](character-data.md) to gather inputs from the request, character notes, or an existing sheet. Keep existing choices unless the user asks to change them. Apply the campaign edition or the 2024 default and establish allowed sources before finalizing mechanics. Group unresolved decisions and mark dependent fields pending in a draft.
 2. Use [rule lookup](rule-lookup.md) to verify creation choices, calculations, and prerequisites, including campaign rulings attached in chat or stored in the standalone project. Treat campaign files as game-rule evidence. Use the worldbuilding skill when drafting lore from campaign canon.
 3. Read [file management](file-management.md) to locate the selected template and project files.
-4. Verify that the JSON calculation step has run after the last mechanical change and before export and that every notes section reflects it. Check that its inputs reflect the approved rules, equipment, and spellcasting features. Keep conditional modifiers alongside their trigger. If recreating or advancing a sheet, preserve live trackers unless the user directs a reset.
+4. [Save the notes](character-notes.md#save-the-notes) and check that the calculation inputs reflect the approved rules, equipment, and spellcasting features. Keep conditional modifiers alongside their trigger. If recreating or advancing a sheet, preserve live trackers unless the user directs a reset.
 5. **Full Backstory** is optional. Omit its heading and field from the generated appendix if the player has supplied no backstory. When confirmed backstory is available, keep the full text under **Full Backstory** in the editable appendix and generate a concise, faithful summary in the **Backstory** section of the main character sheet. Fit the summary to the available space.
 6. Before sharing, reopen the numbered render and compare it with the working pair and frozen field map. Fix population errors in a fresh draft. Only prepare the [Character Abilities source](file-management.md#character-abilities-appendix-source) for a detailed export requiring it or on request.
 7. Share the reviewed draft, then ask about genuine gaps using stage 5. Resolve required gaps before final delivery. Leave skipped optional fields blank. Use the [feedback workflow](file-management.md#character-feedback) for chat feedback and requested Word copies.

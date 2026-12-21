@@ -36,7 +36,9 @@ from __future__ import annotations
 from file_safety import check_output
 import argparse
 import json
+import os
 import re
+import ssl
 import sys
 import urllib.error
 import urllib.parse
@@ -48,6 +50,7 @@ SOURCES = {"2024": "System Reference Document 5.2.1 (2024 rules)",
            "2014": "System Reference Document 5.1 (2014 rules)"}
 SPELL_PAGES = {"2024": "https://www.dndbeyond.com/sources/dnd/br-2024/spell-descriptions",
                "2014": "https://www.dndbeyond.com/srd (SRD 5.1)"}
+MAC_CERTIFICATES = Path("/etc/ssl/cert.pem")
 EDITION = "2024"  # set by --edition
 API = APIS[EDITION]
 API_SOURCE = SOURCES[EDITION]
@@ -84,6 +87,22 @@ def slug(name: str) -> str:
     return re.sub(r"[^a-z0-9]+", "-", text).strip("-")
 
 
+def open_url(request: urllib.request.Request):
+    """Open a request as usual. Only if this Python has no certificates at all, retry with macOS's own.
+
+    The python.org installer for macOS leaves Python without any until a separate step is run.
+    Certificates are checked either way, and SSL_CERT_FILE or SSL_CERT_DIR still decide when set.
+    """
+    try:
+        return urllib.request.urlopen(request, timeout=30)
+    except urllib.error.URLError as error:
+        if (not isinstance(error.reason, ssl.SSLCertVerificationError) or not MAC_CERTIFICATES.is_file()
+                or os.environ.get("SSL_CERT_FILE") or os.environ.get("SSL_CERT_DIR")
+                or ssl.create_default_context().cert_store_stats()["x509_ca"]):
+            raise
+    return urllib.request.urlopen(request, timeout=30, context=ssl.create_default_context(cafile=str(MAC_CERTIFICATES)))
+
+
 def fetch(path: str, cache: Path | None = None) -> dict:
     """GET API/path as JSON, using an optional on-disk cache."""
     cached = cache / EDITION / (path.strip("/").replace("?", "__") + ".json") if cache else None
@@ -95,7 +114,7 @@ def fetch(path: str, cache: Path | None = None) -> dict:
                                      headers={"Accept": "application/json",
                                               "User-Agent": "create-dnd-character-sheets"})
     try:
-        with urllib.request.urlopen(request, timeout=30) as response:
+        with open_url(request) as response:
             data = json.load(response)
     except urllib.error.HTTPError as error:
         if error.code == 404:

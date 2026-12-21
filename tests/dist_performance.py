@@ -18,7 +18,7 @@ Examples:
 """
 import argparse
 from collections import deque
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 import hashlib
 import io
 import json
@@ -44,7 +44,7 @@ WORKTREE = "WORKTREE"
 REPORTS = ROOT / "output/test/performance"
 FIXTURES = ROOT / "tests/fixtures"
 DEFAULT_REFS = ("v0.3.0", WORKTREE)
-SCENARIOS = ("vague", "creation")
+SCENARIOS = ("vague", "creation", "spellcaster")
 # Run the ref's own packager in isolation (-I) so a missing script never falls back to ours.
 PACKAGE = ("import sys; from pathlib import Path; root = Path(sys.argv[1]).resolve(); "
            "sys.path.insert(0, str(root)); import release_skill as r; "
@@ -229,7 +229,7 @@ SKILL_PREFIX = (f"Use the D&D character skill in .agents/skills/{SKILL_NAME}/ "
                 "(start by reading its SKILL.md and follow it). ")
 
 
-SCRIPTS = ("dnd_api.py", "calculate_character_data.py", "revise_character_notes.py", "character_interview.py",
+SCRIPTS = ("save_character.py", "dnd_api.py", "calculate_character_data.py", "revise_character_notes.py", "character_interview.py",
            "field_questions.py", "fill_base_sheet.py", "store_upload.py")
 
 
@@ -246,8 +246,147 @@ def workspace_files(workspace):
 def scenario_turns(name):
     if name == "vague":
         return [{"player": "Make me a level 5 ranger.", "ask": None}]
-    turns = json.loads((FIXTURES / "creation.json").read_text(encoding="utf-8"))
-    return [{"player": t["player"], "ask": t["expected"].get("next_question")} for t in turns]
+    turns = json.loads((FIXTURES / f"{name}.json").read_text(encoding="utf-8"))
+    return [{"player": t["player"], "ask": t["expected"].get("next_question"), "expected": t["expected"]}
+            for t in turns]
+
+
+# ---------------------------------------------------------------- inference checks
+# Pass/fail checks on what the agent actually did and saved. The expected answers stay in
+# tests/fixtures and never enter the player workspace.
+
+STATE_KEYS = {"name": "name", "species": "species", "class": "cls", "subclass": "sub",
+              "level": "level", "background": "bg"}
+SHEET_SUFFIXES = (".pdf", ".docx")
+
+
+def find_companion(workspace, expected):
+    """The JSON of the character being played: older characters stay in the folder after a rename.
+
+    With no JSON under the expected name, return the last saved one so its errors are shown."""
+    found = sorted((workspace / "output/character_notes/.json").glob("*.json"),
+                   key=lambda path: (path.stat().st_mtime_ns, path.name))
+    name = expected.get("name") or "Unnamed Character"
+    named = [path for path in found if path.stem.casefold().startswith(name.casefold())]
+    return (named or found or [None])[-1]
+
+
+def find_notes(workspace):
+    return sorted((workspace / "output/character_notes").glob("*.md"))
+
+
+def same(actual, expected):
+    if isinstance(expected, str) and isinstance(actual, str):
+        return actual.strip().casefold() == expected.casefold()
+    return actual == expected
+
+
+def state_errors(companion, expected):
+    """Compare the saved companion JSON with the fixture's expected character state."""
+    errors = []
+    for field, key in STATE_KEYS.items():
+        if field in expected and not same(companion.get(key), expected[field]):
+            errors.append(f"{key}: expected {expected[field]!r}, saved {companion.get(key)!r}")
+    if "weapon" in expected:
+        names = [str(row[0]) for row in companion.get("attacks") or [] if isinstance(row, list) and row]
+        weapon = expected["weapon"]
+        if weapon is None and any(w in n.casefold() for n in names for w in ("longbow", "shortsword")):
+            errors.append(f"attacks: weapon should be open, saved {names}")
+        if weapon is not None and not any(weapon.casefold() in n.casefold() for n in names):
+            errors.append(f"attacks: expected {weapon!r}, saved {names}")
+    for group in ("cantrips", "prepared", "unprepared"):
+        if group in expected:
+            errors += list_errors(group, companion.get(group) or [], expected[group])
+    if "scores" in expected and companion.get("scores") != expected["scores"]:
+        errors.append(f"scores: expected {expected['scores']}, saved {companion.get('scores')}")
+    if "dc" in expected and companion.get("dc") != expected["dc"]:
+        errors.append(f"dc: expected {expected['dc']}, saved {companion.get('dc')}")
+    if "attack" in expected:
+        name, bonus, damage = expected["attack"]
+        rows = [row for row in companion.get("attacks") or [] if name.casefold() in str(row[0]).casefold()]
+        if not any(row[1] == bonus and str(row[2]).casefold().startswith(damage) for row in rows):
+            errors.append(f"attacks: expected {expected['attack']}, saved {rows}")
+    return errors
+
+
+def list_errors(label, actual, expected):
+    actual = {str(item).casefold() for item in actual}
+    missing = [item for item in expected if item.casefold() not in actual]
+    extra = sorted(actual - {item.casefold() for item in expected})
+    return ([f"{label}: missing {', '.join(missing)}"] if missing else []) + (
+        [f"{label}: unexpected {', '.join(extra)}"] if extra else [])
+
+
+def notes_errors(text, expected):
+    """Every chosen spell needs its own heading in the notes."""
+    headings = {title.strip().casefold() for title in re.findall(r"^#{3,6} (.+)$", text, re.MULTILINE)}
+    spells = [name for group in ("cantrips", "prepared", "unprepared") for name in expected.get(group, [])]
+    return [name for name in spells if name.casefold() not in headings]
+
+
+def sheet_errors(path, expected):
+    """Read the spell names from a Default Modern PDF, which shows cantrips and prepared spells only."""
+    import pymupdf
+    with pymupdf.open(path) as document:
+        shown = [widget.field_value for page in document for widget in page.widgets() or []
+                 if re.fullmatch(r"spell_\d+_name", widget.field_name or "") and widget.field_value]
+    return list_errors("sheet spells", shown, expected["cantrips"] + expected["prepared"])
+
+
+def check(name, passed, detail="", required=True):
+    return {"check": name, "passed": bool(passed), "required": required, "detail": detail}
+
+
+def turn_checks(turn, result, workspace):
+    checks = []
+    if turn.get("ask"):
+        checks.append(check(f"asks about {turn['ask']}", result.get("asked_expected"),
+                            "; ".join(result.get("question_text", []))[:300]))
+    sheets = [f for f in result.get("workspace_files", {}) if f.endswith(SHEET_SUFFIXES)]
+    expected = turn.get("expected")
+    if expected and expected.get("sheet"):
+        pdfs = sorted((workspace / f for f in sheets if f.endswith(".pdf")), key=lambda path: path.stat().st_mtime_ns)
+        checks.append(check("draft PDF made", pdfs, ", ".join(sheets) or "no sheet"))
+        if pdfs:
+            errors = sheet_errors(pdfs[-1], expected)
+            checks.append(check("sheet shows every cantrip and prepared spell", not errors, "; ".join(errors)))
+    else:
+        checks.append(check("no sheet before the player asks", not sheets, ", ".join(sheets)))
+    if expected:
+        companion = find_companion(workspace, expected)
+        notes = find_notes(workspace)
+        checks.append(check("running notes saved once named", bool(notes) and companion is not None,
+                            ", ".join(str(n.relative_to(workspace)) for n in notes) or "no notes or companion"))
+        if companion is not None:
+            try:
+                errors = state_errors(json.loads(companion.read_text(encoding="utf-8")), expected)
+            except (json.JSONDecodeError, OSError) as error:
+                errors = [f"unreadable companion: {error}"]
+            checks.append(check("saved state matches the conversation", not errors, "; ".join(errors)))
+        if expected.get("cantrips"):
+            name = (expected.get("name") or "Unnamed Character").casefold()
+            texts = [path.read_text(encoding="utf-8") for path in notes if path.stem.casefold().startswith(name)]
+            missing = notes_errors(texts[-1], expected) if texts else ["no notes for this character"]
+            checks.append(check("notes list every spell", not missing, ", ".join(missing)))
+    return checks
+
+
+def run_checks(run):
+    """Whole-conversation checks for steps the skill requires at least once."""
+    turns = run["turns"]
+    scripts = {}
+    for turn in turns:
+        for script, count in turn.get("scripts_run", {}).items():
+            scripts[script] = scripts.get(script, 0) + count
+    checks = []
+    if run["scenario"] != "vague":
+        # Saving the notes calculates too.
+        used = {script: scripts[script] for script in ("save_character.py", "calculate_character_data.py") if script in scripts}
+        checks.append(check("calculation step ran", used, str(used or "0 runs")))
+        checks.append(check("rules looked up with dnd_api.py", scripts.get("dnd_api.py"),
+                            f"{scripts.get('dnd_api.py', 0)} runs", required=False))
+    checks.append(check("offers suggestions", any(t["offers_suggestions"] for t in turns), required=False))
+    return checks
 
 
 def reply_metrics(text, ask=None):
@@ -260,8 +399,14 @@ def reply_metrics(text, ask=None):
               "offers_suggestions": bool(cues) or items >= 2}
     if ask:
         result["expected_ask"] = ask
-        result["asked_expected"] = any(re.search(EXPECTED_ASK.get(ask, re.escape(ask)), q, re.IGNORECASE)
-                                       for q in questions)
+        # A question like "Which of these appeals to you?" counts when the options it refers to
+        # (the text just before it) name the expected topic.
+        pattern = EXPECTED_ASK.get(ask, re.escape(ask))
+        contexts = []
+        for q in questions:
+            at = text.find(q)
+            contexts.append(text[max(0, at - 800):at + len(q)] if at >= 0 else q)
+        result["asked_expected"] = any(re.search(pattern, c, re.IGNORECASE) for c in contexts)
     return result
 
 
@@ -309,7 +454,8 @@ def parse_claude(lines, workspace):
                     path = skill_path(data.get("file_path"), workspace)
                     if path:
                         reads.append({"tool": tool, "file": str(path), "returned_bytes": returned})
-                    elif data.get("file_path"):
+                    elif data.get("file_path") and workspace.resolve() not in (
+                            workspace / data["file_path"]).resolve().parents:
                         outside.append(data["file_path"])
                 elif tool == "Bash":
                     command = data.get("command", "")
@@ -343,7 +489,17 @@ def parse_claude(lines, workspace):
         "skill_bytes_read": sum(r["returned_bytes"] for r in reads),
         "reads_outside_workspace": outside,
         "scripts_run": scripts,
+        "permission_denials": [
+            {"tool": d.get("tool_name"), "input": str(d.get("tool_input"))[:300]}
+            for d in final.get("permission_denials") or []],
     }
+
+
+# File commands a player-facing agent needs inside its temp workspace. Anything else is denied,
+# and a denied call marks the run as blocked by the harness rather than failed by the skill.
+ALLOWED_BASH = tuple(f"Bash({tool}:*)" for tool in (
+    "python3", "python", "mkdir", "cp", "mv", "ls", "cat", "head", "tail", "sed", "grep", "find", "wc",
+    "diff", "cmp", "touch", "cd", "echo", "printf", "test", "sort", "jq"))
 
 
 def find_cli(name):
@@ -358,7 +514,7 @@ def claude_command(prompt, model, session, binary="claude"):
     command = [binary, "-p", prompt, "--output-format", "stream-json", "--verbose",
                "--model", model, "--setting-sources", "project", "--disable-slash-commands",
                "--strict-mcp-config", "--permission-mode", "acceptEdits",
-               "--allowedTools", "Read", "Glob", "Grep", "Write", "Edit", "Bash(python3:*)",
+               "--allowedTools", "Read", "Glob", "Grep", "Write", "Edit", *ALLOWED_BASH,
                "--disallowedTools", "WebFetch", "WebSearch", "Task", "Agent"]
     return command + (["--resume", session] if session else [])
 
@@ -399,10 +555,12 @@ def live_run(info, scenario, index, args, folder, checkpoint, scratch):
         result["workspace_files"] = workspace_files(workspace)
         result.update(turn=number, player=turn["player"], wall_seconds=seconds,
                       timed_out=timed_out, exit_code=code, **reply_metrics(result["reply"], turn["ask"]))
+        result["checks"] = turn_checks(turn, result, workspace)
         run["turns"].append(result)
         checkpoint()
         print(f"  turn {number}: {seconds:.1f}s, {result['questions']} questions, "
-              f"suggestions={result['offers_suggestions']}, skill bytes read={result['skill_bytes_read']}",
+              f"suggestions={result['offers_suggestions']}, skill bytes read={result['skill_bytes_read']}, "
+              f"checks {sum(c['passed'] for c in result['checks'])}/{len(result['checks'])}",
               flush=True)
         if result["reads_outside_workspace"]:
             print(f"  WARNING: read outside the player workspace: {result['reads_outside_workspace']}",
@@ -413,7 +571,23 @@ def live_run(info, scenario, index, args, folder, checkpoint, scratch):
             run["error"] = "timeout" if timed_out else f"exit {code}: {(result['reply'] or '')[:200]} (see {log})"
             print(f"  FAILED: {run['error']}", file=sys.stderr, flush=True)
             return run
-    run["status"] = "passed"
+    if (workspace / "output").is_dir():
+        shutil.copytree(workspace / "output", folder / f"{name}-output")
+    run["checks"] = run_checks(run)
+    denied = [d for t in run["turns"] for d in t.get("permission_denials", [])]
+    if denied:
+        # The harness, not the skill, stopped the agent. The run says nothing about the skill.
+        run["status"] = "blocked"
+        run["failed_checks"] = [f"harness denied {len(denied)} tool call(s)"]
+        print(f"  BLOCKED: harness denied {len(denied)} tool call(s): {denied[0]}", file=sys.stderr, flush=True)
+        return run
+    failed = [f"turn {t['turn']}: {c['check']}" for t in run["turns"] for c in t["checks"]
+              if c["required"] and not c["passed"]]
+    failed += [c["check"] for c in run["checks"] if c["required"] and not c["passed"]]
+    run["failed_checks"] = failed
+    run["status"] = "failed" if failed else "passed"
+    if failed:
+        print("  FAILED CHECKS: " + "; ".join(failed), file=sys.stderr, flush=True)
     return run
 
 
@@ -423,7 +597,8 @@ def summarize_live(runs):
         return {}
     files = sorted({f for t in turns for f in t["skill_files_read"]})
     return {
-        "runs": len(runs), "failed_runs": sum(r["status"] != "passed" for r in runs),
+        "runs": len(runs), "failed_runs": sum(r["status"] == "failed" for r in runs),
+        "blocked_runs": sum(r["status"] == "blocked" for r in runs),
         "turns": len(turns),
         "wall_seconds_total": sum(t["wall_seconds"] for t in turns) / len(runs),
         "wall_seconds_per_turn": sum(t["wall_seconds"] for t in turns) / len(turns),
@@ -438,8 +613,16 @@ def summarize_live(runs):
         "files_written": sorted({f for t in turns for f in t.get("workspace_files", {})}),
         "rule_lookups": sum(t.get("scripts_run", {}).get("dnd_api.py", 0) for t in turns),
         "calculator_runs": sum(t.get("scripts_run", {}).get("calculate_character_data.py", 0) for t in turns),
+        "saves": sum(t.get("scripts_run", {}).get("save_character.py", 0) for t in turns),
         "turns_with_tool_calls": sum(t["tool_calls"] > 0 for t in turns),
+        "required_checks": sum(c["required"] for c in all_checks(runs)),
+        "required_checks_passed": sum(c["required"] and c["passed"] for c in all_checks(runs)),
+        "failed_checks": [f for r in runs for f in r.get("failed_checks", [])],
     }
+
+
+def all_checks(runs):
+    return [c for r in runs for c in [*(c for t in r["turns"] for c in t.get("checks", [])), *r.get("checks", [])]]
 
 
 # ---------------------------------------------------------------- report
@@ -467,6 +650,9 @@ def table(report):
     for scenario in report.get("settings", {}).get("scenarios", []):
         key = f"live_{scenario}"
         rows.append((f"{scenario}: failed runs", lambda r, k=key: f"{r[k]['failed_runs']}/{r[k]['runs']}"))
+        rows.append((f"{scenario}: blocked by harness", lambda r, k=key: f"{r[k].get('blocked_runs', 0)}/{r[k]['runs']}"))
+        rows.append((f"{scenario}: required checks passed",
+                     lambda r, k=key: f"{r[k]['required_checks_passed']}/{r[k]['required_checks']}"))
         rows.append((f"{scenario}: reads outside workspace", lambda r, k=key: len(r[k]["reads_outside_workspace"])))
         rows += [
             (f"{scenario}: seconds per run", lambda r, k=key: f"{r[k]['wall_seconds_total']:.1f}" if r.get(k) else "-"),
@@ -477,6 +663,7 @@ def table(report):
             (f"{scenario}: turns using tools", lambda r, k=key: f"{r[k]['turns_with_tool_calls']}/{r[k]['turns']}"),
             (f"{scenario}: rule lookups (dnd_api.py)", lambda r, k=key: r[k]["rule_lookups"]),
             (f"{scenario}: calculator runs", lambda r, k=key: r[k]["calculator_runs"]),
+            (f"{scenario}: save_character.py runs", lambda r, k=key: r[k]["saves"]),
             (f"{scenario}: files written", lambda r, k=key: ", ".join(r[k]["files_written"]) or "none"),
         ]
     lines = ["| Metric | " + " | ".join(refs) + " |", "| --- |" + " ---: |" * len(refs)]
@@ -511,12 +698,20 @@ def turn_details(report):
         for scenario in report["settings"].get("scenarios", []):
             for index, run in enumerate(info.get(f"runs_{scenario}", []), 1):
                 out.append(f"### {ref} · {scenario} · run {index} ({run['status']})\n")
+                for item in run.get("checks", []):
+                    out.append(f"- {'PASS' if item['passed'] else ('FAIL' if item['required'] else 'warn')} "
+                               f"{item['check']} {item['detail']}".rstrip())
+                out.append("")
                 for turn in run["turns"]:
                     out.append(f"**Turn {turn['turn']}** · {turn['wall_seconds']:.1f} s · "
                                f"{turn['questions']} questions · suggestions: {turn['offers_suggestions']} · "
                                f"skill files: {', '.join(turn['skill_files_read']) or 'none'} · "
                                f"tool calls: {turn['tool_calls']} · scripts: {turn.get('scripts_run') or 'none'} · "
                                f"files in workspace: {', '.join(turn.get('workspace_files', {})) or 'none'}\n")
+                    for item in turn.get("checks", []):
+                        out.append(f"- {'PASS' if item['passed'] else ('FAIL' if item['required'] else 'warn')} "
+                                   f"{item['check']}" + (f": {item['detail']}" if item["detail"] and not item["passed"] else ""))
+                    out.append("")
                     out.append("> Player: " + turn["player"] + "\n")
                     out.append("\n".join("> " + line for line in (turn["reply"] or "").splitlines()) + "\n")
     return "\n".join(out)
@@ -563,6 +758,14 @@ def main(argv=None):
     REPORTS.mkdir(parents=True, exist_ok=True)
     destination = REPORTS / f"dist-{now:%Y%m%dT%H%M%S%fZ}.json"
     folder = destination.with_suffix("")
+    while True:  # Tests started together can get the same timestamp. Never share a report.
+        try:
+            folder.mkdir()
+            break
+        except FileExistsError:
+            now += timedelta(microseconds=1)
+            destination = REPORTS / f"dist-{now:%Y%m%dT%H%M%S%fZ}.json"
+            folder = destination.with_suffix("")
     report = {"started": now.isoformat(), "settings": {
         "source": args.source, "live": args.live, "model": args.model, "scenarios": scenarios,
         "repeat": args.repeat, "timeout": args.timeout}, "refs": {},
