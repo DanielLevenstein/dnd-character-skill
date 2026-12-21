@@ -16,7 +16,7 @@ The rewrite should make two questions easy to answer for every change. **Where i
 
 ## Preserve the behavior
 
-Use the [existing requirements](../specs/requirements-extraction-v0.md), [file versioning requirements](../specs/file-versioning-requirements.md), accepted player decisions, fixtures and UAT evidence to build a checklist before replacing prose. Record known defects separately so a baseline failure never becomes an expected behavior. Surface disagreements for review with a concrete player example.
+Use the [working requirements](../specs/working_requirements.md), accepted player decisions, fixtures and UAT evidence to build a checklist before replacing prose. Record known defects separately so a baseline failure never becomes an expected behavior. Surface disagreements for review with a concrete player example.
 
 | Player expectation | What survives the rewrite |
 |---|---|
@@ -70,7 +70,7 @@ Changing the layout leaves the rules edition and character data intact. Test bot
 
 ### Example — a failed export
 
-Render into a fresh destination. Save the completed sheet as a numbered draft before review. On failure, retain the draft, notes, inputs and error. Retry with a new number. Publish only the reviewed draft and link to that numbered copy. Verify the previous draft and any alternate layout remain byte-for-byte unchanged. The [versioning test design](file-versioning-e2e.md) describes the wider player journey.
+Render into a fresh destination. Save the completed sheet as a numbered draft before review. On failure, retain the draft, its hidden field map and the error report. Freeze Markdown notes only when sharing a reviewed draft. Retry with a new number. Publish only the reviewed draft and link to that numbered copy. Verify the previous draft and any alternate layout remain byte-for-byte unchanged. The [versioning test design](file-versioning-e2e.md) describes the wider player journey.
 
 ## Migration and acceptance
 

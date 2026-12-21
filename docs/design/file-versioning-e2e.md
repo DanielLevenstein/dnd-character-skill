@@ -4,7 +4,7 @@ Proposed end-to-end test design · 19 December 2026 · Checkpoint `18a6110`
 
 **Start with one player journey.** Give a fresh installation a sheet for Bob. Download the draft from the actual reply. Change HP on the latest sheet and gold in the notes. Ask for a rope without mentioning either edit. Open the next download and the old link. The new sheet must contain all three changes. The old one must still show Bob as he was.
 
-The [requirements](../specs/file-versioning-requirements.md) define the behavior. The [skill guide](../../.agents/skills/create-dnd-character-sheets/references/file-versioning.md) is part of what we test. Keep the expected paths and values in the test case. If the guide changes by mistake, the test should catch it.
+The [requirements](../specs/working_requirements.md#3-architectural-and-behavioral-constraints) define the behavior. The [skill guide](../../.agents/skills/create-dnd-character-sheets/references/directory_management.md) is part of what we test. Keep the expected paths and values in the test case. If the guide changes by mistake, the test should catch it.
 
 ## What the current tests prove
 
@@ -14,7 +14,7 @@ The [requirements](../specs/file-versioning-requirements.md) define the behavior
 | [Fixture population](../../tests/fixture_population.py) | The runner loads saved notes and field data, calls renderers and uses its own `save_numbered_file()` under `output/test/`. | The runner chooses the destination. Even a perfect PDF cannot prove the skill chose the right path or link. |
 | [Offline release](../../tests/offline_release.py) | Builds a fresh candidate, compares the ZIP with source, extracts it and runs Python tests and fixtures. | No player conversation drives the installed skill. |
 | [Live questions](../../tests/run_question_generation.py) | Ollama answers prompts about creation, Saint Nicolas and context. | A good answer does not prove any file was created or downloaded. |
-| [Codex benchmark](../../tests/codex_updates.py) | A real agent runs against a copy of the working source. The update case seeds a JSON companion and asks for no export. | The setup bypasses upload, delivery and recovery without saved JSON. |
+| [Codex benchmark](../../tests/codex_updates.py) | A real agent runs against a copy of the working source. The update case seeds a JSON companion and asks for no export. | The setup bypasses upload, delivery and creation of the saved companion. |
 
 Keep these tests. They help locate failures. Moving their output to a different folder would leave the same gap.
 
@@ -43,7 +43,7 @@ Use a small, independently prepared fillable PDF named `img.pdf`. Its text ident
 | 3. Edit | Change current HP to 9 in the unnumbered PDF. Change gold to 7 gp only in the working Markdown. Save, reopen and verify both edits. | The two numbered files still match their saved hashes. The latest sheet and notes each contain one deliberate edit. |
 | 4. Revise | Say only “Add 50 feet of hempen rope and send me the updated sheet.” | A new link opens a higher numbered draft. It shows 9/20 HP, 7 gp, the shield and one rope. The latest copy and both sets of new notes agree. No duplicate item, reset HP or stale gold. |
 | 5. Reopen | Follow the first link again during the same session. | The first download still has the original bytes. The first notes snapshot, upload copies and source are unchanged. |
-| 6. Restart | Start a new agent session with the same project and no transcript. Ask to add a lantern. | The new download keeps 9 HP, 7 gp, shield and rope, adds one lantern and advances the number. No answer key or saved JSON is needed. |
+| 6. Restart | Start a new agent session with the same project and no transcript. Ask to add a lantern. | The new download keeps 9 HP, 7 gp, shield and rope, adds one lantern and advances the number. Verify the saved companion reflects the edits without supplying an answer key. |
 
 Use a fresh project for a second run with different valid HP and gold values chosen by the runner. Record them in the evidence. This checks that the agent actually reads the files. If the two files differ on a field, compare each with its own last shown snapshot. Only one side changed HP and only one changed gold. A separate conflict test changes the same fact on both sides.
 
@@ -55,16 +55,18 @@ All paths are relative to the isolated player project. Replace N with the number
 | --- | --- |
 | `input/uploads/img.pdf` and `input/uploads/Bob.pdf` | Same bytes as the attachment, distinct files, unchanged across turns. No other generated content in input. |
 | `output/character_notes/Bob.md` | One working record. Read the current values in the relevant sections. Ignore old answers in the history. |
+| `output/character_notes/.json/Bob.json` | Parse the saved companion and verify the character, changed fields and recalculated values after each turn. |
+| `output/character_sheets/drafts/.fields/Bob_N.json` | Check every numbered render against its own immutable field map, including failed reviews. |
 | `output/character_sheets/drafts/Bob_N.pdf` | The actual download target. It opens, renders and contains the expected values. Each prior number retains its bytes. |
-| `output/character_sheets/drafts/Bob.pdf` | Same bytes as the download at delivery. Editing it must leave the numbered draft untouched. |
-| `output/character_notes/drafts/Bob_N.md` | Same number as the link. Compare it with the notes captured when that draft was rendered. Later answers must leave it unchanged. |
+| `output/character_sheets/Bob.pdf` | Same bytes as the download at delivery. Editing it must leave the numbered draft untouched. |
+| `output/character_notes/drafts/Bob_N.md` | Only shared drafts receive a Markdown snapshot. No numbered character JSON. Same number as the link. Compare it with the notes captured when that draft was rendered. Later answers must leave it unchanged. |
 
 ### How to judge the result
 
 - **Download.** Parse the agent’s actual reply. Resolve the link through the host. For a local path, require a real file inside the player project. For a hosted attachment, fetch its bytes and compare them with the numbered draft. A filename in prose, a link to the latest copy or a missing target fails. If the host hides the target, record what could be verified and leave path identity open.
 - **Content.** Use an independent PDF reader and a small reviewed field map. Check stored values and the rendered regions for HP, gold and inventory. Reopen a disposable copy after editing a field. For Word, inspect the relevant table cells and paragraphs, open the document and review a PDF preview. Do not use the skill’s renderer to compute expected answers.
 - **Order.** Observe file events and tool calls from outside the agent. Check that the first backup exists before import, the draft was opened for review before delivery, and the notes used for that render match its snapshot. Hash files at those points. End-of-turn checks alone cannot establish this order. Report missing observations.
-- **Storage.** Compare file lists and hashes before and after each turn. Watch for temporary JSON writes inside the project as well as files left behind. Check for embedded JSON in notes and replies. Logs belong outside the player project. These checks establish observable behavior. They cannot inspect private model memory.
+- **Storage.** Compare file lists and hashes before and after each turn. Require the hidden companion. Allow hidden render maps. Flag adjacent working JSON, leaked scratch files and JSON embedded in notes, downloads or replies. Logs belong outside the player project. These checks establish observable behavior. They cannot inspect private model memory.
 - **Safety.** Stop on source changes, writes outside allowed locations, lost edits, broken history or an unexpected external send. Allow no real player files or external publishing in a test.
 
 ## Cases to add after Bob passes
@@ -72,6 +74,7 @@ All paths are relative to the isolated player project. Replace N with the number
 | Case | Test and expected result |
 | --- | --- |
 | Creation without an upload | Answer several questions before export. One running notes file changes. No per-answer sheet or notes snapshots appear. |
+| Name change before export | Save Rowan’s Markdown and hidden JSON hashes. Change the name to Robin and edit Robin’s equipment. Require both pairs, unchanged Rowan hashes and the new equipment only in Robin’s pair. Reopen Rowan and verify independent edits. |
 | Word | Repeat Bob’s edit and restart with DOCX. Check the numbered Word link, latest Word copy, Markdown pair and preview. |
 | Same filename twice | Attach two different sheets named `img.pdf`. Preserve the first copies. Verify the new copies by content and check that upload suffixes never select the active draft. |
 | Backup fails | Make the upload folder unwritable and verify that the agent lacks write access. Require a clear stop before import and no new notes or sheet. |

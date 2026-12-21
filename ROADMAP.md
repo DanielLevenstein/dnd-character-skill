@@ -12,10 +12,10 @@ Hold the release for a fresh New Light player session. The [offline regressions]
 
 ### Character files
 
-[File versioning requirements](docs/specs/file-versioning-requirements.md) · [Skill guide](.agents/skills/create-dnd-character-sheets/references/directory_management.md)
+[File versioning requirements](docs/specs/working_requirements.md#3-architectural-and-behavioral-constraints) · [Skill guide](.agents/skills/create-dnd-character-sheets/references/directory_management.md)
 
 - [ ] Verify the v3 upload safeguards in a fresh session. Preserve each direct upload byte-for-byte in `input/uploads/`, keep same-name uploads separate and stop if verification fails.
-- [ ] Check that chat links to the numbered draft and updates the latest sheet. Edit a sheet and its notes between turns. Verify both edits survive and no JSON is left in the project.
+- [ ] Check that chat links to the numbered draft and updates the latest sheet. Edit a sheet and its notes between turns. Verify both edits survive a restart with the matching hidden JSON companion. Keep JSON out of replies and downloads.
 
 ### Templates
 

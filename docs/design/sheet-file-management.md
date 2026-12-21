@@ -31,7 +31,7 @@ The entry point and export guides should link to the workflow. Each workflow ste
 
 ### Failed drafts
 
-Leave the numbered sheet in `output/character_sheets/drafts/`. Save its matching Markdown report in `output/character_notes/drafts/failed/`. Include the working notes, layout, template version, additional field values, render settings and failure details. Leave the current sheet and earlier layouts untouched. Inspect again before retrying with a new number.
+Leave the numbered sheet in `output/character_sheets/drafts/`. Save its matching Markdown report in `output/character_notes/drafts/failed/`. Record failure details, layout, template version, render settings and a reference to the preserved field map. Only shared drafts receive a Markdown notes snapshot. Leave the current sheet and earlier layouts untouched. Inspect again before retrying with a new number.
 
 If rendering stops before a sheet exists, report the render error without claiming a numbered draft was saved.
 
@@ -45,11 +45,11 @@ Replace the numbered Sheet tools procedure with short entries that can be read i
 | Render a draft | Python | Import path, render and review callbacks, Markdown inputs, returned draft path and baseline |
 | Publish | CLI | Numbered filename, draft baseline, printed download path and stale-file error |
 | Multiple layouts | Both | Labeled filenames, CLI `--character` and Python `character=` |
-| Temporary files | Python | Private temporary directory, temporary JSON companions and cleanup |
+| Temporary files | Python | Private temporary directory, disposable render inputs and cleanup |
 
 Use separate shell and Python code blocks. Label callback examples as examples and define their inputs. Link errors to the workflow’s recovery section. Leave unrelated Word and template guidance in place.
 
-**Storage boundary.** Temporary JSON, intermediate files and disposable previews may be deleted after use. Numbered sheets, published notes and failure reports must survive cleanup. The workflow guide owns the destination table.
+**Storage boundary.** Delete disposable previews after use. Retain a hidden field map for each numbered render, including failed reviews. Preserve working notes and their hidden JSON companion, numbered sheets, published notes and failure reports. The workflow guide owns the destination table.
 
 ## What Python can verify
 

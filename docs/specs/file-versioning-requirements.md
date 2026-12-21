@@ -1,8 +1,5 @@
-How to save and share a sheet
-Read the player’s edits first. Link to the draft. Update the latest copy at the same time.
-
-Use these rules for PDF and Word sheets, both in chat and on a computer. Start in the player’s project folder. In chat, use the folder where you can save files.
-# Where each file goes
+# File versioning requirements
+See [Working requirements, R15–R19](working_requirements.md#3-architectural-and-behavioral-constraints)
 
 ## File Upload
 1) File uploads img.jpg

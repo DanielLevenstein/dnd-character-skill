@@ -1,24 +1,24 @@
-Character Creator – Requirements Extraction
+Character Creator – Roadmap Items Extraction
 
 You are performing the first stage of a multi-stage context consolidation experiment.
 
-Your task is to extract the original product requirements for a D&D character creation skill from the supplied conversation history.
+Your task is to extract the original product Roadmap Items for a D&D character creation skill from the supplied conversation history.
 
 Primary Objective
 
-Produce a structured Markdown document that captures the user's intended product behavior, requirements, design decisions, constraints, and reasoning.
+Produce a structured Markdown document that captures the user's intended product behavior, Roadmap Items, design decisions, constraints, and reasoning.
 
 This is a requirement reconstruction exercise, NOT an implementation review or product redesign.
 
-The original user requirements are authoritative.
+The original user Roadmap Items are authoritative.
 
-Critical Requirements Preservation Rules
+Critical Roadmap Items Preservation Rules
 
 1. Never replace an explicit user requirement with an AI-generated interpretation.
-2. Never assume that a later implementation decision represents an approved change to the original requirements.
-3. Discovering a bug, limitation, or source-document inconsistency does not authorize changing the underlying product requirements.
-4. Preserve distinctions between requirements, suggestions, experiments, and implementation decisions.
-5. Do not invent missing requirements or resolve ambiguities through assumptions.
+2. Never assume that a later implementation decision represents an approved change to the original Roadmap Items.
+3. Discovering a bug, limitation, or source-document inconsistency does not authorize changing the underlying product Roadmap Items.
+4. Preserve distinctions between Roadmap Items, suggestions, experiments, and implementation decisions.
+5. Do not invent missing Roadmap Items or resolve ambiguities through assumptions.
 6. Preserve exceptions and edge cases, even when they complicate the overall design.
 7. When the user corrects an AI interpretation, preserve the corrected interpretation rather than the original AI suggestion.
 8. Do not discard a requirement simply because it appears redundant or has not yet been implemented.
@@ -31,9 +31,9 @@ Required Document Structure
 - Intended users and use cases, where explicitly established.
 - Supported rule systems and character creation workflows.
 
-2. Functional Requirements
+2. Functional Roadmap Items
 
-Organize requirements by functionality.
+Organize Roadmap Items by functionality.
 
 Include, where applicable:
 
@@ -45,13 +45,13 @@ Include, where applicable:
 - Character statistics and progression.
 - Spells, equipment, abilities, and inventory.
 - File handling and document generation.
-- User interaction and approval requirements.
+- User interaction and approval Roadmap Items.
 
 Do not assume every category is applicable.
 
 3. Architectural and Behavioral Constraints
 
-Capture requirements that govern how the system must behave.
+Capture Roadmap Items that govern how the system must behave.
 
 Pay particular attention to:
 
@@ -60,7 +60,7 @@ Pay particular attention to:
 - Template selection and modification.
 - User authorization and approval.
 - Separation of different workflows.
-- Source-of-truth requirements.
+- Source-of-truth Roadmap Items.
 
 4. Design Decisions and Rationale
 
@@ -70,9 +70,9 @@ Distinguish user decisions from AI recommendations.
 
 5. Exceptions and Edge Cases
 
-Capture unusual scenarios, special handling requirements, and conditions that might cause the model to make incorrect assumptions.
+Capture unusual scenarios, special handling Roadmap Items, and conditions that might cause the model to make incorrect assumptions.
 
-6. Requirements Provenance
+6. Roadmap Items Provenance
 
 For each significant requirement, identify:
 
@@ -111,7 +111,7 @@ Use these labels throughout the document:
 - UNRESOLVED: Question without a confirmed answer.
 - SUPERSEDED: Requirement explicitly replaced by a later user decision.
 
-Output Requirements
+Output Roadmap Items
 
 Produce a standalone Markdown document.
 
@@ -127,4 +127,4 @@ Do not produce a conventional executive summary that sacrifices important detail
 
 The document should be suitable as an intermediate artifact for subsequent iterative compression into a maximum 350-token persistent state.
 
-At the end, include a short section identifying the most important requirements that must survive future compression.
+At the end, include a short section identifying the most important Roadmap Items that must survive future compression.
