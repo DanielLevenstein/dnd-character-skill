@@ -38,7 +38,7 @@ Every character's notes end with a `## Sources` section, one citation per line: 
 
 ## Classify uploaded character sheets
 
-[Preserve the upload](file-management.md#preserve-uploads) in `input/uploads/` before processing it. For an existing character sheet, ask whether to use it as character content or only as a layout template if they have not already said which. Wait for that answer before importing values or preparing a template. Use a separate working copy and keep the upload intact.
+[Preserve the upload](directory_management.md#1-save-the-upload) before processing it. For an existing character sheet, ask whether to use it as character content or only as a layout template if they have not already said which. Wait for that answer before importing values or preparing a template. Use a separate working copy and keep the upload intact.
 
 - **Character content.** Read the verified backup as source material and resolve any conflicts with other confirmed character information.
 - **Template only.** Save a blank working copy in `output/character_notes/.templates/` under the project root. Clear populated character data, including entries in editable fields and any filled text embedded in the page, while preserving labels, layout, styling, and editable field definitions. Verify the saved copy visually and check that its form fields contain no sample values. Use that copy when generating the selected layout. If the available tools cannot reliably blank the entries without damaging the layout, ask for a blank original or offer a bundled layout.
@@ -135,7 +135,7 @@ For Custom PDF, ask the player to upload the PDF template if they have not provi
 
 Render, save, and link the files listed for the selected layout. Prepare any rendering sources the export needs and link individual files when requested. Mention any edition-specific details that do not fit the selected design.
 
-Use the [file rules](directory_management.md) for all PDF and Word downloads. Use the character’s name, such as `Bob.pdf` or `Bob.docx`. Keep layout names in the working data. For extra files or more than one layout, add a short label to keep the sheets apart. Keep one set of working notes for the character.
+Follow the [file workflow](directory_management.md) for all PDF and Word downloads.
 
 Read the [template instructions](../assets/templates/README.md) before rendering. Use `Character Notes Template v3.docx` for the Word notes, `Appendix Template Extended.pdf` as the visual reference for Extended, and `Character Template Fancy.v4.pdf` for Fancy. For an extended PDF, use the finalized base sheet and current Character Abilities document. Follow the [extended PDF workflow](extended-character-sheet.md) for rendering and versioning.
 

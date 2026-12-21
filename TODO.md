@@ -4,7 +4,11 @@
 - [ ] Update `docs/specs/requirements-extraction-v0.md` R12 (layout table) and R13 (blank downloads) to add the holiday layouts `Christmas`, `Midnight Chimes`, `New Year Festivals` and `New Year New Life`, which the skill now supports. Edit the spec in its own change.
 - [ ] Update `docs/specs/requirements-extraction-v0.md` R12 to say that Fancy or Dynamic chosen without a base uses the requested base, then the existing base, then Modern, without asking. Edit the spec in its own change.
 - [ ] Repeat the live creation test and verify running notes, rule lookups and calculations.
+- [ ] Separate the Git worktree check in `test_dist_performance.py` from the extracted ZIP checks. The isolated release suite cannot resolve HEAD outside the checkout.
+
 ## Completed
+
+- [x] Consolidate sheet file management into one workflow and one tool reference. Shorten the skill entry point and test its links.
 
 - [x] Document the [sheet file-management design](docs/design/sheet-file-management.md) for review.
 

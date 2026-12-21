@@ -21,6 +21,20 @@ class ExportReferences(unittest.TestCase):
             for link in re.findall(r"\]\(([^)]+directory_management\.md|directory_management\.md)\)", text):
                 self.assertEqual((path.parent / link).resolve(), guide, str(path))
 
+    def test_file_workflow_links_to_each_tool(self):
+        refs = SKILL / "references"
+        workflow = (refs / "directory_management.md").read_text()
+        tools = (refs / "file-management.md").read_text()
+        for section in ("Preserve uploads", "Inspect", "Render a draft", "Publish",
+                        "Multiple layouts", "Temporary files"):
+            anchor = section.lower().replace(" ", "-")
+            self.assertIn(f"(file-management.md#{anchor})", workflow)
+            self.assertRegex(tools, rf"(?m)^##?# {section}$")
+        self.assertIn("output/character_notes/drafts/failed/", workflow)
+        self.assertNotIn("scripts/sheet_versions.py", workflow)
+        self.assertIn("(directory_management.md#failed-drafts)", tools)
+        self.assertIn("sheet_versions.render_draft(", tools)
+
     def test_stage_four_and_export_share_one_selection_guide(self):
         guide = "template-selection-prompt.md"
         for path in (SKILL / "SKILL.md", SKILL / "assets/templates/question_template.md",

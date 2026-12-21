@@ -1,30 +1,61 @@
 # File tools and templates
 
-Follow [How to save and share a sheet](directory_management.md) for all file rules.
+Follow the [file workflow](directory_management.md) for order, destinations and recovery. Run shell examples from the skill directory. Replace `PROJECT_ROOT` with the player’s workspace and Bob with the character’s name.
 
 ## Preserve uploads
 
-Save each new upload in `input/uploads/` with `python3 scripts/store_upload.py --root PROJECT_ROOT -- FILE`. Read the character’s name from the saved sheet. Use its printed path for the second copy, for example `python3 scripts/store_upload.py --root PROJECT_ROOT --character "Bob" -- PROJECT_ROOT/input/uploads/img.jpg`. Never pass generated files to this tool.
+```bash
+python3 scripts/store_upload.py --root PROJECT_ROOT -- FILE
+python3 scripts/store_upload.py --root PROJECT_ROOT --character "Bob" -- SAVED_PATH
+```
+
+Use the first command’s printed path for `SAVED_PATH` when the [upload workflow](directory_management.md#1-save-the-upload) calls for a named copy.
 
 ## Sheet tools
 
-Run `python3 scripts/sheet_versions.py --root PROJECT_ROOT` with these commands. Use the character’s name in place of Bob.
+### Inspect
 
-1. Run `inspect "Bob.pdf"` before editing. Compare the file hashes with the last check. Read the files and merge edits into `output/character_notes/Bob.md`. Check again after saving the notes. Account for every change. Keep the new baseline in memory.
-2. Import `sheet_versions` from the skill scripts directory. Run the following for each PDF or Word export, including retries. Supply the baseline from step 1. The render function writes one completed sheet to the supplied path. The review function opens the numbered file read-only, validates it and raises on failure. Include the layout, template version, additional field values and render settings in the Markdown input record.
+```bash
+python3 scripts/sheet_versions.py --root PROJECT_ROOT inspect "Bob.pdf"
+```
 
-   ```python
-   result = sheet_versions.render_draft(
-       root, "Bob.pdf", baseline, render, review, inputs=render_inputs
-   )
-   ```
+Returns file hashes, the notes path, the next filename and a `baseline` identifying the inspected state.
 
-   On failure, stop before publishing. Keep the numbered sheet in place and its report under `output/character_notes/drafts/failed/`. Inspect again and use a new number. On success, visually check the numbered file in `result["draft"]` and use `result["baseline"]` for publication. For a visual failure, save the same report with the findings and retry. Never review a temporary sheet or call the low-level draft command after review.
-3. Run `show "Bob.pdf" "Bob_3.pdf" --baseline DRAFT_BASELINE` with the filename and baseline from step 2. Link to the path it prints. If a check fails, reload the player’s files and reconcile the changes.
+### Render a draft
 
-For a second layout or a separate Word file, use a label like `Bob - Fancy.pdf` and pass `--character "Bob"` before each command and `character="Bob"` to `render_draft`. This keeps one working file, `Bob.md`, for all of Bob’s sheets.
+Python example with the skill’s `scripts/` on the import path. Supply the project root, the latest inspection baseline and these inputs.
 
-For scripts that take JSON paths, work inside a private `TemporaryDirectory` outside the project. Copy only the needed notes into it. Put their in-memory data in `.json/NOTES.json` beside the temp notes. Keep all tool inputs and reports there until you read them back. Only save player documents to the project. Close the temp folder in the same tool call.
+| Argument | Contract |
+|---|---|
+| `render` | Callback that writes one completed sheet to the supplied path |
+| `review` | Read-only callback that receives the numbered path and raises or returns `False` on failure |
+| `render_inputs` | Markdown with layout, template version, extra field values and render settings |
+
+```python
+import sheet_versions
+
+result = sheet_versions.render_draft(
+    root, "Bob.pdf", baseline, render, review, inputs=render_inputs
+)
+```
+
+Callback rejection saves a [failure report](directory_management.md#failed-drafts) and raises. Success returns the numbered path in `result["draft"]` and a new baseline in `result["baseline"]`.
+
+### Publish
+
+```bash
+python3 scripts/sheet_versions.py --root PROJECT_ROOT show "Bob.pdf" "Bob_3.pdf" --baseline DRAFT_BASELINE
+```
+
+Use the filename from `result["draft"]` and the returned draft baseline. The command prints the download path. A stale baseline signals [intervening edits](directory_management.md#2-start-or-update-the-notes).
+
+### Multiple layouts
+
+For `Bob - Fancy.pdf` or a separate Word file, pass `--character "Bob"` before the subcommand and `character="Bob"` to `render_draft`. Both resolve to Bob’s working notes.
+
+### Temporary files
+
+For scripts requiring JSON paths, use a private `TemporaryDirectory` outside the project. Copy the required notes there and write their in-memory data to `.json/NOTES.json` beside `NOTES.md`. Read temporary results and close the directory in the same tool call.
 
 ## Bundled templates
 
@@ -39,13 +70,11 @@ Use the bundled templates below. Their paths resolve from the skill directory co
 - Default fillable Fancy v4 appendix at `assets/templates/Character Template Fancy.v4.pdf`
 - Dynamic abilities and backstory reference at `assets/templates/Appendix Template Dynamic v1.pdf`
 
-Follow the [file rules](directory_management.md) for sheets and notes. Keep other sources and feedback under `output/character_notes/`.
+Keep other sources and feedback under `output/character_notes/`.
 
 When generating files, use docx as your output format unless working from a PDF template. 
 
 Resolve game rules using campaign homebrew, then approved rulebooks, then default rules for the campaign’s edition. Use the [file rules](directory_management.md) when files disagree.
-
-Use the player’s character name for new files. Check old names and paths for edits before saving in the new layout.
 
 Before creating or revising a character sheet, read README.md in the template folder and follow the instructions for the selected template.
 

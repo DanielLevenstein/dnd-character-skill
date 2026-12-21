@@ -1,4 +1,5 @@
 # feature/new-year
+- 2026-12-20 — `feature/new-year` — Consolidated upload, draft review, retry and publication rules in `directory_management.md`. Split CLI and Python examples in `file-management.md`, shortened `SKILL.md` and added checks for the guide links.
 - 2026-12-20 — `feature/new-year` — Proposed [separate responsibilities for sheet versioning](docs/design/sheet-file-management.md) across the workflow guide, tool reference and Python safeguards.
 - 2026-12-20 — `feature/new-year` — Consolidated Stage 4 menus and layout defaults in `template-selection-prompt.md`. Export uses the recorded layout. Removed duplicate prompts and added a regression check for the shared guide.
 - 2026-12-20 — `feature/new-year` — `references/template-selection-prompt.md` now tells the model never to ask Classic or Modern when the player names Fancy or Dynamic alone; it records `Fancy Modern` or `Dynamic Modern` (or the existing base) and exports. Spec update left as a TODO.

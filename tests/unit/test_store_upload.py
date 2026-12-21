@@ -46,8 +46,13 @@ class UploadTests(unittest.TestCase):
             store_upload.store_upload(self.source, self.root)
 
     def test_workflows_agree(self):
+        guide = (SKILL / "references/directory_management.md").read_text()
+        self.assertIn("input/uploads/", guide)
+        self.assertIn("file-management.md#preserve-uploads", guide)
+        self.assertNotIn("output/character_notes/sources/", guide)
         for path in ["SKILL.md", "references/file-management.md", "references/chat-workflow.md",
                      "references/sheet-export.md"]:
             instructions = (SKILL / path).read_text()
-            self.assertIn("input/uploads/", instructions)
+            self.assertIn("directory_management.md", instructions)
+            self.assertNotIn("input/uploads/", instructions)
             self.assertNotIn("output/character_notes/sources/", instructions)

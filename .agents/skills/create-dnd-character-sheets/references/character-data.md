@@ -31,7 +31,7 @@ For multiclass builds, verify prerequisites and order-dependent starting profici
 
 ## Calculate after each answer
 
-Keep the confirmed choices and rule inputs in model context. Use a [private temp copy](file-management.md#sheet-tools) for this step. Read the result into memory and remove the temp copy before the next question.
+Keep the confirmed choices and rule inputs in model context. Use a [private temp copy](file-management.md#temporary-files) for this step. Read the result into memory and remove the temp copy before the next question.
 
 ```sh
 python3 scripts/calculate_character_data.py "TEMP/Character Notes.json"
