@@ -8,12 +8,13 @@ import secrets
 import subprocess
 import sys
 
+from export_context import with_export_guide
 from local_ollama import DEFAULT_MODEL, OLLAMA_URL, ROOT, ask_ollama, chat_body, result_json
 
 
 def probe_messages(skill, markers):
     return [
-        {"role": "system", "content": f"Start code: {markers[0]}\n{skill}\nEnd code: {markers[1]}"},
+        {"role": "system", "content": f"Start code: {markers[0]}\n{with_export_guide(skill)}\nEnd code: {markers[1]}"},
         {"role": "user", "content": (
             "Simulate the first player-facing reply to 'Make me a level 5 ranger.' "
             "No tools are available. Return only JSON with keys start and end containing "
@@ -27,7 +28,7 @@ def payload(skill, markers, model, context):
 
 
 def inference_messages(skill, case):
-    return [{"role": "system", "content": skill + "\n\n" + case["task"]}, *case["messages"]]
+    return [{"role": "system", "content": with_export_guide(skill) + "\n\n" + case["task"]}, *case["messages"]]
 
 
 def inference_payload(skill, case, model, context):
@@ -103,7 +104,7 @@ def chat_command(model, context, cpu, skill_dir):
     skill = (skill_dir / "SKILL.md").read_text(encoding="utf-8")
     questions = (skill_dir / "assets/templates/question_template.md").read_text(encoding="utf-8")
     system = (
-        skill + "\n\n# assets/templates/question_template.md\n" + questions
+        with_export_guide(skill + "\n\n# assets/templates/question_template.md\n" + questions, skill_dir)
         + "\n\n# Offline interview environment\n"
         "Conduct the player interview. Keep choices in this conversation. You have no tools, "
         "file access, or online sources. Do not claim to save files, run commands, verify "
@@ -125,7 +126,7 @@ def main():
     backend.add_argument("--qwen-gguf", nargs="?", const="installed", help="Run a local Qwen2.5 GGUF with llama-completion on CPU")
     backend.add_argument("--model", default=DEFAULT_MODEL)
     parser.add_argument("--ollama-url", default=os.environ.get("OLLAMA_URL", OLLAMA_URL))
-    parser.add_argument("--num-ctx", type=int, default=16384)
+    parser.add_argument("--num-ctx", type=int, default=32768)
     parser.add_argument("--timeout", type=int, default=480)
     args = parser.parse_args()
     skill_dir = ROOT / ".agents/skills/create-dnd-character-sheets"
@@ -140,7 +141,7 @@ def main():
             model = installed_qwen() if args.qwen_gguf in (None, "installed") else Path(args.qwen_gguf)
             if not model.is_file():
                 parser.error(f"Missing local model: {model}")
-            print("Offline interview | SKILL.md + question template | no tools or PDF export | /exit to quit", flush=True)
+            print("Offline interview | SKILL.md + question template + export guide | no tools or PDF export | /exit to quit", flush=True)
             command = chat_command(model, args.num_ctx, args.cpu, skill_dir)
             os.execvp(command[0], command)
         except (OSError, ValueError, KeyError) as error:

@@ -154,7 +154,7 @@ def main():
     parser.add_argument("--baseline", type=Path)
     parser.add_argument("--max-regression-percent", type=float)
     parser.add_argument("--model", default=os.getenv("OLLAMA_MODEL", DEFAULT_MODEL))
-    parser.add_argument("--num-ctx", type=int, default=16384)
+    parser.add_argument("--num-ctx", type=int, default=32768)
     parser.add_argument("--timeout", type=int, default=600)
     parser.add_argument("--ollama-url", default=os.getenv("OLLAMA_URL", OLLAMA_URL))
     args = parser.parse_args()

@@ -93,7 +93,9 @@ Evocation | Action | 120 ft. | V, S | Instantaneous
         folder = Path(temporary.name)
         data, note = load_notes(FIXTURES / "v1/wired-wizard.md")
         data["layout"] = layout
-        note = re.sub(r"^Current layout:.*$", f"Current layout: {layout}", change(data, note), flags=re.M)
+        layout_name, base = layout.split()
+        note = re.sub(r"^- Layout:.*$", f"- Layout: {layout_name}", change(data, note), flags=re.M)
+        note = re.sub(r"^- Base:.*$", f"- Base: {base}", note, flags=re.M)
         (folder / ".json").mkdir()
         (folder / ".json/w.json").write_text(json.dumps(data), encoding="utf-8")
         (folder / "w.md").write_text(note, encoding="utf-8")

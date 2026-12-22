@@ -265,6 +265,8 @@ class FixturePDFExports(unittest.TestCase):
             pdf = v1.run_fixture(args, fixture, self.root, self.root / "test.log", output=self.root)
         request.assert_called_once()
         messages = request.call_args.args[1]["messages"]
+        guide = (v1.ROOT / ".agents/skills/create-dnd-character-sheets" / "references/sheet-export.md").read_bytes()
+        self.assertEqual(messages[0]["content"].encode().count(guide), 1)
         self.assertEqual(json.loads(messages[-1]["content"].rsplit("\n", 1)[1]), {"backstory": story})
         self.assertEqual(template["fields"]["backstory"], saved)
         v1.verify_summary(pdf, answer)
@@ -314,7 +316,7 @@ class FixturePDFExports(unittest.TestCase):
         spec = v1.appendix_spec(data, note)
         sections = next(page for page in spec["pages"] if page["kind"] == "spells")["sections"]
         headings = [section["heading"] for section in sections]
-        self.assertEqual(headings, ["Cantrips", "Level 1 Spells", "Level 2 Spells", "Level 3 Spells"])
+        self.assertEqual(headings, ["Cantrips", "Level 1 Spells", "Level 2 Spells", "Level 3 Spells", "Unprepared Spells"])
         listed = [name for section in sections[1:4] for name in section["spell_names"]]
         unlisted = [name for section in sections[4:] for name in section["spell_names"]]
         self.assertEqual(sorted(listed), sorted(data["prepared"]))
@@ -327,6 +329,24 @@ class FixturePDFExports(unittest.TestCase):
             base = {w.field_value for page in range(2) for w in document[page].widgets()
                     if re.fullmatch(r"spell_\d\d_name", w.field_name) and w.field_value}
             appendix = " ".join(page.get_text() for page in document.pages(2))
+            groups = {"cantrips": [], "prepared": [], "unprepared": []}
+            for page in document.pages(2):
+                group = None
+                for widget in sorted(page.widgets(), key=lambda w: (w.rect.y0, w.rect.x0)):
+                    value = widget.field_value or ""
+                    if re.fullmatch(r"appendix_\d+_spell_\d+", widget.field_name):
+                        self.assertIsNotNone(group, (page.number + 1, value))
+                        groups[group].append(value)
+                    elif value == "CANTRIPS":
+                        group = "cantrips"
+                    elif re.fullmatch(r"LEVEL \d+ SPELLS", value):
+                        group = "prepared"
+                    elif value == "UNPREPARED SPELLS":
+                        group = "unprepared"
+                    elif value.startswith(("DETAILED SPELLS", "LEVEL ", "UNPREPARED SPELLS", "CANTRIPS")):
+                        self.assertEqual(value, "DETAILED SPELLS")
+            for group, names in groups.items():
+                self.assertCountEqual(names, data[group], group)
         self.assertEqual(base, set(data["cantrips"]) | set(data["prepared"]))
         for name in data["unprepared"]:
             self.assertIn(name, appendix)

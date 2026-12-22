@@ -82,7 +82,7 @@ class OfflineTests(unittest.TestCase):
         self.assertIn("--conversation", command)
         self.assertIn("--no-context-shift", command)
         prompt = command[command.index("--system-prompt") + 1]
-        for name in ("SKILL.md", "assets/templates/question_template.md"):
+        for name in ("SKILL.md", "assets/templates/question_template.md", "references/sheet-export.md"):
             self.assertIn((root / name).read_text(encoding="utf-8"), prompt)
 
     def test_llama_completion_status_is_separate_from_json(self):
@@ -101,6 +101,8 @@ class OfflineTests(unittest.TestCase):
         self.assertNotIn("exhaustion", case["expected"])
         self.assertEqual(request["messages"][1:], case["messages"])
         self.assertIn("full skill", request["messages"][0]["content"])
+        guide = (exports.ROOT / ".agents/skills/create-dnd-character-sheets" / "references/sheet-export.md").read_bytes()
+        self.assertEqual(request["messages"][0]["content"].encode().count(guide), 1)
         self.assertEqual(request, skill_probe.inference_payload("full skill", case, "qwen", 16384))
 
     @patch("builtins.print")

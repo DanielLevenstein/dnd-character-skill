@@ -1,4 +1,6 @@
 # v0.3.1 (unreleased)
+- 2026-12-22 — `patch/v0.3.1` — Updated test fixtures to match agent instruction change in `1e13882`
+- 2026-12-22 — `patch/v0.3.1` — `7990cc7` Restore the Christmas `output/character_notes/` and `output/character_sheets/` folders and their `drafts/` subfolders. Preserve numbering from the interim shared draft layout.
 - 2026-12-22 — `patch/v0.3.1` — Reserve space for editable Extended text and individual spell descriptions when macOS redraws its font at a whole point size.
 - 2026-12-22 — `patch/v0.3.1` — Added safeguards to AGENTS.md file to prevent changes to human written requirements. 
 - 2026-12-22 — `patch/v0.3.1` — Added separate requirement folder for human readable requirements. 
@@ -9,7 +11,6 @@
 - 2026-12-22 — `patch/v0.3.1` — Added a bug report for Spell Formatting Issues
 - 2026-12-21 — `patch/v0.3.1` — Preserve spell names when descriptions are unavailable. Warn about missing text, stop exports on conflicting spell lists and prevent spell names from overlapping editable descriptions.
 - 2026-12-21 — `patch/v0.3.1` — Fit multiple tool names in the single-line Modern field without changing the notes or the 6 pt minimum.
-- 2026-12-22 — `patch/v0.3.1` — Restore the Christmas `output/character_notes/` and `output/character_sheets/` folders and their `drafts/` subfolders. Preserve numbering from the interim shared draft layout.
 
 # develop
 
