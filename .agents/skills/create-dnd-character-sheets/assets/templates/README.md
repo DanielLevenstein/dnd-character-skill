@@ -120,8 +120,8 @@ Use the cantrip block for cantrips. Repeat the level heading for each prepared s
 
 ## `Appendix Template Extended.pdf`
 
-Use this PDF as the visual reference when rendering a fresh Extended appendix. Include every approved spell and ability entry in full: cantrips and prepared spells first, by level, then the unprepared spells in their own `Level N Spells (Not Prepared)` sections, matching its typography and section layout; use continuation pages for overflow. Use the current Character Abilities document for the content and `Appendix Template Extended v2.docx` to create that source when needed.
-
+Use this PDF as the visual reference when rendering a fresh Extended appendix. Include every approved spell and ability entry in full: cantrips and prepared spells first, by level
+Unprepared spells and Rituals should have their own sections which aren't split up by spell level. 
 ## `Character Template Fancy.v4.pdf`
 
 Use this fillable four-page template by default. Page 1 holds Character Abilities. For the Modern base layout, omit it when the filled base sheet already covers its content. See the [abilities page check](../../references/editable-appendix.md#decide-whether-to-include-character-abilities). Page 2 holds cantrips and 1st-level spells. Page 3 provides two full-height spell continuation columns. Either column can hold any spell level. Fill both available columns in reading order before adding another page. Page 4 holds the full-width editable Backstory and Sources fields after the spells. Sources sit at the bottom of the last page. Use a References page when only sources apply, and omit the final page when both sections are empty. Follow the [Fancy v4 workflow](../../references/editable-appendix.md) for spell detail, pagination, and verification.

@@ -58,6 +58,8 @@ class WordWarriorTest(unittest.TestCase):
             self.assertIn(data["story"], text)
             self.assertIn(data["sources"], text)
             self.assertIn("Word Warrior", "".join(text))
+            for paragraph in doc.findall(".//{*}p"):
+                self.assertNotRegex("".join(paragraph.itertext()), r"(?i)\((?:not prepared|continued)\)\s*$")
         self.assert_spell_tables(abilities, data)
         for group in ("cantrips", "prepared", "unprepared"):
             table = tables[4 if group == "unprepared" else 3]

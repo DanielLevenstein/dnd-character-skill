@@ -57,6 +57,7 @@ content that needs room. Sections without a box on that page go on a continuatio
 
 import argparse
 import json
+from math import ceil
 from pathlib import Path
 import re
 
@@ -120,6 +121,12 @@ def appendix_height(text, size, width):
     return text_height(text, size, width - 6) + size * LEADING
 
 
+def extended_height(entry, size, width):
+    # PDFKit redraws fractional font sizes at whole points. Each editable
+    # description needs its own wrapping allowance, even in a shared section.
+    return appendix_height(entry, ceil(size), width)
+
+
 def spell_level(heading):
     """The spell level a Dynamic spell section heading names: 0 for Cantrips, else N, else None."""
     if re.match(r"\s*cantrips\b", heading or "", re.IGNORECASE):
@@ -133,7 +140,19 @@ def spell_page_title(title, level, continued=False):
     base = re.sub(r"\s*\(continued\)\s*$", "", title or "Detailed Spells", flags=re.IGNORECASE)
     if level is not None:
         base = f"{base} - {'Cantrips' if level == 0 else f'Level {level}'}"
-    return f"{base} (continued)" if continued else base
+    return f"{base}" if continued else base
+
+
+BLANK_LINES = 3
+
+
+def leave_room(entry, spell_names):
+    """Add empty lines below a spell name that has no description, for the player to fill in."""
+    name, *rest = entry.split("\n")
+    rest = [line for line in rest if line.strip()]
+    if name not in spell_names or any(not line.casefold().startswith("granted by:") for line in rest):
+        return entry
+    return "\n".join([name, *[""] * BLANK_LINES, *rest])
 
 
 def pagination_blocks(section, width, room):
@@ -147,7 +166,8 @@ def pagination_blocks(section, width, room):
         if {match[0] for match in matches} != set(spell_names) or matches[0].start() != 0:
             raise ValueError("List each spell name on its own line at the start of its entry.")
         boundaries = [match.start() for match in matches] + [len(text)]
-        return [text[start:end].strip("\n") for start, end in zip(boundaries, boundaries[1:])]
+        return [leave_room(text[start:end].strip("\n"), spell_names)
+                for start, end in zip(boundaries, boundaries[1:])]
 
     blocks = []
     for paragraph in text.split("\n\n"):
@@ -202,7 +222,8 @@ class Writer:
         """Return (size, height) for the body text, shrinking toward MIN_SIZE if needed."""
         size = float(section.get("size", 9.5))
         while True:
-            height = appendix_height(section["text"], size, width)
+            measure = extended_height if self.spec["template"] == "extended" else appendix_height
+            height = measure(section["text"], size, width)
             if height <= room or size <= MIN_SIZE:
                 break
             size = max(MIN_SIZE, size - 0.5)
@@ -590,10 +611,12 @@ class Writer:
                 self.field(page, pdf.Rect(66, y + 3, 546, y + 17), section["heading"].upper(), 11,
                            bold=style == "band", multiline=False)
                 y += 24
-            size, height = self.fit(section, 480, 740 - y)
-            self.field(page, pdf.Rect(66, y, 546, y + height), section["text"], size,
-                       label=section.get("heading") or "Appendix text", spell_names=section.get("spell_names", ()))
-            y += height + 10
+            for entry in section.get("_entries", [section["text"]]):
+                size, height = self.fit({**section, "text": entry}, 480, 740 - y)
+                self.field(page, pdf.Rect(66, y, 546, y + height), entry, size,
+                           label=section.get("heading") or "Appendix text", spell_names=section.get("spell_names", ()))
+                y += height
+            y += 10
 
     def box_pages(self):
         """Turn Dynamic abilities pages with boxed sections into a box page plus a continuation."""
@@ -646,7 +669,7 @@ class Writer:
                 heading = section.get("heading", "")
                 level = spell_level(heading) if level_pages else None
                 continued_title = (spell_page_title(spec_page.get("title"), level, continued=True) if level is not None
-                                   else f'{spec_page.get("title", "")} (continued)')
+                                   else f'{spec_page.get("title", "")}')
                 if level is not None:
                     if not flow:
                         # v1: every spell level starts on its own page under the full header.
@@ -656,15 +679,23 @@ class Writer:
                                    "sections": []}
                         used = 0
                     section = {**section, "_level": level, "_level_start": level > 0}
+                separate = not dynamic and section.get("spell_names")
+
+                def chunk_height(entries):
+                    if separate:
+                        return sum(extended_height(entry, 9.5, width) for entry in entries)
+                    measure = appendix_height if dynamic else extended_height
+                    return measure("\n\n".join(entries), 9.5, width)
+
                 while blocks:
                     chunk = []
                     while blocks:
                         trial = chunk + [blocks[0]]
-                        if chunk and used + extra + appendix_height("\n\n".join(trial), 9.5, width) > room:
+                        if chunk and used + extra + chunk_height(trial) > room:
                             break
                         chunk = trial
                         blocks.pop(0)
-                    if used + extra + appendix_height("\n\n".join(chunk), 9.5, width) > room and current["sections"]:
+                    if used + extra + chunk_height(chunk) > room and current["sections"]:
                         pages.append(current)
                         current = {**spec_page, "title": continued_title, "sections": []}
                         used = 0
@@ -672,10 +703,12 @@ class Writer:
                         continue
                     current["sections"].append({**section, "heading": heading, "text": "\n\n".join(chunk),
                                                 "column": "full", "size": 9.5})
-                    used += extra + appendix_height("\n\n".join(chunk), 9.5, width)
+                    if separate:
+                        current["sections"][-1]["_entries"] = chunk
+                    used += extra + chunk_height(chunk)
                     if section.get("slots") or section.get("_level_start"):
                         section = {**section, "slots": None, "_level_start": False}
-                    heading = f"{section.get('heading')} (continued)" if section.get("heading") else ""
+                    heading = f"{section.get('heading')}" if section.get("heading") else ""
                     if blocks:
                         pages.append(current)
                         current = {**spec_page, "title": continued_title, "sections": []}

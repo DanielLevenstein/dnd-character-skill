@@ -132,7 +132,7 @@ The same rules apply in Claude Code, Codex, Claude chat and ChatGPT. Paths are r
 - **Updating an existing character** starts by reading everything you supply, including handwritten changes on a photo of your sheet. The skill keeps the choices you already made, asks about anything unclear, and only offers options for genuinely new choices. Before saving, it shows a change summary with the source of every changed value.
 - **Nothing is published without your approval.** The skill uploads a file to Google Drive or anywhere else only after you approve that exact version, and adds it next to your existing files instead of replacing them.
 
-After you approve a draft, the skill copies it directly into `output/` using your naming convention. For example, approving `Bo Character Sheet_3.pdf` can update `output/Bo - Campaign.pdf`. Draft 4 stays separate until you approve it. You can edit the accepted copy and carry your changes into the next draft.
+After you approve a draft, the skill copies it into `output/character_sheets/` for sheets or `output/character_notes/` for notes and abilities using your naming convention. For example, approving `Bo Character Sheet_3.pdf` can update `output/character_sheets/Bo - Campaign.pdf`. Draft 4 stays separate until you approve it. You can edit the accepted copy and carry your changes into the next draft.
 
 After choosing a PDF layout, the skill saves a separate field JSON with mapped values and any sheet-sized summaries. The first PDF draft keeps unsupported fields blank and comes with an offer to help fill relevant gaps.
 

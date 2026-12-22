@@ -7,6 +7,7 @@ import re
 import sys
 from tempfile import TemporaryDirectory
 
+from export_context import with_export_guide
 import fixture_population as fixtures_v1
 from local_ollama import DEFAULT_MODEL, OLLAMA_URL, ask_ollama, result_json
 from field_questions import default_questions, model_prompt, question_targets, save_questions
@@ -48,7 +49,9 @@ def run(args, fixture, *, question_path=None):
             prompt = model_prompt(targets, context)
             print(f"Testing {args.model} on {len(targets)} fields...", flush=True)
             body = {"model": args.model, "stream": False, "format": "json",
-                    "options": {"temperature": 0}, "messages": [{"role": "user", "content": prompt}]}
+                    "options": {"temperature": 0, "num_ctx": 32768},
+                    "messages": [{"role": "system", "content": with_export_guide("Review the exported sheet.")},
+                                 {"role": "user", "content": prompt}]}
             questions = result_json(ask_ollama(args.ollama_url, body, args.timeout))
             save_questions(path.with_suffix(".model.md"), targets, questions, repairs, sheet)
         return questions

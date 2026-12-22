@@ -7,6 +7,7 @@ import sys
 
 from question_generation.creation import conversation
 import skill_probe as probe
+from export_context import with_export_guide
 from local_ollama import ollama_endpoint
 
 SKILL = probe.ROOT / ".agents/skills/create-dnd-character-sheets"
@@ -18,7 +19,7 @@ def run_case(name, skill, ask):
     if name == "creation":
         turns = json.loads((FIXTURES / "creation.json").read_text(encoding="utf-8"))
         questions = (SKILL / "assets/templates/question_template.md").read_text(encoding="utf-8")
-        conversation(skill + "\n\n" + questions, turns, ask)
+        conversation(with_export_guide(skill + "\n\n" + questions, SKILL), turns, ask)
     elif name == "saint-nicolas":
         case = json.loads((FIXTURES / "saint-nicolas.json").read_text(encoding="utf-8"))
         messages = probe.inference_messages(skill, case)
@@ -38,7 +39,7 @@ def main():
         parser.add_argument("--" + name, dest="case", action="append_const", const=name)
     parser.add_argument("--model", default=os.getenv("OLLAMA_MODEL", probe.DEFAULT_MODEL))
     parser.add_argument("--ollama-url", default=os.getenv("OLLAMA_URL", probe.OLLAMA_URL))
-    parser.add_argument("--num-ctx", type=int, default=16384)
+    parser.add_argument("--num-ctx", type=int, default=32768)
     parser.add_argument("--timeout", type=int, default=600)
     args = parser.parse_args()
     if args.num_ctx <= 0 or args.timeout <= 0:

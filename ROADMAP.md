@@ -1,52 +1,55 @@
-# Character Creator roadmap
+# Christmas Roadmap
 
-14 December 2026 · Proposed adoption plan for [experiment/character-consistency-v1](https://github.com/DanielLevenstein/dnd-character-skill/tree/experiment/character-consistency-v1) at `8f54e70`
+## Requirements Documentation
+- [x] Add the requirements folder from the new-years branch to this repo
 
-**Release decision recommended — hold adoption until all three P0 checks pass.** Keep the cross-environment safeguards. Restore the player’s control over which version is current before building on the maintenance workflow.
+## Documentation and Skill Instructions
 
-# [experiment/character-consistency-v1](https://github.com/DanielLevenstein/dnd-character-skill/tree/experiment/character-consistency-v1)
-## P0 — Protect player work 
+- [x] Move the extracted requirements document to `specs/archive/`.
+- [x] Condense template generation instructions.
+- [ ] Remove `(NOT PREPARED)` and `(CONTINUED)` from section headings in PDF and word exports. (Partial Implementation)
+- [x] Verify that removing section heading suffixes does not remove content or alter spell classification.
 
-### 1. Restore drafts and one current final
+## Fixture Test Update
+- [x] Update model-driven fixture tests to include the full, unmodified contents of sheet-export.md as prompt context rather than relying on abbreviated or independently maintained export instructions.
+- [x] Verify that fixture tests exercise the production export instructions and make assertions against generated artifacts and structured character data.
+- [x] Review existing fixture results for false positives caused by differences between test and production prompt context.
 
-- [ ] Correct the [versioning regression](docs/bugs/experiment-v1-draft-versioning.md). Daniel retained numbered drafts and a single current final per deliverable. The experiment’s removal of that distinction was unapproved.
-- [ ] Keep one working notes file and hidden JSON during creation. Start snapshots at first export. Preserve legacy versions, separate notes from sheets and retain direct edits.
-- [ ] Verify that rejecting B leaves A current, C gets a fresh number and intervening edits trigger reconciliation. Require exact-version approval before replacement or Drive publication. Retain the local final on upload failure.
+## Spell Rendering
 
-### 2. Protect sources in every environment
+- [x] Preserve spell names when descriptions are unavailable.
+- [x] Warn the user about missing spell descriptions while allowing exports to continue.
+- [ ] Notify the user of unresolved discrepancies and request clarification when appropriate without blocking character sheet exports.
+- [x] Prevent spell names from overlapping editable description fields.
+- [ ] Ensure unprepared spells follow the selected template's formatting.
 
-- [ ] Keep the [v0.2.2 chat and fresh-folder fix](docs/bugs/v0.2.2_patch_RCA.md). Copy uploads verbatim to input/uploads/ before processing. Stop if backup fails. Protect originals, backups, linked documents and player-controlled root files.
-- [ ] Check every writer, including overwritten exceptions. Keep generated files and caches under output/. Test collisions and failed backups in hosted chat and fresh local installs. Verify original bytes and paths remain unchanged.
+## Character Sheet Rendering
 
-### 3. Reconcile existing characters before progression
+- [x] **Release blocker:** Resolve text cutoff in extended character sheets.
+- [x] Fit multiple tool names within the single-line Modern character sheet field without modifying character notes or reducing the minimum font size below 6 pt.
+- [x] Convert internal model notes into player-facing text before rendering the Table Notes section.
 
-- [ ] Separate evidence for character facts, layout and version history. Account for all annotations, corrections and strikeouts. Ask about ambiguous selections. Show old and proposed values, sources and destinations.
-- [ ] Replay Typhon’s printed level 7 and handwritten level 8 changes. Confirm level and HP before applying benefits once. Preserve live trackers, Staggering Smite, Love Bites and unidentified items. Leave tentative Wisdom changes open. Test visual recognition separately with an available photo.
+## Directory Management and Versioning
 
-# [experiment/character-consistency-v2](https://github.com/DanielLevenstein/dnd-character-skill/tree/experiment/character-consistency-v2)
-## 1. Preserve supported workflows
+- [x] Apply the [Christmas directory fix](docs/bugs/v0.3.1-output-directory-regression.md) to the release source and verify the rebuilt ZIP.
+- [x] Restore `output/character_notes/` and `output/character_sheets/` in the candidate ZIP. Keep numbered files in each folder’s `drafts/` subdirectory.
+- [x] Check that interim notes and draft numbers remain discoverable without moving files.
 
-- [ ] Preserve player Word styles and custom PDF fields. Verify Typhon’s original first page plus Classic page two without replacing the rest of the sheet.
-- [ ] Verify edition-specific rules, get third-party permission, search beyond API misses and flag unresolved mechanics. Trace grants before recalculating dependent totals.
-- [ ] Regression-test fresh creation separately. Keep the existing dialogue, whole-layout selection, spell states, complete sourced appendix text and draft review. Verify rendered values, overflow and editability.
+## Release Validation
 
-## 2. Character Sheet consistency Changes
+- [x] Add regression tests for reported bugs.
+- [ ] Validate fixes using the packaged skill.
+- [ ] Verify backward compatibility with existing Christmas character projects.
+- [ ] Resolve all release-blocking issues before publishing v0.3.1.
 
-- [x] Give each currency denomination its own editable field.
-- [x] Make maximum and temporary HP editable even when the source uses locked fields or printed values.
+## Backlog after v0.3.1
 
-Verified with Classic, Modern and a synthetic custom sheet using [tracker regression tests](tests/test_editable_trackers.py). Custom layouts require a reviewed field map. The actual Typhon documents and live dialogue still need verification.
+- [ ] Detect [prepared and unprepared spell swaps in older Spellbook notes](docs/bugs/v0.3.1-spellbook-classification.md) even when the spell counts match. Keep this outside the Christmas patch.
+- [ ] Evaluate [Saint Nicolas’s Focus Point calculations and follow-up questions](docs/observations/saint-nicolas-inference.md) as inference improvements. Track model accuracy separately from PDF rendering, with no changes to skill instructions.
 
-# experiment/character-consistency-v3 (Not created yet)
-## Deferred Add optional pages for updates
+## December 22 validation
 
-- [ ] Validate the six standalone modules. Honor explicit selections. For an unspecified spell module use Fancy when two pages suffice and Dynamic otherwise. Confirm replacements and check field independence, borders and page sizes.
-- [ ] Offer Equipment & Session Notes once on crowded existing sheets. Append only with consent. Keep currency on the base sheet and confirm moved entries.
-- [ ] Build Fancy v5 from v4 for blank downloads only. Keep populated Fancy exports on v4. Check both Classic and Modern variants.
-
-# Release verification and open decisions
-
-- [ ] Rebuild the ZIP after corrections and rerun the P0 scenarios against the installed package. Check the distributed pages and blank downloads. The reported nine helper tests cover only part of the workflow.
-- [ ] Resolve managed Drive final replacement, universal citation page-number removal, third-party verification and bonus stacking before encoding new defaults. Keep Dynamic minimum-area rules limited to updates pending a creation decision.
-
-The [v2 review](docs/specs/requirements-extraction-v2.md) maps priorities to [v0](docs/specs/requirements-extraction-v0.md), [v1](docs/specs/requirements-extraction-v1.md) and [branch changes](docs/changes/changes-v1.md). Preserve explicit player decisions when compressing future summaries.
+- The archive contains the extraction prompt and v1/v2. The v0 extraction remains active. The corrected checkout and rebuilt ZIP passed the [output directory tests](tests/unit/test_output_directories.py). Legacy notes and Christmas PDF population passed. Full project migration and [conflicting save and export rules](docs/bugs/v0.3.1-release-conflicts.md) remain open.
+- The [fixture review](docs/bugs/v0.3.1-fixture-context.md) covers the complete export guide, compact summaries and saved character data. Wired Wizard and Word Warrior retain spell groups and content. The [heading retest](docs/bugs/v0.3.1-extended-spell-headings.md) covers the Extended fixture. Other layouts and [grant attribution](docs/bugs/v0.3.1-extended-spell-grants.md) still need verification or fixes.
+- The freshly packaged candidate passed 100 offline tests and preset field questions. Population yielded 7 passes, [6 font warnings](docs/bugs/v0.3.1-fixture-font-warnings.md) and 0 failures. All 18 PDF fixture tests passed against the checked-in ZIP. [Christmas download inventory](docs/bugs/v0.3.1-christmas-inventory.md) remains open. All five saved Christmas PDFs display 10 / 10 Focus Points on page 1.
+- **Release blocked** pending viewer and print verification of [Extended spell text cutoff](docs/bugs/v0.3.1-extended-spell-text-cutoff.md). Extracted text alone cannot confirm visibility.

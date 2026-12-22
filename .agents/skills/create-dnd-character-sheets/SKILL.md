@@ -80,10 +80,14 @@ Keep prepared and unprepared spells apart, as the [character notes rules](refere
 
 - **Modern base page** (Default Modern and the base of every Modern layout) and **Fancy appendix**: cantrips and prepared spells only. Unprepared spells are left off.
 - **Classic base page**: every spell, with the prepared circle filled for prepared spells only.
-- **Table overflow** Prefer 8 pt or larger for player text. Never shrink below 6 pt. If any individual field in any table does not fit, keep a short value and reference in the cell. Put the extra information intact in a labeled freeform section immediately below that table, with a separate body paragraph identifying the row and column. For fixed PDFs use the available notes area or a linked continuation page. Keep spell notes concise even when the column is wide.
+- **Player-facing text** Before rendering any draft, turn working notes into concise instructions the player can use at the table. Name the weapon, spell or feature and state when it applies and what it does. Keep exact numbers, limits, conditions and sourced rules text. Leave internal row codes, drafting instructions and validation commentary out of the sheet.
+- **Table overflow** Prefer 8 pt or larger for player text. Never shrink below 6 pt. If any individual field in any table does not fit, keep a readable cue in the cell. In PDFs, use the weapon or spell name to connect it to its full effect. Put the extra information intact in a labeled freeform section immediately below that table, with a separate body paragraph identifying the row and column. For fixed PDFs use the available notes area or a linked continuation page. Keep spell notes concise even when the column is wide.
 - **Word exports** use [Appendix Template Extended v2](assets/templates/Appendix%20Template%20Extended%20v2.docx) for new Character Abilities documents unless a player template applies. Follow the [spell table instructions](assets/templates/README.md#appendix-template-extended-v2docx). You may omit the Unprepared Spells heading and table when the character has no unprepared spells. Keep the corresponding Markdown group and JSON list for validation.
-- **Extended appendix**: cantrips and prepared spells by level, then the unprepared spells in their own `Level N Spells (Not Prepared)` sections.
-- **Dynamic appendix**: every spell by level, prepared before unprepared within each level.
+- **Extended appendix**: cantrips and prepared spells by level. 
+- **Dynamic appendix**: every spell by level.
+
+- **Unprepared Spells** and Rituals should contain their own headings and should not split up spells by level. 
+
 
 Before writing full rules text for a feature, check `input/rules/rules-text.md` in standalone projects and copy a saved entry instead of rewriting it. After writing a new full entry from an approved source, add it there. Keep entries from non-SRD books out of any public copy of the repository.
 

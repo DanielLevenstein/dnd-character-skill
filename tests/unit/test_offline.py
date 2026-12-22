@@ -1,14 +1,56 @@
 import json
 from pathlib import Path
+from tempfile import TemporaryDirectory
 from types import SimpleNamespace
 import unittest
 from unittest.mock import patch
 
 import fixture_population as exports
 import skill_probe
+from revise_character_notes import notes_revision_paths
 
 
 class OfflineTests(unittest.TestCase):
+    def test_christmas_paths_and_shared_draft_history(self):
+        seed = exports.FIXTURES / "barbra-bard.md"
+        with TemporaryDirectory() as tmp:
+            output = Path(tmp) / "output"
+            notes = output / "character_notes"
+            drafts = notes / "drafts"
+            first, second = notes_revision_paths(seed, notes)
+            self.assertEqual(first, drafts / "Barbra Bard Character Notes_1.md")
+            self.assertTrue((drafts / ".json/Barbra Bard Character Notes_1.json").is_file())
+            self.assertEqual(second, drafts / "Barbra Bard Character Notes_2.md")
+            self.assertFalse((output / "draft").exists())
+            shared = output / "draft/character_notes"
+            shared.mkdir(parents=True)
+            old = shared / "Barbra Bard Character Notes_7.md"
+            old.write_text("previous draft")
+            eighth = drafts / "Barbra Bard Character Notes_8.md"
+            self.assertEqual(notes_revision_paths(seed, output), (old, eighth))
+            fallback = output / "Barbra Bard Character Notes.md"
+            fallback.write_text("patch edits")
+            self.assertEqual(notes_revision_paths(seed, notes), (fallback, eighth))
+            current = notes / fallback.name
+            current.write_text("player edits")
+            self.assertEqual(notes_revision_paths(seed, output), (current, eighth))
+            eighth.write_text("new draft")
+            self.assertEqual(notes_revision_paths(seed, notes),
+                             (current, drafts / "Barbra Bard Character Notes_9.md"))
+            self.assertEqual(old.read_text(), "previous draft")
+            self.assertEqual(fallback.read_text(), "patch edits")
+
+    def test_christmas_export_destinations(self):
+        root = exports.ROOT / ".agents/skills/create-dnd-character-sheets"
+        for name, path in (
+            ("SKILL.md", "output/character_notes/"),
+            ("references/sheet-export.md", "output/character_sheets/"),
+            ("references/extended-character-sheet.md", "output/character_sheets/drafts/"),
+            ("references/pdf-field-draft.md", "output/character_sheets/drafts/.fields/"),
+            ("references/file-management.md", "output/character_notes/drafts/"),
+        ):
+            self.assertIn(path, (root / name).read_text(encoding="utf-8"), name)
+
     def test_missing_summary_cannot_silently_pass_or_call_model(self):
         with patch.object(exports, "summary_sources", return_value={"backstory": "Story"}), \
                 patch.object(exports, "run_ollama") as model:
@@ -40,7 +82,7 @@ class OfflineTests(unittest.TestCase):
         self.assertIn("--conversation", command)
         self.assertIn("--no-context-shift", command)
         prompt = command[command.index("--system-prompt") + 1]
-        for name in ("SKILL.md", "assets/templates/question_template.md"):
+        for name in ("SKILL.md", "assets/templates/question_template.md", "references/sheet-export.md"):
             self.assertIn((root / name).read_text(encoding="utf-8"), prompt)
 
     def test_llama_completion_status_is_separate_from_json(self):
@@ -59,6 +101,8 @@ class OfflineTests(unittest.TestCase):
         self.assertNotIn("exhaustion", case["expected"])
         self.assertEqual(request["messages"][1:], case["messages"])
         self.assertIn("full skill", request["messages"][0]["content"])
+        guide = (exports.ROOT / ".agents/skills/create-dnd-character-sheets" / "references/sheet-export.md").read_bytes()
+        self.assertEqual(request["messages"][0]["content"].encode().count(guide), 1)
         self.assertEqual(request, skill_probe.inference_payload("full skill", case, "qwen", 16384))
 
     @patch("builtins.print")

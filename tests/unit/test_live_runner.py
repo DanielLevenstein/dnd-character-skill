@@ -40,6 +40,8 @@ class LiveRunnerTests(unittest.TestCase):
             self.assertEqual(request["model"], "test-model")
             self.assertEqual(request["options"]["num_ctx"], 8192)
             messages = request["messages"]
+            guide = (run_question_generation.SKILL / "references/sheet-export.md").read_bytes()
+            self.assertEqual(messages[0]["content"].encode().count(guide), 1)
             self.assertEqual(len(messages), 2 + 2 * index)
             self.assertEqual(messages[-1], {"role": "user", "content": self.turns[index]["player"]})
             self.assertNotIn('"expected"', json.dumps(messages))

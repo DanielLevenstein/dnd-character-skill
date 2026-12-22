@@ -1,14 +1,39 @@
 # Releases
 
-| Version | Changes                                                                        | Templates Added       | 
-|---------|--------------------------------------------------------------------------------|-----------------------|
-| v0.1.0  | Initial Commit containing fancy and word template                              | Fancy & Word Template |
-| v0.2.0  | Updated distribution to include 5 custom templates and revamp D&D rules engine | Dynamic, Extended     | 
-| v0.3.0  | Test fixture overhaul                                                          | Christmas             |
+| Version | Changes                                                                         | Templates Added       | 
+|---------|---------------------------------------------------------------------------------|-----------------------|
+| v0.1.0  | Initial Commit containing fancy and word template                               | Fancy & Word Template |
+| v0.2.0  | Updated distribution to include 5 custom templates and revamp D&D rules engine  | Dynamic, Extended     | 
+| v0.3.0  | Test fixture overhaul                                                           | Christmas             |
+| v0.3.1  | Character directory compatibility, spell export fixes, and improved reliability |                       |
+
 ## Downloads
 
 The skill ZIP and blank templates are under `dist/`. 
 [Download the skill](dist/create-dnd-character-sheets.zip) · [Browse the blank templates](dist/templates/README.md)
+
+# v0.3.1 Character Distribution Patch
+
+### Character File Management
+
+- Restored established character output directories to maintain compatibility with previous releases.
+- Improved preservation of character sheet drafts and version numbering.
+- Corrected file management instructions to ensure consistent character artifact locations.
+
+### Character Sheet Improvements
+
+- Fixed missing spell entries when a spellcasting ability is not specified.
+- Improved preservation of confirmed spell selections during export.
+- Corrected spell-description clipping in Extended character sheets.
+- Improved spell formatting and spacing.
+- Corrected formatting on Modern character sheets.
+
+### Testing and Reliability
+
+- Expanded automated regression coverage for character generation and export.
+- Improved fixture validation and release verification.
+- Added regression checks for character output directory consistency.
+- Completed release testing with 102 passing unit tests and no fixture failures.
 
 # v0.3.0 Test fixture overhaul
 ### Improved Word Character Templates

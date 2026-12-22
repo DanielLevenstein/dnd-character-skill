@@ -4,6 +4,8 @@ from io import StringIO
 from pathlib import Path
 import json
 import re
+import subprocess
+import sys
 from tempfile import TemporaryDirectory
 from types import SimpleNamespace
 import unittest
@@ -42,6 +44,77 @@ class FixturePDFExports(unittest.TestCase):
         data, note = v1.load_notes(v1.FIXTURES / f"{slug}.md")
         fields = v1.field_template(data, note)["fields"]
         return v1.render_pdf(data, note, {k: v for k, v in fields.items() if v is not None}, self.root), data, note
+
+    def test_player_facing_weapon_details_from_field_draft(self):
+        notes = v1.FIXTURES / "fighting-fred.md"
+        draft = self.root / "fields.json"
+        sheet = self.root / "Fred.pdf"
+        render = [sys.executable, v1.fill_base_sheet.__file__, notes]
+        subprocess.run([*render, "--field-template", draft], check=True)
+        saved = draft.read_bytes()
+        subprocess.run([*render, sheet, "--fields", draft], check=True)
+        self.assertEqual(draft.read_bytes(), saved)
+        source = json.loads(saved)["fields"]
+        with v1.pdf.open(sheet) as doc:
+            page = doc[0]
+            fields = {w.field_name: w for w in page.widgets()}
+            self.assertEqual(fields["class_features"].field_value, source["class_features"])
+            self.assertEqual([fields[f"attack_{i}_notes"].field_value for i in (1, 2, 3)],
+                             ["Cleave", "Sap", "Sap"])
+            visible = " ".join(page.get_textbox(fields["subclass_features"].rect).split())
+            self.assertNotIn("Table notes", page.get_text())
+            self.assertNotRegex(page.get_text(), r"\[[WS]\d+[A-Z]?\]")
+            for row, weapon in enumerate(("Greataxe", "Longsword", "Longsword", "Javelin", "Spear", "Shortbow"), 1):
+                self.assertEqual(visible.count(f"{weapon}: " + source[f"attack_{row}_notes"]), 1)
+
+    def test_different_grip_effects_and_existing_subclass_are_preserved(self):
+        values = {"attack_1_name": "Longsword (1H)", "attack_2_name": "Longsword (2H)",
+                  "attack_1_notes": "Sap. This effect applies to the one-handed grip only.",
+                  "attack_2_notes": "Sap. This effect applies to the two-handed grip only.",
+                  "subclass_features": "Keep this feature."}
+        with v1.pdf.open(v1.template_path("Modern")) as doc:
+            result = v1.fill_base_sheet.table_values(doc, values)
+        for row in (1, 2):
+            self.assertIn(f"Longsword ({row}H): " + values[f"attack_{row}_notes"], result["class_features"])
+        self.assertEqual(result["subclass_features"], values["subclass_features"])
+
+    def test_modern_tools_fit_on_one_line_without_changing_notes(self):
+        data, note = v1.load_notes(v1.FIXTURES / "saint-nicolas.md")
+        data["layout"] = "Default Modern"
+        values = v1.fill_base_sheet.values_from_notes(data, note)
+        path = self.root / "modern.pdf"
+        v1.fill("Modern", values, path)
+        self.assertEqual(values["tool_proficiencies"], "Carpenter's tools\nTinker's tools")
+        with v1.pdf.open(path) as doc:
+            page = doc[0]
+            box = next(w for w in page.widgets() if w.field_name == "tool_proficiencies")
+            expected = "Carpenter's tools, Tinker's tools"
+            self.assertEqual(box.field_value, expected)
+            self.assertGreaterEqual(box.text_fontsize, 6)
+            self.assertIn(expected, page.get_textbox(box.rect))
+
+    def test_tool_only_updates_respect_line_capacity_and_font_floor(self):
+        tools = {"tool_proficiencies": "Carpenter's tools,\r\n\r\nTinker's tools"}
+        with v1.pdf.open(v1.template_path("Modern")) as doc:
+            self.assertEqual(v1.fill_base_sheet.table_values(doc, tools)["tool_proficiencies"],
+                             "Carpenter's tools, Tinker's tools")
+        with v1.pdf.open(v1.fill_base_sheet.TEMPLATES / "Character Template Christmas v1.pdf") as doc:
+            self.assertEqual(v1.fill_base_sheet.table_values(doc, tools), tools)
+        ivo, _ = v1.load_notes(v1.FIXTURES / "ivo-grimsby.md")
+        with self.assertRaisesRegex(ValueError, "tool_proficiencies cannot fit at 6 pt"):
+            v1.fill("Modern", {"tool_proficiencies": ivo["tools"]}, self.root / "too-long.pdf")
+
+    def test_appendix_fields_never_overlap(self):
+        for slug in ("wired-wizard", "barbra-bard", "paige-paladin"):
+            path, _, _ = self.render(slug)
+            with self.subTest(slug), v1.pdf.open(path) as document:
+                for page in document:
+                    boxes = [(w.field_name, w.rect) for w in page.widgets()
+                             if w.field_name.startswith(("appendix_", "Dynamic_"))]
+                    for index, (name, rect) in enumerate(boxes):
+                        for other, box in boxes[index + 1:]:
+                            shared = v1.pdf.Rect(rect) & box
+                            self.assertFalse(shared.width > 0.5 and shared.height > 0.5, f"{name} overlaps {other}")
 
     def test_saint_nicolas_christmas_population(self):
         fixture = v1.FIXTURES / "saint-nicolas.md"
@@ -86,7 +159,7 @@ class FixturePDFExports(unittest.TestCase):
             pages = [page for page in document if tail in page.get_text()]
             self.assertEqual(len(pages), 1)
             page = pages[0]
-            # The name has its own bold field, over the top line of its own description field.
+            # The name has its own bold field, directly above its description field.
             names = [w for w in page.widgets() if w.field_value == start.strip()]
             self.assertEqual(len(names), 1)
             self.assertIn("/HeBo", document.xref_get_key(names[0].xref, "DA")[1])
@@ -192,6 +265,8 @@ class FixturePDFExports(unittest.TestCase):
             pdf = v1.run_fixture(args, fixture, self.root, self.root / "test.log", output=self.root)
         request.assert_called_once()
         messages = request.call_args.args[1]["messages"]
+        guide = (v1.ROOT / ".agents/skills/create-dnd-character-sheets" / "references/sheet-export.md").read_bytes()
+        self.assertEqual(messages[0]["content"].encode().count(guide), 1)
         self.assertEqual(json.loads(messages[-1]["content"].rsplit("\n", 1)[1]), {"backstory": story})
         self.assertEqual(template["fields"]["backstory"], saved)
         v1.verify_summary(pdf, answer)
@@ -231,7 +306,6 @@ class FixturePDFExports(unittest.TestCase):
             names = [value for key, value in sorted(fields.items())
                      if re.fullmatch(r"spell_\d\d_name", key) and value]
             self.assertEqual(names, data["cantrips"] + data["prepared"], slug)
-            self.assertFalse(any(str(value).startswith("Not prepared") for value in fields.values() if value))
         data, note = v1.load_notes(v1.FIXTURES / "wired-wizard.md")
         prepared = [name for name, level, _, _ in v1.appendix_spells({**data, "layout": "Fancy Modern"}, note) if level]
         self.assertEqual(prepared, data["prepared"])
@@ -242,8 +316,7 @@ class FixturePDFExports(unittest.TestCase):
         spec = v1.appendix_spec(data, note)
         sections = next(page for page in spec["pages"] if page["kind"] == "spells")["sections"]
         headings = [section["heading"] for section in sections]
-        self.assertEqual(headings, ["Cantrips", "Level 1 Spells", "Level 2 Spells", "Level 3 Spells",
-                                    "Level 1 Spells (Not Prepared)", "Level 2 Spells (Not Prepared)"])
+        self.assertEqual(headings, ["Cantrips", "Level 1 Spells", "Level 2 Spells", "Level 3 Spells", "Unprepared Spells"])
         listed = [name for section in sections[1:4] for name in section["spell_names"]]
         unlisted = [name for section in sections[4:] for name in section["spell_names"]]
         self.assertEqual(sorted(listed), sorted(data["prepared"]))
@@ -256,6 +329,24 @@ class FixturePDFExports(unittest.TestCase):
             base = {w.field_value for page in range(2) for w in document[page].widgets()
                     if re.fullmatch(r"spell_\d\d_name", w.field_name) and w.field_value}
             appendix = " ".join(page.get_text() for page in document.pages(2))
+            groups = {"cantrips": [], "prepared": [], "unprepared": []}
+            for page in document.pages(2):
+                group = None
+                for widget in sorted(page.widgets(), key=lambda w: (w.rect.y0, w.rect.x0)):
+                    value = widget.field_value or ""
+                    if re.fullmatch(r"appendix_\d+_spell_\d+", widget.field_name):
+                        self.assertIsNotNone(group, (page.number + 1, value))
+                        groups[group].append(value)
+                    elif value == "CANTRIPS":
+                        group = "cantrips"
+                    elif re.fullmatch(r"LEVEL \d+ SPELLS", value):
+                        group = "prepared"
+                    elif value == "UNPREPARED SPELLS":
+                        group = "unprepared"
+                    elif value.startswith(("DETAILED SPELLS", "LEVEL ", "UNPREPARED SPELLS", "CANTRIPS")):
+                        self.assertEqual(value, "DETAILED SPELLS")
+            for group, names in groups.items():
+                self.assertCountEqual(names, data[group], group)
         self.assertEqual(base, set(data["cantrips"]) | set(data["prepared"]))
         for name in data["unprepared"]:
             self.assertIn(name, appendix)

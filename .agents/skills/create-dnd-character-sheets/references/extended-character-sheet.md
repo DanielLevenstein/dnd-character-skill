@@ -21,7 +21,9 @@ If a requested Fancy or custom layout cannot be used, explain why and offer Exte
 
 ## Render, verify, and publish
 
-For Extended, list the cantrips and prepared spells by level first, then put the unprepared spells (the notes' `### Unprepared Spells` group) in their own `Level N Spells (Not Prepared)` sections after them. For Dynamic, keep one panel per level and list prepared spells before unprepared ones within it.
+For Extended, list the cantrips and prepared spells by level first, then put the unprepared spells 
+For Dynamic, keep one panel per level and list prepared spells before unprepared ones within it.
+Unprepared spells and Rituals should have their own sections which aren't split up by spell level. 
 
 Write the appendix as a layout spec and render it with `python3 scripts/layout_appendix.py SPEC.json BASE.pdf FINAL.pdf`. The script starts each page from the bundled Extended or Dynamic template. Set the section order, column (Dynamic), heading style (Extended), and font size for manually placed sections. Write each section once, in full, as plain text. Supply `spell_names` in each spell section so the renderer can bold each name and move whole spells to the next page as needed. For other sections that do not fit, move them to the next page or split them at an entry or paragraph boundary. See the script's docstring for the spec format. Keep existing base and slot tracker fields interactive.
 

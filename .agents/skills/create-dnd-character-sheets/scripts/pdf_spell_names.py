@@ -16,7 +16,7 @@ import pymupdf as pdf
 
 TEXT_RUN = re.compile(rb"^/[^\s]+ (\d+(?:\.\d+)?) Tf\n\((.*)\) Tj$", re.MULTILINE)
 BOLD_FONT = pdf.Font("hebo").buffer
-PLACEHOLDER = " "
+EMPTY = " "  # PyMuPDF keeps a field's old text when its new value is an empty string.
 
 
 def is_spell_name_field(name):
@@ -78,7 +78,7 @@ def set_bold_field(page, widget, width=None):
     width = width or widget.rect.width
     length = pdf.get_text_length(text, fontname="hebo", fontsize=size)
     widget.text_fontsize = min(size, size * (width - 4) / max(length, 1))
-    widget.update()
+    keep_border(widget).update()
     widget = _reload(page, widget.xref)
     font = _helvetica_bold(document)
     kind, value = document.xref_get_key(widget.xref, "DA")
@@ -110,9 +110,10 @@ def _add_text_field(page, template, name, value, rect, multiline):
 def bold_spell_lines(page, widget, spell_names):
     """Bold spell names for Dynamic, Extended and the base sheet (see the module docstring).
 
-    A multiline section is split into one description field per spell, each starting with a
-    one-space line that its bold name field covers. Each spell is its own field, so a viewer
-    that redraws fields with different line spacing can't push later names out of place.
+    A multiline section is split into a bold name field and a description field directly below
+    it for each spell. The boxes never overlap, since viewers shade form fields and shade an
+    overlap twice. Each spell is its own field, so a viewer that redraws fields with different
+    line spacing can't push later names out of place.
     """
     names = set(spell_names)
     if not widget.field_flags & pdf.PDF_TX_FIELD_IS_MULTILINE:
@@ -136,23 +137,27 @@ def bold_spell_lines(page, widget, spell_names):
             position += 1
         if position == len(drawn):
             raise ValueError(f"Spell headings do not fit in {widget.field_name}: {lines[index]}.")
-        places.append(drawn[position][1])
+        name = drawn[position][1]
         position += 1
+        # Height of the name's line, up to the first line of its description.
+        below = drawn[position][1].y0 - name.y0 if position < len(drawn) else name.height
+        places.append((name, min(below, name.height * 1.3) if below > 0 else name.height))
 
     rect, base = pdf.Rect(widget.rect), widget.field_name
-    tops = [bbox.y0 - offset for bbox in places]
+    tops = [bbox.y0 - offset for bbox, _ in places]
     segments = []
     for number, index in enumerate(starts):
         stop = starts[number + 1] if number + 1 < len(starts) else len(lines)
         bottom = tops[number + 1] if number + 1 < len(starts) else rect.y1
-        segments.append((lines[index], "\n".join([PLACEHOLDER, *lines[index + 1:stop]]).rstrip(),
-                         pdf.Rect(rect.x0, tops[number], rect.x1, bottom), places[number]))
+        segments.append((lines[index], "\n".join(lines[index + 1:stop]).rstrip() or EMPTY,
+                         pdf.Rect(rect.x0, tops[number] + places[number][1], rect.x1, bottom),
+                         places[number][0], tops[number]))
     prefix = "\n".join(lines[:starts[0]]).strip()
     if prefix:
         widget.field_value = "\n".join(lines[:starts[0]])
         widget.rect = pdf.Rect(rect.x0, rect.y0, rect.x1, tops[0])
         keep_border(widget).update()
-    for number, (heading, text, box, bbox) in enumerate(segments, 1):
+    for number, (heading, text, box, bbox, top) in enumerate(segments, 1):
         if number == 1 and not prefix:
             widget.field_value, widget.rect = text, box
             keep_border(widget).update()
@@ -160,13 +165,13 @@ def bold_spell_lines(page, widget, spell_names):
         else:
             description = _add_text_field(page, widget, f"{base}_spell_{number}_text", text, box, True)
         added = _add_text_field(page, description, f"{base}_spell_{number}", heading,
-                                pdf.Rect(rect.x0, bbox.y0 - 2, rect.x1, bbox.y1 + 2), False)
-        # Line the name up with the line it covers, then switch it to bold.
+                                pdf.Rect(rect.x0, top, rect.x1, box.y0), False)
+        # Line the name up with the text below it, then switch it to bold.
         shown = [pdf.Rect(line["bbox"]) for block in page.get_text("dict", clip=added.rect)["blocks"]
                  for line in block.get("lines", ()) if heading in "".join(s["text"] for s in line["spans"])]
         if shown:
-            shift = bbox.y0 - shown[0].y0
-            added.rect = pdf.Rect(added.rect.x0, added.rect.y0 + shift, added.rect.x1, added.rect.y1 + shift)
+            across = bbox.x0 - shown[0].x0
+            added.rect = pdf.Rect(added.rect.x0 + across, added.rect.y0, added.rect.x1 + across, added.rect.y1)
         set_bold_field(page, added)
 
 

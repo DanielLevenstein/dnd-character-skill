@@ -8,6 +8,7 @@ import subprocess
 import threading
 import time
 
+from export_context import with_export_guide
 from character_updates import BARBRA, FIXTURES, SKILL, calculator, corrected, fresh_expected
 
 CASES = ("fresh", "baseline", "json_only", "full_skill")
@@ -58,6 +59,8 @@ def live_run(folder, case, timeout):
         ),
     }
     prompt = prompts[case]
+    if case in ("fresh", "full_skill"):
+        prompt = with_export_guide(prompt, skill)
     (folder / 'prompt.txt').write_text(prompt)
     command = ['codex', 'exec', '--ephemeral', '--skip-git-repo-check',
                '--sandbox', 'workspace-write', '--json', '--cd', str(folder), prompt]
