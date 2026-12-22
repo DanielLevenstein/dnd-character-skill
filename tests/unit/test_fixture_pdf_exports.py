@@ -4,6 +4,8 @@ from io import StringIO
 from pathlib import Path
 import json
 import re
+import subprocess
+import sys
 from tempfile import TemporaryDirectory
 from types import SimpleNamespace
 import unittest
@@ -42,6 +44,39 @@ class FixturePDFExports(unittest.TestCase):
         data, note = v1.load_notes(v1.FIXTURES / f"{slug}.md")
         fields = v1.field_template(data, note)["fields"]
         return v1.render_pdf(data, note, {k: v for k, v in fields.items() if v is not None}, self.root), data, note
+
+    def test_player_facing_weapon_details_from_field_draft(self):
+        notes = v1.FIXTURES / "fighting-fred.md"
+        draft = self.root / "fields.json"
+        sheet = self.root / "Fred.pdf"
+        render = [sys.executable, v1.fill_base_sheet.__file__, notes]
+        subprocess.run([*render, "--field-template", draft], check=True)
+        saved = draft.read_bytes()
+        subprocess.run([*render, sheet, "--fields", draft], check=True)
+        self.assertEqual(draft.read_bytes(), saved)
+        source = json.loads(saved)["fields"]
+        with v1.pdf.open(sheet) as doc:
+            page = doc[0]
+            fields = {w.field_name: w for w in page.widgets()}
+            self.assertEqual(fields["class_features"].field_value, source["class_features"])
+            self.assertEqual([fields[f"attack_{i}_notes"].field_value for i in (1, 2, 3)],
+                             ["Cleave", "Sap", "Sap"])
+            visible = " ".join(page.get_textbox(fields["subclass_features"].rect).split())
+            self.assertNotIn("Table notes", page.get_text())
+            self.assertNotRegex(page.get_text(), r"\[[WS]\d+[A-Z]?\]")
+            for row, weapon in enumerate(("Greataxe", "Longsword", "Longsword", "Javelin", "Spear", "Shortbow"), 1):
+                self.assertEqual(visible.count(f"{weapon}: " + source[f"attack_{row}_notes"]), 1)
+
+    def test_different_grip_effects_and_existing_subclass_are_preserved(self):
+        values = {"attack_1_name": "Longsword (1H)", "attack_2_name": "Longsword (2H)",
+                  "attack_1_notes": "Sap. This effect applies to the one-handed grip only.",
+                  "attack_2_notes": "Sap. This effect applies to the two-handed grip only.",
+                  "subclass_features": "Keep this feature."}
+        with v1.pdf.open(v1.template_path("Modern")) as doc:
+            result = v1.fill_base_sheet.table_values(doc, values)
+        for row in (1, 2):
+            self.assertIn(f"Longsword ({row}H): " + values[f"attack_{row}_notes"], result["class_features"])
+        self.assertEqual(result["subclass_features"], values["subclass_features"])
 
     def test_modern_tools_fit_on_one_line_without_changing_notes(self):
         data, note = v1.load_notes(v1.FIXTURES / "saint-nicolas.md")

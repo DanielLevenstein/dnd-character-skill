@@ -13,6 +13,7 @@ For new notes, copy the blank Markdown template into the notes folder and its [J
 
    For a supplied custom PDF, inspect its form and create the same JSON structure with the selected layout and a `fields` object keyed by the template's actual field names. Use the JSON when filling the custom PDF. For an appendix with its own editable fields, record the approved entries using the actual field names once available. The Extended appendix takes complete spell and ability entries from the approved notes. Use the summary workflow for fields intended to hold a summary, such as the base sheet’s backstory.
 3. Edit the generated JSON draft in place. Use the model to summarize existing Markdown sections for blank summary boxes, such as Backstory. Keep the full text in the Markdown. Use confirmed companion data or player-approved entries for mechanical fields and leave unsupported fields as `null`. If the player corrects a mechanical value, update the companion and regenerate the field draft.
+   Before rendering, read the filled fields as the player will see them. Turn working shorthand into playable text, such as “As a Bonus Action, regain 1d10 + 1 HP.” Keep usage limits and recharge rules. Preserve player quotes and official descriptions verbatim. For seeded fields, make any necessary wording changes in the display text of the notes companion and regenerate the field draft. Keep the original notes and confirmed mechanics intact.
 4. For a bundled base, pass the filled JSON to the renderer. The draft may have blanks even among required fields.
 
    ```sh

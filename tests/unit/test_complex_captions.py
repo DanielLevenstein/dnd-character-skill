@@ -62,13 +62,16 @@ class ComplexCaptionsTest(unittest.TestCase):
             details = fields["class_features"]
             self.assertTrue(details.field_value.startswith(values["class_features"]))
             visible = " ".join(doc[0].get_textbox(details.rect).split())
-            for name in ("attack_1_notes", "spell_01_casting_time", "spell_01_notes"):
+            self.assertNotIn("Table notes", visible)
+            for name, caption, label in (
+                ("attack_1_notes", "Versatile", "Quarterstaff"),
+                ("spell_01_casting_time", "React.", "Shield (casting time)"),
+                ("spell_01_notes", "V, S", "Shield"),
+            ):
                 cell = fields[name]
                 self.assertGreaterEqual(cell.text_fontsize, PREFERRED_SIZE)
-                marker = cell.field_value.split()[-1]
-                self.assertRegex(marker, r"^\[[WS]\d+[A-Z]?\]$")
-                self.assertIn(marker, visible)
-                self.assertIn(values[name], visible)
+                self.assertEqual(cell.field_value, caption)
+                self.assertIn(f"{label}: {values[name]}", visible)
                 self.assertEqual(details.field_value.count(values[name]), 1)
         return notes, abilities, sheet
 

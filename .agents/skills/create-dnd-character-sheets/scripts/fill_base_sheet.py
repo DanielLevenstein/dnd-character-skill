@@ -276,8 +276,8 @@ def check_spells(data, note):
     for name in data.get("always_prepared") or []:
         if name not in (data.get("prepared") or []):
             problems.append(f"{name} is always prepared but missing from the JSON prepared list")
-    if entries and not data.get("casting"):
-        warnings.append("The JSON has no casting ability, so the sheet leaves out every spell.")
+    if entries and not (data.get("casting") or "").strip():
+        warnings.append("The JSON has no casting ability. Leave that field blank and keep the confirmed spells.")
     if problems:
         raise ValueError(f"Correct the spells in the notes and JSON before exporting: {'; '.join(problems)}.")
     return warnings
@@ -482,7 +482,10 @@ def values_from_notes(data, note):
         lines += [", ".join(str(part) for part in row if part) for row in attacks[rows:]]
         if lines:
             values["attacks_and_spellcasting"] = "\n".join(lines)
-    if data.get("casting"):
+    spells = base_sheet_spells(data, note)
+    if not (data.get("casting") or "").strip():
+        values.pop("spellcasting_ability", None)
+    if values.get("spellcasting_ability") or spells:
         if base == "Classic" and data.get("cls"):
             values["spellcasting_class"] = data["cls"]
         elif (modifier := data.get("spellcasting_modifier")) is not None:
@@ -498,7 +501,7 @@ def values_from_notes(data, note):
                 values.update({f"spell_slots_{level}_expended_{box}": box <= used for box in range(1, 5)})
         rows = {}
         prepared = data.get("prepared")
-        for index, (name, level, text, _) in enumerate(base_sheet_spells(data, note), 1):
+        for index, (name, level, text, _) in enumerate(spells, 1):
             if base == "Classic":
                 if level is None:
                     continue
@@ -615,6 +618,42 @@ def fitted_size(widget, text):
     return size
 
 
+CASTING_LABELS = {"Bonus Action": "BA", "Action or Ritual": "A/R", "Reaction": "React.",
+                  "1 minute": "1 min", "10 minutes": "10 min"}
+
+
+def table_caption(field, column, value):
+    """Keep a readable cue in a narrow cell. The named entry carries the full wording."""
+    lead = value.strip().partition("\n")[0].partition(". ")[0].strip()
+    if column == "casting_time" and lead in CASTING_LABELS:
+        return CASTING_LABELS[lead]
+    if lead.endswith(" ft"):
+        lead += "."
+    for cue in (lead, lead.partition(" (")[0], "See below"):
+        if cue and available_size(field, cue) >= PREFERRED_SIZE:
+            return cue
+    return "More"
+
+
+def detail_label(values, group, index, column, value):
+    fallback = f"{group.title()} {int(index)}"
+    if column == "name":
+        return fallback
+    label = values.get(f"{group}_{index}_name") or fallback
+    if column != "notes":
+        return f"{label} ({column.replace('_', ' ')})"
+    # Share a mastery only when both grips of this weapon have identical rules.
+    if group == "attack" and isinstance(label, str):
+        weapon, _, grip = label.rpartition(" ")
+        if grip in GRIP_LABELS.values():
+            other_names = {f"{weapon} {tag}" for tag in GRIP_LABELS.values() if tag != grip}
+            for key, name in values.items():
+                if (key.startswith("attack_") and key.endswith("_name") and name in other_names
+                        and values.get(key.removesuffix("name") + "notes") == value):
+                    return weapon
+    return label
+
+
 def table_values(document, values):
     """Fit single-line Modern tools and redirect long table details without editing the source."""
     tools = values.get("tool_proficiencies")
@@ -629,10 +668,7 @@ def table_values(document, values):
     if len(tool_lines) > 1 and box and not box.field_flags & pdf.PDF_TX_FIELD_IS_MULTILINE:
         names = (line.strip().rstrip(",") for line in tool_lines)
         result["tool_proficiencies"] = ", ".join(name for name in names if name)
-    details = []
-    note_keys = {}
-    timing = {"Bonus Action": "BA", "Action or Ritual": "A/R", "Reaction": "React.",
-              "1 minute": "1 min", "10 minutes": "10 min"}
+    details = {}
     for name, value in sorted(values.items()):
         match = re.fullmatch(r"(attack|spell)_(\d+)_(.+)", name)
         if not match or name not in fields or not isinstance(value, str) or not value:
@@ -641,33 +677,23 @@ def table_values(document, values):
         if size >= PREFERRED_SIZE:
             continue
         group, index, column = match.groups()
-        if column == "casting_time" and value in timing:
-            short = timing[value]
+        if column == "casting_time" and value in CASTING_LABELS:
+            short = CASTING_LABELS[value]
             line = f"{short} = {value}"
         elif column == "notes" or size < MIN_SIZE:
-            label = values.get(f"{group}_{index}_name") or f"{group.title()} {index}"
-            key = f"{'W' if group == 'attack' else 'S'}{int(index)}"
-            if column == "notes":
-                key = note_keys.setdefault((group, value), key)
-            else:
-                key += column[0].upper()
-            short = f"[{key}]"
-            if column == "notes":
-                first = value.split(". ")[0]
-                if len(first) < len(value) and available_size(fields[name], f"{first} {short}") >= PREFERRED_SIZE:
-                    short = f"{first} {short}"
-                line = f"[{key}] {value}"
-            else:
-                title = column.replace("_", " ")
-                line = f"[{key}] {title}: {value}" if column == "name" else f"[{key}] {label} ({title}): {value}"
+            label = detail_label(values, group, index, column, value)
+            short = label if column == "name" else table_caption(fields[name], column, value)
+            line = f"{label}: {value}"
         else:
             continue
         result[name] = short
-        if line not in details:
-            details.append(line)
+        heading = "Weapon notes" if group == "attack" else "Spell notes"
+        entries = details.setdefault(heading, [])
+        if line not in entries:
+            entries.append(line)
     if details:
         original = result.get("class_features") or ""
-        notes = "\n".join(["Table notes", *details])
+        notes = "\n".join("\n".join([title, *entries]) for title, entries in details.items())
         combined = "\n".join(filter(None, [original, notes]))
         # The second Class Features column can hold a separate block when unused.
         if (original and "subclass_features" in fields and not result.get("subclass_features")
@@ -696,6 +722,7 @@ def fill(base, values, destination, *, casting=False):
                 doc.delete_page(1)
             elif values.get("character_name"):
                 values = {**values, "background_character_name": values["character_name"]}
+        original = values
         values = table_values(doc, values)
         for page in doc:
             for widget in page.widgets():
@@ -726,7 +753,7 @@ def fill(base, values, destination, *, casting=False):
         candidate = Path(tmp) / destination.name
         doc.save(candidate, garbage=2, deflate=True)
         for column in ("class_features", "subclass_features"):
-            if "Table notes\n" not in str(values.get(column, "")):
+            if values.get(column) == original.get(column):
                 continue
             with pdf.open(candidate) as saved:
                 page = saved[0]

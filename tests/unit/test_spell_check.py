@@ -108,6 +108,25 @@ Evocation | Action | 120 ft. | V, S | Instantaneous
     def without_text(data, note):
         return re.sub(r"(^#+ Magic Missile\n).*?(?=^#{1,5} )", r"\1Spell level: 1\n\n", note, flags=re.M | re.S)
 
+    def test_missing_casting_ability_keeps_confirmed_spells(self):
+        def without_ability(data, note):
+            data.pop("casting")
+            return note
+
+        for layout in ("Default Modern", "Default Classic"):
+            with self.subTest(layout):
+                folder, result = self.export(layout, without_ability)
+                self.assertEqual(result.returncode, 0, result.stderr)
+                data = json.loads((folder / ".json/w.json").read_text())
+                expected = data["cantrips"] + data["prepared"]
+                if layout == "Default Classic":
+                    expected += data["unprepared"]
+                with pymupdf.open(folder / "w.pdf") as doc:
+                    fields = {w.field_name: w.field_value for page in doc for w in page.widgets()}
+                    self.assertFalse(fields["spellcasting_ability"])
+                    self.assertCountEqual(expected, [value for key, value in fields.items()
+                                                     if value and key.startswith("spell_") and key.endswith("_name")])
+
     def test_name_is_printed_when_text_is_missing(self):
         for layout in ("Default Modern", "Default Classic"):
             with self.subTest(layout):

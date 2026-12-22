@@ -581,7 +581,7 @@ def assert_populated_fields(path, template):
     with pdf.open(path) as document:
         widgets = {widget.field_name: widget for page in document for widget in page.widgets() or ()}
         for column in ("class_features", "subclass_features"):
-            if "Table notes\n" not in str(expected.get(column, "")):
+            if expected.get(column) == template["fields"].get(column):
                 continue
             page = document[0]
             if not contains_complete_text(expected[column].translate(PLAIN),
