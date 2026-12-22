@@ -1,4 +1,5 @@
 # v0.3.1 (unreleased)
+- 2026-12-22 — `patch/v0.3.1` — Reserve space for editable Extended text and individual spell descriptions when macOS redraws its font at a whole point size.
 - 2026-12-22 — `patch/v0.3.1` — Added safeguards to AGENTS.md file to prevent changes to human written requirements. 
 - 2026-12-22 — `patch/v0.3.1` — Added separate requirement folder for human readable requirements. 
 - 2026-12-22 — `patch/v0.3.1` — Added ROADMAP for v0.3.1 Christmas patch
