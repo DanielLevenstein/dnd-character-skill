@@ -4,6 +4,7 @@ import argparse
 import json
 from pathlib import Path
 import re
+import sys
 from tempfile import TemporaryDirectory
 
 import pymupdf as pdf
@@ -127,20 +128,36 @@ def sources(note, spells=None):
     return list(dict.fromkeys(citations))
 
 
+def has_spell_text(rules):
+    """True when the entry starts with its 'School | Casting time | Range | Components | Duration' line."""
+    return "|" in (rules.splitlines() or [""])[0]
+
+
 def spell_entries(note):
-    """Yield spell names, levels, rules text, and their separate source fields."""
+    """Yield spell names, levels, rules text, and their separate source fields.
+
+    A spell whose text is still missing is included, so sheets can show its name. A heading counts as
+    such a spell when it has a "Spell level:" line or sits below a spell group or level heading.
+    """
     # Template notes keep spells under "## Spells"; legacy (v0) notes used "## Spellcasting".
     source = section(note, "Spells") or section(note, "Spellcasting")
-    for heading, text in re.findall(
-        r"^#{3,5} ([^\n]+)\n(.*?)(?=^#{3,5} |\Z)",
-        source,
+    group_depth = group_level = None
+    for marks, heading, text in re.findall(
+        r"^(#{3,5}) ([^\n]+)\n(.*?)(?=^#{3,5} |\Z)",
+        source + "\n",
         re.MULTILINE | re.DOTALL,
     ):
-        if heading.casefold() in SPELL_GROUP_HEADINGS or re.fullmatch(
-            r"Level (\d+)(?: spells)?", heading, re.I
-        ):
+        if heading.casefold() in ("spell level", "cantrip name"):
+            continue  # Unused headings from the notes template.
+        depth = len(marks)
+        level_heading = re.fullmatch(r"Level (\d+)(?: spells)?", heading, re.I)
+        if heading.casefold() in SPELL_GROUP_HEADINGS or level_heading:
+            group_depth = depth
+            group_level = int(level_heading[1]) if level_heading else 0 if heading.casefold() == "cantrips" else None
             continue
-        if text.strip():
+        if group_depth is not None and depth <= group_depth:
+            group_depth = group_level = None
+        if text.strip() or group_depth is not None:
             source_lines = []
             rules_lines = []
             spell_level = None
@@ -156,7 +173,7 @@ def spell_entries(note):
                     re.I,
                 )
                 level_match = re.fullmatch(
-                    r"\s*(?:\*\*)?Spell level:\s*(Cantrip|[1-9])\s*(?:\*\*)?\s*",
+                    r"\s*(?:\*\*)?Spell level:\s*(Cantrip|[0-9])\s*(?:\*\*)?\s*",
                     line,
                     re.I,
                 )
@@ -174,13 +191,17 @@ def spell_entries(note):
             if granted:
                 # Shown at the end of the spell's appendix entry, so players see where it came from.
                 rules += "\n" + "\n".join(f"Granted by: {source}" for source in granted)
-            if not rules or "|" not in rules.splitlines()[0]:
-                continue
+            if not has_spell_text(rules):
+                if spell_level is None and group_depth is None:
+                    continue  # A heading for something other than a spell.
+                rules = rules.strip()
+                spell_level = group_level if spell_level is None else spell_level
             if spell_level is None:
                 raise ValueError(
                     f"Spell {heading!r} needs an explicit 'Spell level:' field."
                 )
-            yield heading, spell_level, check_casting_time(heading, rules), source_lines
+            yield (heading, spell_level, check_casting_time(heading, rules) if has_spell_text(rules) else rules,
+                   source_lines)
 
 
 SPELL_GROUP_HEADINGS = ("cantrips", "prepared spells", "unprepared spells", "spellbook (not prepared)")
@@ -204,6 +225,62 @@ def base_sheet_spells(data, note):
     """The spells a base page prints: Classic lists every spell with its prepared circle,
     Modern has no prepared marker and lists only cantrips and prepared spells."""
     return sheet_spell_order(spell_entries(note), data.get("prepared"), unprepared=base_for(data) == "Classic")
+
+
+def check_spells(data, note):
+    """Stop when the notes and the JSON disagree about a spell. Return warnings for the player.
+
+    Older notes without a Prepared Spells heading do not say which group a leveled spell is in, so only
+    its name is compared.
+    """
+    problems, warnings = [], []
+    entries = list(spell_entries(note))
+    levels = {name: level for name, level, _, _ in entries}
+    names = [name for name, *_ in entries]
+    problems += [f"{name} appears more than once in the notes" for name in levels if names.count(name) > 1]
+    untold = [name for name, _, text, _ in entries if not has_spell_text(text)]
+    if untold:
+        warnings.append(f"No rules text for {', '.join(untold)}. The sheet shows only the name, and the player can "
+                        "supply the description.")
+    headings = [title.strip() for title in re.findall(
+        r"^#{3,5} ([^\n]+)$", section(note, "Spells") or section(note, "Spellcasting"), re.MULTILINE)]
+    split = any(title.casefold() == "prepared spells" for title in headings)
+    group, placed = None, {}
+    for title in headings:
+        if title.casefold() in SPELL_GROUP_HEADINGS:
+            group = ("cantrips", "prepared", "unprepared", "unprepared")[SPELL_GROUP_HEADINGS.index(title.casefold())]
+        elif group == "cantrips" and re.fullmatch(r"Level (\d+)(?: spells)?", title, re.I):
+            group = None
+        elif title in levels:
+            cantrip = levels[title] == 0
+            # Older notes can list leveled spells below the cantrips without a heading of their own.
+            known = group if split or cantrip or group != "cantrips" else None
+            placed[title] = "cantrips" if cantrip else known
+            if known and cantrip != (known == "cantrips"):
+                problems.append(f"{title} has a spell level that does not fit the notes' {group} group")
+    listed = {}
+    for key in ("cantrips", "prepared", "unprepared"):
+        for name in data.get(key) or []:
+            if name in listed:
+                problems.append(f"{name} is listed more than once in the JSON")
+            listed[name] = key
+    if entries and not any(key in data for key in ("cantrips", "prepared", "unprepared")):
+        warnings.append("The JSON has no spell lists, so prepared and unprepared spells were not compared.")
+    else:
+        for name, key in listed.items():
+            if name not in levels:
+                problems.append(f"{name} is {key} in the JSON but missing from the notes")
+            elif placed[name] != key and (placed[name] or key == "cantrips"):
+                problems.append(f"{name} is {placed[name] or 'a leveled spell'} in the notes but {key} in the JSON")
+        problems += [f"{name} is in the notes but missing from the JSON" for name in levels if name not in listed]
+    for name in data.get("always_prepared") or []:
+        if name not in (data.get("prepared") or []):
+            problems.append(f"{name} is always prepared but missing from the JSON prepared list")
+    if entries and not data.get("casting"):
+        warnings.append("The JSON has no casting ability, so the sheet leaves out every spell.")
+    if problems:
+        raise ValueError(f"Correct the spells in the notes and JSON before exporting: {'; '.join(problems)}.")
+    return warnings
 
 
 CASTING_TIMES = ("Action", "Bonus Action", "Reaction", "1 minute", "10 minutes", "1 hour",
@@ -432,7 +509,7 @@ def values_from_notes(data, note):
                     values[f"spell_level_{level}_{row:02}_prepared"] = prepared is None or name in prepared
             else:
                 prefix = f"spell_{index:02}_"
-                metadata = [part.strip() for part in text.splitlines()[0].split("|")]
+                metadata = [part.strip() for part in (text.splitlines() or [""])[0].split("|")]
                 values[prefix + "name"] = name
                 values[prefix + "level"] = level
                 if len(metadata) >= 5:
@@ -539,13 +616,19 @@ def fitted_size(widget, text):
 
 
 def table_values(document, values):
-    """Keep the JSON intact. Use the Modern freeform box below attacks for keyed details."""
-    if not any(name.startswith(("attack_", "spell_")) for name in values):
+    """Fit single-line Modern tools and redirect long table details without editing the source."""
+    tools = values.get("tool_proficiencies")
+    tool_lines = tools.splitlines() if isinstance(tools, str) else []
+    if len(tool_lines) < 2 and not any(name.startswith(("attack_", "spell_")) for name in values):
         return values
     fields = {w.field_name: w for page in document for w in page.widgets(types=[pdf.PDF_WIDGET_TYPE_TEXT])}
     if "class_features" not in fields:
         return values
     result = values.copy()
+    box = fields.get("tool_proficiencies")
+    if len(tool_lines) > 1 and box and not box.field_flags & pdf.PDF_TX_FIELD_IS_MULTILINE:
+        names = (line.strip().rstrip(",") for line in tool_lines)
+        result["tool_proficiencies"] = ", ".join(name for name in names if name)
     details = []
     note_keys = {}
     timing = {"Bonus Action": "BA", "Action or Ritual": "A/R", "Reaction": "React.",
@@ -666,6 +749,12 @@ def main():
     parser.add_argument("--blank-json", type=Path, help="Write the blank fields on the exported base pages.")
     args = parser.parse_args()
     data, note = load_notes(args.notes)
+    try:
+        warnings = check_spells(data, note)
+    except ValueError as error:
+        parser.error(str(error))
+    for warning in warnings:
+        print(f"WARNING, tell the player: {warning}", file=sys.stderr)
     if args.field_template:
         if args.output or args.fields or args.supplement or args.missing_json or args.blank_json:
             parser.error("Use --field-template on its own to prepare the JSON.")

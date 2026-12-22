@@ -93,17 +93,25 @@ def notes_revision_paths(seed, notes_dir, *, drafts=None):
     if not isinstance(name, str) or not name.strip() or Path(name).name != name:
         raise ValueError("Character name must be usable as a filename.")
     stem = f"{name} Character Notes"
+    legacy = None
     if drafts is None:
-        drafts = notes_dir / "drafts"
+        legacy = notes_dir / "character_notes"
+        drafts = notes_dir / "draft" / "character_notes"
     drafts.mkdir(parents=True, exist_ok=True)
     pattern = re.compile(rf"{re.escape(stem)}_(\d+)\.md")
     versions = {int(match[1]): path for path in drafts.iterdir()
                 if (match := pattern.fullmatch(path.name)) and path.is_file()}
+    if legacy and (legacy / "drafts").is_dir():
+        for path in (legacy / "drafts").iterdir():
+            if (match := pattern.fullmatch(path.name)) and path.is_file():
+                versions.setdefault(int(match[1]), path)
     if not versions:
         versions[1] = drafts / f"{stem}_1.md"
         save_notes_draft(versions[1], initial, data if notes_companion(seed, allow_legacy=True).is_file() else None)
     latest = max(versions)
     current = notes_dir / f"{stem}.md"
+    if legacy and not current.is_file():
+        current = legacy / current.name
     baseline = current if current.is_file() else versions[latest]
     return baseline, drafts / f"{stem}_{latest + 1}.md"
 

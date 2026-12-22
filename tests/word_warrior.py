@@ -170,7 +170,10 @@ def spell_block(anchor, templates, spell, group):
         components += " • Ritual"
     rows(table, [(level, name, time, distance, duration, components)])
     write(source, "Granted By: Wizard")
-    write(detail, description)
+    write(detail, description or "Description:")
+    if not description:
+        for _ in range(3):
+            paragraph(source, "")
 
 
 def abilities(doc, data):

@@ -37,7 +37,7 @@ In a chat session, follow the [chat workflow](chat-workflow.md) for draft approv
 
 Use the version number of the exact Character Abilities DOCX snapshot rendered into the PDF. If the current DOCX differs from its latest numbered snapshot or has no numbered snapshot, save it as a new numbered revision through the [versioning workflow](file-management.md#versioning-workflow) before exporting. Use the same appendix version for every layout rendered from that revision.
 
-Save the numbered PDF in `output/character_sheets/drafts/`. Follow the [versioning workflow](file-management.md#versioning-workflow) to publish it. Replacing an existing unnumbered PDF requires approval, including when the only change is the layout.
+Save the numbered PDF in `output/draft/character_sheets/`. Follow the [versioning workflow](file-management.md#versioning-workflow) to publish it. Replacing an existing unnumbered PDF requires approval, including when the only change is the layout.
 
 
 For fancy character sheet export default to using the latest version of the template. 

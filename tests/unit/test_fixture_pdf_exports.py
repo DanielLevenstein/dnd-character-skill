@@ -43,6 +43,44 @@ class FixturePDFExports(unittest.TestCase):
         fields = v1.field_template(data, note)["fields"]
         return v1.render_pdf(data, note, {k: v for k, v in fields.items() if v is not None}, self.root), data, note
 
+    def test_modern_tools_fit_on_one_line_without_changing_notes(self):
+        data, note = v1.load_notes(v1.FIXTURES / "saint-nicolas.md")
+        data["layout"] = "Default Modern"
+        values = v1.fill_base_sheet.values_from_notes(data, note)
+        path = self.root / "modern.pdf"
+        v1.fill("Modern", values, path)
+        self.assertEqual(values["tool_proficiencies"], "Carpenter's tools\nTinker's tools")
+        with v1.pdf.open(path) as doc:
+            page = doc[0]
+            box = next(w for w in page.widgets() if w.field_name == "tool_proficiencies")
+            expected = "Carpenter's tools, Tinker's tools"
+            self.assertEqual(box.field_value, expected)
+            self.assertGreaterEqual(box.text_fontsize, 6)
+            self.assertIn(expected, page.get_textbox(box.rect))
+
+    def test_tool_only_updates_respect_line_capacity_and_font_floor(self):
+        tools = {"tool_proficiencies": "Carpenter's tools,\r\n\r\nTinker's tools"}
+        with v1.pdf.open(v1.template_path("Modern")) as doc:
+            self.assertEqual(v1.fill_base_sheet.table_values(doc, tools)["tool_proficiencies"],
+                             "Carpenter's tools, Tinker's tools")
+        with v1.pdf.open(v1.fill_base_sheet.TEMPLATES / "Character Template Christmas v1.pdf") as doc:
+            self.assertEqual(v1.fill_base_sheet.table_values(doc, tools), tools)
+        ivo, _ = v1.load_notes(v1.FIXTURES / "ivo-grimsby.md")
+        with self.assertRaisesRegex(ValueError, "tool_proficiencies cannot fit at 6 pt"):
+            v1.fill("Modern", {"tool_proficiencies": ivo["tools"]}, self.root / "too-long.pdf")
+
+    def test_appendix_fields_never_overlap(self):
+        for slug in ("wired-wizard", "barbra-bard", "paige-paladin"):
+            path, _, _ = self.render(slug)
+            with self.subTest(slug), v1.pdf.open(path) as document:
+                for page in document:
+                    boxes = [(w.field_name, w.rect) for w in page.widgets()
+                             if w.field_name.startswith(("appendix_", "Dynamic_"))]
+                    for index, (name, rect) in enumerate(boxes):
+                        for other, box in boxes[index + 1:]:
+                            shared = v1.pdf.Rect(rect) & box
+                            self.assertFalse(shared.width > 0.5 and shared.height > 0.5, f"{name} overlaps {other}")
+
     def test_saint_nicolas_christmas_population(self):
         fixture = v1.FIXTURES / "saint-nicolas.md"
         data, _ = v1.load_notes(fixture)
@@ -86,7 +124,7 @@ class FixturePDFExports(unittest.TestCase):
             pages = [page for page in document if tail in page.get_text()]
             self.assertEqual(len(pages), 1)
             page = pages[0]
-            # The name has its own bold field, over the top line of its own description field.
+            # The name has its own bold field, directly above its description field.
             names = [w for w in page.widgets() if w.field_value == start.strip()]
             self.assertEqual(len(names), 1)
             self.assertIn("/HeBo", document.xref_get_key(names[0].xref, "DA")[1])

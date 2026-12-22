@@ -17,7 +17,7 @@ def live_run(folder, case, timeout):
     # Each run gets fresh notes, JSON, and a complete copy of the working skill.
     skill = folder / '.agents/skills/create-dnd-character-sheets'
     shutil.copytree(SKILL, skill, ignore=shutil.ignore_patterns('__pycache__'))
-    notes_dir = folder / 'output/character_notes'
+    notes_dir = folder / 'output'
     if case == 'fresh':
         notes = notes_dir / 'Aster Character Notes.md'
         companion = notes_dir / '.json/Aster Character Notes.json'
@@ -46,14 +46,14 @@ def live_run(folder, case, timeout):
         'baseline': 'Reply with exactly BENCHMARK_READY. Do not use tools.',
         'json_only': (
             'This is a JSON file-edit benchmark; do not use character-creation workflows. '
-            + correction + 'Edit output/character_notes/.json/Barbra Bard Character Notes.json '
+            + correction + 'Edit output/.json/Barbra Bard Character Notes.json '
             'and run python3 .agents/skills/create-dnd-character-sheets/scripts/'
             'calculate_character_data.py on that file once. Leave Markdown untouched. '
             'Report only changed numeric values.'
         ),
         'full_skill': (
             'Read and follow .agents/skills/create-dnd-character-sheets/SKILL.md '
-            'to update the existing character in output/character_notes/. '
+            'to update the existing character in output/. '
             + correction + 'Complete the applicable update checks and summarize the changes.'
         ),
     }
@@ -128,7 +128,7 @@ def live_run(folder, case, timeout):
     after = current
     if case == 'full_skill':
         # The skill prepares a numbered draft before replacing an existing current copy.
-        draft = notes.parent / 'drafts/.json' / (notes.stem + '_1.json')
+        draft = notes.parent / 'draft/character_notes/.json' / (notes.stem + '_1.json')
         after = json.loads(draft.read_text()) if draft.is_file() else {}
 
     if case == 'fresh':

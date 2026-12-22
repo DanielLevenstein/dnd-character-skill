@@ -99,7 +99,7 @@ class PerformanceTests(unittest.TestCase):
 
         def simulate(command, *, cwd, **kwargs):
             self.assertIn("--ephemeral", command)
-            companion = cwd / "output/character_notes/.json/Barbra Bard Character Notes.json"
+            companion = cwd / "output/.json/Barbra Bard Character Notes.json"
             data = updates.calculator.calculate(updates.corrected(json.loads(companion.read_text())))
             companion.write_text(json.dumps(data))
             item = {"type": "file_change", "id": "1"}

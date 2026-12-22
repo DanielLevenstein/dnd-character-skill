@@ -43,7 +43,7 @@ from fill_base_sheet import (
     weapon_attack_rows,
     weapon_lines,
 )
-from layout_appendix import MIN_SIZE, appendix_height, render as render_appendix
+from layout_appendix import leave_room, MIN_SIZE, appendix_height, render as render_appendix
 from normalize_classic_fields import register_widgets
 from pdf_spell_names import bold_spell_lines, bold_spell_lines_rich, is_spell_name_field
 
@@ -89,16 +89,25 @@ def contains_complete_text(expected, actual):
     return False
 
 
+def entry_box(page, widget):
+    """A field's box, plus the bold spell name field that sits directly above a description."""
+    box = pdf.Rect(widget.rect)
+    if widget.field_name.startswith(("appendix_", "Dynamic_")):
+        for name in page.widgets():
+            if re.search(r"_spell_\d+$", name.field_name) and abs(name.rect.y1 - widget.rect.y0) < 0.5:
+                box.y0 = name.rect.y0
+    return box
+
+
 def shown_text(page, widget):
-    """Text shown inside a field's box in reading order, including the separate bold spell
-    name fields that Dynamic and Extended place over their description fields."""
-    return page.get_text("text", clip=widget.rect, sort=True)
+    """Text shown inside a field's box in reading order, including its spell name field."""
+    return page.get_text("text", clip=entry_box(page, widget), sort=True)
 
 
 def displays_bold_spell(page, widget, name):
     return any(
         span["text"].strip() == name and span["flags"] & pdf.TEXT_FONT_BOLD
-        for block in page.get_text("dict", clip=widget.rect)["blocks"]
+        for block in page.get_text("dict", clip=entry_box(page, widget))["blocks"]
         for line in block.get("lines", ())
         for span in line["spans"]
     )
@@ -374,7 +383,7 @@ def render_fancy(data, note, base, destination):
     columns = []  # (levels, text)
     current, levels = [], []
     for name, level, text, _ in spells:
-        block = f"{name}\n{text}"
+        block = leave_room(f"{name}\n{text}", [name])
         if current and appendix_height("\n\n".join([*current, block]), 10, 240) > 530:
             columns.append((levels, "\n\n".join(current)))
             current, levels = [], []

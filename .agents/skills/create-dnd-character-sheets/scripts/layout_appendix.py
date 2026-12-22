@@ -136,6 +136,18 @@ def spell_page_title(title, level, continued=False):
     return f"{base} (continued)" if continued else base
 
 
+BLANK_LINES = 3
+
+
+def leave_room(entry, spell_names):
+    """Add empty lines below a spell name that has no description, for the player to fill in."""
+    name, *rest = entry.split("\n")
+    rest = [line for line in rest if line.strip()]
+    if name not in spell_names or any(not line.casefold().startswith("granted by:") for line in rest):
+        return entry
+    return "\n".join([name, *[""] * BLANK_LINES, *rest])
+
+
 def pagination_blocks(section, width, room):
     text = section["text"]
     spell_names = section.get("spell_names")
@@ -147,7 +159,8 @@ def pagination_blocks(section, width, room):
         if {match[0] for match in matches} != set(spell_names) or matches[0].start() != 0:
             raise ValueError("List each spell name on its own line at the start of its entry.")
         boundaries = [match.start() for match in matches] + [len(text)]
-        return [text[start:end].strip("\n") for start, end in zip(boundaries, boundaries[1:])]
+        return [leave_room(text[start:end].strip("\n"), spell_names)
+                for start, end in zip(boundaries, boundaries[1:])]
 
     blocks = []
     for paragraph in text.split("\n\n"):

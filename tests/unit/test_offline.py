@@ -1,14 +1,39 @@
 import json
 from pathlib import Path
+from tempfile import TemporaryDirectory
 from types import SimpleNamespace
 import unittest
 from unittest.mock import patch
 
 import fixture_population as exports
 import skill_probe
+from revise_character_notes import notes_revision_paths
 
 
 class OfflineTests(unittest.TestCase):
+    def test_shared_draft_folder_and_christmas_history(self):
+        seed = exports.FIXTURES / "barbra-bard.md"
+        with TemporaryDirectory() as tmp:
+            output = Path(tmp) / "output"
+            drafts = output / "draft/character_notes"
+            first, second = notes_revision_paths(seed, output)
+            self.assertEqual(first, drafts / "Barbra Bard Character Notes_1.md")
+            self.assertTrue((drafts / ".json/Barbra Bard Character Notes_1.json").is_file())
+            self.assertEqual(second, drafts / "Barbra Bard Character Notes_2.md")
+
+            legacy = output / "character_notes"
+            (legacy / "drafts").mkdir(parents=True)
+            old = legacy / "drafts/Barbra Bard Character Notes_7.md"
+            old.write_text("previous draft")
+            current = legacy / "Barbra Bard Character Notes.md"
+            current.write_text("player edits")
+            eighth = drafts / "Barbra Bard Character Notes_8.md"
+            self.assertEqual(notes_revision_paths(seed, output), (current, eighth))
+            latest = output / current.name
+            latest.write_text("new edits")
+            self.assertEqual(notes_revision_paths(seed, output), (latest, eighth))
+            self.assertEqual(old.read_text(), "previous draft")
+
     def test_missing_summary_cannot_silently_pass_or_call_model(self):
         with patch.object(exports, "summary_sources", return_value={"backstory": "Story"}), \
                 patch.object(exports, "run_ollama") as model:
