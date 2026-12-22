@@ -1,5 +1,11 @@
 # v0.3.1 (unreleased)
-
+- 2026-12-22 — `patch/v0.3.1` — Added safeguards to AGENTS.md file to prevent changes to human written requirements. 
+- 2026-12-22 — `patch/v0.3.1` — Added separate requirement folder for human readable requirements. 
+- 2026-12-22 — `patch/v0.3.1` — Added ROADMAP for v0.3.1 Christmas patch
+- 2026-12-22 — `patch/v0.3.1` — Moved the extracted requirements document to `specs/archive` folder
+- 2026-12-22 — `patch/v0.3.1` — Template generation instructions have been condensed.
+- 2026-12-22 — `patch/v0.3.1` — All instances in the skill where the words (NOT PREPARED) or (CONTINUED) were used in section headings have been removed.
+- 2026-12-22 — `patch/v0.3.1` — Added a bug report for Spell Formatting Issues
 - 2026-12-21 — `patch/v0.3.1` — Preserve spell names when descriptions are unavailable. Warn about missing text, stop exports on conflicting spell lists and prevent spell names from overlapping editable descriptions.
 - 2026-12-21 — `patch/v0.3.1` — Fit multiple tool names in the single-line Modern field without changing the notes or the 6 pt minimum.
 - 2026-12-21 — `patch/v0.3.1` — Save current character files directly in `output/` and numbered notes and sheets under `output/draft/`. Continue numbering from existing Christmas projects.

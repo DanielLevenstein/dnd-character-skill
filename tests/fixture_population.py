@@ -544,7 +544,7 @@ def appendix_spec(data, note):
     for level in sorted(levels, key=lambda group: (isinstance(group, tuple), group if isinstance(group, int) else group[1])):
         entries = levels[level]
         if isinstance(level, tuple):
-            item = {"heading": f"Level {level[1]} Spells (Not Prepared)",
+            item = {"heading": f"Level {level[1]} Spells",
                     "text": "\n\n".join(f"{name}\n{text}" for name, text in entries),
                     "spell_names": [name for name, _ in entries]}
             spells.append(item)

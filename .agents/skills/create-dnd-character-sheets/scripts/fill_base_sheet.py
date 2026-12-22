@@ -204,7 +204,7 @@ def spell_entries(note):
                    source_lines)
 
 
-SPELL_GROUP_HEADINGS = ("cantrips", "prepared spells", "unprepared spells", "spellbook (not prepared)")
+SPELL_GROUP_HEADINGS = ("cantrips", "prepared spells", "unprepared spells", "ritual spells")
 
 
 def sheet_spell_order(spells, prepared=None, *, unprepared=True):

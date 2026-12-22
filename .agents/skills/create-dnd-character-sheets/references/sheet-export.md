@@ -2,27 +2,69 @@
 
 Run script commands from the skill directory.
 
-## First draft
+## Reload Templates
 
-At the end of Stage 4, ask which format the player wants using the [template selection](#template-selection) table, unless they already chose one. Use Default Modern if they have no preference. Record the answer in the **Character Sheet Format** section of the running notes and set the JSON `layout` (record each format separately when there are several).
+Review the latest templates for `Dynamic`, `Extended`, `Character Notes`, and `Fancy` templates
+Review the `Character Notes Template.json` and `Character Notes Template.md` files along with the `Appendix Template Extended.pdf` file
 
-Then render the first draft from the running notes: generate and fill the [PDF field JSON](pdf-field-draft.md) and save the draft as `$CHARACTER_NAME Character Sheet - $LAYOUT_1.pdf` in the drafts directory. Fill only what the player has confirmed, the rules derive, or the new-character defaults above set. Show the draft to the player before reviewing its empty fields in Stage 5. For Extended, Fancy, Dynamic, or Custom Word, expand the notes with the complete spell and ability text and prepare **Character Abilities** before rendering. By default it uses the headings and spell tables in `Appendix Template Extended v2.docx` and includes the applicable species, background, class and subclass features, feats, magic items, spell details and sources, and any confirmed full backstory.
+Identify what template files correspond to the character sheet you are building. 
 
-If the template reveals an overlooked decision, leave the affected field blank and offer help afterward. Update the running notes first when the player confirms additional character information.
+## Select Template Export
 
-Record the chosen format in the JSON companion, not in the notes: the layout (Default, Extended, Fancy, Dynamic, or Custom) and base design (Classic, Modern, or custom) go in `layout`, the output type (PDF or Word) and any custom template name or reference go on a **Recorded** line in the Questions and Answers log. Set the JSON `layout` to one of the exact names listed under [Generated files](#generated-files), with the layout first and the base second (`Fancy Classic`). The scripts also accept the base-first order used by the blank downloads (`Classic Fancy`) and store it as `Fancy Classic`; they reject any other value. If the choice is still open, use `Default Modern` for the first draft and log the open question. Update and save the notes and JSON before rendering once the format is resolved, including when it was supplied at the start or resolved by a default. If the player requests multiple formats, record each one separately.
+Ask the user what template they would like to select using the [template selection](#template-selection) table
+Use Default Modern if they have no preference. 
+Record the answer in the **Character Sheet Format** section of the running notes.
+Set the JSON `layout` (record each format separately when there are several).
 
-For a later export, use the saved format associated with the sheet being regenerated, or the single recorded format for an unqualified export. Apply any explicit format override for the current request and record the resulting choice in the new notes revision.
+Record the chosen format in the JSON companion, not in the notes: 
+the layout (Default, Extended, Fancy, Dynamic, or Custom) and base design (Classic, Modern, or custom) go in `layout`, 
+the output type (PDF or Word) and any custom template name or reference go on a **Recorded** line in the Questions and Answers log. 
+Set the JSON `layout` to one of the exact names listed under [Generated files](#generated-files), with the layout first and the base second (`Fancy Classic`). 
+The scripts also accept the base-first order used by the blank downloads (`Classic Fancy`) and store it as `Fancy Classic`; they reject any other value. 
+If the choice is still open, use `Default Modern` for the first draft and log the open question. 
 
-When the player changes layout, update the JSON `layout` in the new revision before rendering. Seed a fresh field JSON for the new layout and name the PDF after the new layout. Never reuse the previous layout's field JSON, appendix spec, or draft PDF, even though the character keeps the same name. For older notes, recover the existing sheet’s layout when possible.
+Update and save the notes and JSON before rendering once the format is resolved, including when it was supplied at the start or resolved by a default. 
+If the player requests multiple formats, record each one separately.
 
-Keep confirmed prose in the Markdown, including spell text and full backstory. Save each numbered JSON companion in the drafts folder's `.json` subfolder. Keep layout and rules edition separate.
+When the player changes layout, update the JSON `layout` in the new revision before rendering.
+Seed a fresh field JSON for the new layout and name the PDF after the new layout. 
+Never reuse the previous layout's field JSON, appendix spec, or draft PDF, even though the character keeps the same name. 
+For older notes, recover the existing sheet’s layout when possible.
 
-Before rendering a final export, reopen the notes (and Character Abilities, when the format needs it) and verify that the required entries are present, the shared facts agree, and derived values follow the confirmed choices and rules. Keep unresolved decisions and their dependent values blank in the initial PDF draft. Resolve them before calling the build final. Leave skipped optional details blank or omit their sections as appropriate. An explicitly requested draft export may show pending fields clearly.
+## Sync JSON and MD files
+
+Reload information from the character notes md file for the character you are building. 
+
+Identify sections you are trying to fill which aren't in your character notes file.
+Create a new draft version of the character notes file add any sections to it which aren't present in the original draft.
+
+Keep confirmed prose in the Markdown, including a spell text and full backstory. 
+Save each numbered JSON companion in the drafts folder's `.json` subfolder. Keep layout and rules edition separate.
+
+Review md file preview for file readability. 
+
+## Populate Template
+
+Populate your template from the md file applying summarization to fields which don't fit right. 
+generate and fill the [PDF field JSON](pdf-field-draft.md) and save the draft as `$CHARACTER_NAME Character Sheet - $LAYOUT_1.pdf` in the drafts directory. 
+Fill only what the player has confirmed, the rules derive, or the new-character defaults above set. 
+
+If the template reveals an overlooked decision, leave the affected field blank and offer help afterward. 
+Update the running notes first when the player confirms additional character information.
+Preview the generated template and inspect how page breaks and section summarization. 
+
+Show the draft to the player before reviewing its empty fields.
+For Extended, Fancy, Dynamic, or Custom Word, expand the notes with the complete spell and ability text and prepare **Character Abilities** before rendering. 
+
+For a later export, use the saved format associated with the sheet being regenerated, or the single recorded format for an unqualified export. 
+Apply any explicit format override for the current request and record the resulting choice in the new notes' revision.
 
 ## Detailed spells
 
-Before export, reconcile any disagreements between the spell lists in the notes and JSON. Check names, levels and preparation against the player's choices. Report warnings from `fill_base_sheet.py` to the player. When rules text is unavailable, keep the confirmed name and level on the appropriate sheet and leave three blank lines for the description in the appendix. Ask for the missing source and keep the draft marked incomplete. Never invent the description.
+Before export, reconcile any disagreements between the spell lists in the notes and JSON. 
+Check names, levels, and preparation against the player's choices. Report warnings from `fill_base_sheet.py` to the player. 
+When rules text is unavailable, keep the confirmed name and level on the appropriate sheet and leave three blank lines for the description in the appendix. 
+Ask for the missing source and keep the draft marked incomplete. Never invent the description.
 
 Bold spell names on the base sheet and in detailed spell entries. Keep the descriptions in regular weight and preserve editable PDF fields. Keep each spell with its full description on one page. For Extended and Dynamic PDF layout specs, put each spell name on its own line and supply those names in the section’s `spell_names` list so the renderer can move a whole entry to the next page.
 
@@ -53,7 +95,7 @@ Use a distinct filename if a saved copy with the same name already exists.
 
 ## Template selection
 
-At the end of Stage 4, before the [first draft](#first-draft), show the five layout choices below when the player has yet to choose an export. Ask about a variant only when it affects delivery and the request has no default variant. For a request that says only “Custom,” ask whether the player wants Word or PDF.
+Show the five layout choices below when the player has yet to choose an export. Ask about a variant only when it affects delivery and the request has no default variant. For a request that says only “Custom,” ask whether the player wants Word or PDF.
 
 Skip the table and template confirmation when the request or the saved JSON `layout` already identifies the requested layout and variant.
 

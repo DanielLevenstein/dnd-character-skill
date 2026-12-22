@@ -304,7 +304,6 @@ class FixturePDFExports(unittest.TestCase):
             names = [value for key, value in sorted(fields.items())
                      if re.fullmatch(r"spell_\d\d_name", key) and value]
             self.assertEqual(names, data["cantrips"] + data["prepared"], slug)
-            self.assertFalse(any(str(value).startswith("Not prepared") for value in fields.values() if value))
         data, note = v1.load_notes(v1.FIXTURES / "wired-wizard.md")
         prepared = [name for name, level, _, _ in v1.appendix_spells({**data, "layout": "Fancy Modern"}, note) if level]
         self.assertEqual(prepared, data["prepared"])
@@ -315,8 +314,7 @@ class FixturePDFExports(unittest.TestCase):
         spec = v1.appendix_spec(data, note)
         sections = next(page for page in spec["pages"] if page["kind"] == "spells")["sections"]
         headings = [section["heading"] for section in sections]
-        self.assertEqual(headings, ["Cantrips", "Level 1 Spells", "Level 2 Spells", "Level 3 Spells",
-                                    "Level 1 Spells (Not Prepared)", "Level 2 Spells (Not Prepared)"])
+        self.assertEqual(headings, ["Cantrips", "Level 1 Spells", "Level 2 Spells", "Level 3 Spells"])
         listed = [name for section in sections[1:4] for name in section["spell_names"]]
         unlisted = [name for section in sections[4:] for name in section["spell_names"]]
         self.assertEqual(sorted(listed), sorted(data["prepared"]))

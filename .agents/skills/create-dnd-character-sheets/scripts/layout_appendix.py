@@ -133,7 +133,7 @@ def spell_page_title(title, level, continued=False):
     base = re.sub(r"\s*\(continued\)\s*$", "", title or "Detailed Spells", flags=re.IGNORECASE)
     if level is not None:
         base = f"{base} - {'Cantrips' if level == 0 else f'Level {level}'}"
-    return f"{base} (continued)" if continued else base
+    return f"{base}" if continued else base
 
 
 BLANK_LINES = 3
@@ -659,7 +659,7 @@ class Writer:
                 heading = section.get("heading", "")
                 level = spell_level(heading) if level_pages else None
                 continued_title = (spell_page_title(spec_page.get("title"), level, continued=True) if level is not None
-                                   else f'{spec_page.get("title", "")} (continued)')
+                                   else f'{spec_page.get("title", "")}')
                 if level is not None:
                     if not flow:
                         # v1: every spell level starts on its own page under the full header.
@@ -688,7 +688,7 @@ class Writer:
                     used += extra + appendix_height("\n\n".join(chunk), 9.5, width)
                     if section.get("slots") or section.get("_level_start"):
                         section = {**section, "slots": None, "_level_start": False}
-                    heading = f"{section.get('heading')} (continued)" if section.get("heading") else ""
+                    heading = f"{section.get('heading')}" if section.get("heading") else ""
                     if blocks:
                         pages.append(current)
                         current = {**spec_page, "title": continued_title, "sections": []}

@@ -255,7 +255,7 @@ Abjuration | Action | 120 feet | V, S | Instantaneous
 Choose one creature, object, or magical effect within range. Any ongoing spell of level 3 or lower on the target ends. For each ongoing spell of level 4 or higher on the target, make an ability check using your spellcasting ability (DC 10 plus that spell’s level). On a successful check, the spell ends.
 Using a Higher-Level Spell Slot. You automatically end a spell on the target if the spell’s level is equal to or less than the level of the spell slot you use.
 
-### Spellbook (not prepared)
+### Spellbook 
 
 Prepared spells (9, the Wizard 5 limit from `dnd_api.py class-level wizard 5`), chosen by the player: Magic Missile, Thunderwave, Detect Magic, Misty Step, Shatter, Scorching Ray, Fireball, Lightning Bolt and Dispel Magic. Shield comes from Magic Initiate, is always prepared without counting against the limit, and can be cast without a slot once per Long Rest. The spells below are in the spellbook but not prepared; Alarm and Comprehend Languages can still be cast as rituals through Ritual Adept.
 
