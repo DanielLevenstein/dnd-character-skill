@@ -95,14 +95,19 @@ def notes_revision_paths(seed, notes_dir, *, drafts=None):
     stem = f"{name} Character Notes"
     legacy = None
     if drafts is None:
-        legacy = notes_dir / "character_notes"
-        drafts = notes_dir / "draft" / "character_notes"
+        # Accept both the Christmas notes directory and the patch's output root.
+        if notes_dir.name == "output":
+            notes_dir = notes_dir / "character_notes"
+        if notes_dir.name == "character_notes":
+            legacy = notes_dir.parent
+        drafts = notes_dir / "drafts"
     drafts.mkdir(parents=True, exist_ok=True)
     pattern = re.compile(rf"{re.escape(stem)}_(\d+)\.md")
     versions = {int(match[1]): path for path in drafts.iterdir()
                 if (match := pattern.fullmatch(path.name)) and path.is_file()}
-    if legacy and (legacy / "drafts").is_dir():
-        for path in (legacy / "drafts").iterdir():
+    shared = legacy / "draft" / "character_notes" if legacy else None
+    if shared and shared.is_dir():
+        for path in shared.iterdir():
             if (match := pattern.fullmatch(path.name)) and path.is_file():
                 versions.setdefault(int(match[1]), path)
     if not versions:

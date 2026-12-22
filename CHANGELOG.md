@@ -8,7 +8,7 @@
 - 2026-12-22 — `patch/v0.3.1` — Added a bug report for Spell Formatting Issues
 - 2026-12-21 — `patch/v0.3.1` — Preserve spell names when descriptions are unavailable. Warn about missing text, stop exports on conflicting spell lists and prevent spell names from overlapping editable descriptions.
 - 2026-12-21 — `patch/v0.3.1` — Fit multiple tool names in the single-line Modern field without changing the notes or the 6 pt minimum.
-- 2026-12-21 — `patch/v0.3.1` — Save current character files directly in `output/` and numbered notes and sheets under `output/draft/`. Continue numbering from existing Christmas projects.
+- 2026-12-22 — `patch/v0.3.1` — Restore the Christmas `output/character_notes/` and `output/character_sheets/` folders and their `drafts/` subfolders. Preserve numbering from the interim shared draft layout.
 
 # develop
 

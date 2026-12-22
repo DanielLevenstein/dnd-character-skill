@@ -57,7 +57,7 @@ Use the file management and [versioning workflow](references/file-management.md#
 During fresh creation before the first export, update the running notes and companion in place. Check the fields affected by each answer. Starting with the first export, follow the [versioning workflow](references/file-management.md#versioning-workflow) for generated revisions.
 
 1. Before editing, reload the character’s inputs, current unnumbered outputs, and newest matching numbered drafts. Use the current copy as the editing baseline so direct player edits carry forward. Treat input files as read-only.
-2. For each generated revision, save a verified numbered snapshot in `output/draft/character_sheets/` for sheets or `output/draft/character_notes/` for notes and abilities and keep earlier snapshots. Ask the user to approve the specific draft before replacing an existing unnumbered current copy. Publish first-time outputs directly unless the user asks for drafts only.
+2. For each generated revision, save a verified numbered snapshot in the matching `drafts/` directory under `output/character_sheets/` or `output/character_notes/` and keep earlier snapshots. Ask the user to approve the specific draft before replacing an existing unnumbered current copy. Publish first-time outputs directly unless the user asks for drafts only.
 3. After each change, reopen the saved files and check every current file for that character against the confirmed changes and the other current files. Reopen PDFs and verify their visible values.
 
 # Follow-up question templates
@@ -111,7 +111,7 @@ The [Building Well Rounded Characters](references/building-well-rounded-characte
 
 ## Running character notes
 
-From the moment the character has a name, keep one running Markdown file, `$CHARACTER_NAME Character Notes.md`, in `output/` under the project root (in chat, the session’s writable output root). Update it in place after each answer. It is the source of truth for character selections during creation.
+From the moment the character has a name, keep one running Markdown file, `$CHARACTER_NAME Character Notes.md`, in `output/character_notes/` under the project root (in chat, the session’s writable output root). Update it in place after each answer. It is the source of truth for character selections during creation.
 
 - Copy the blank [character notes template](assets/templates/Character%20Notes%20Template.md) and fill it by the [character notes rules](references/character-notes.md). The notes follow the field order of the Word Extended template: Traits & Other Fields, the Character Summary (class, race, background, Hit Die and the ability score arithmetic), Attacks & Equipment, then the Character Abilities sections (Racial Features, Background Features, Class Features, Spells, Feats & Magic Items), Full Backstory, Sources and Questions and Answers. Every base-sheet field (scores, combat values, proficiencies, weapons, equipment, sheet details) is owned by the JSON companion, whose keys the rules also fix. Where the notes repeat a JSON value (Traits & Other Fields, the Character Summary, Attacks & Equipment), the JSON is the source of truth: a disagreement means the notes are stale, never that the JSON should be changed to match them. Start a character by copying the blank notes template and the blank [JSON companion](assets/templates/Character%20Notes%20Template.json) into the notes folder (the JSON goes in its `.json` subfolder). Never add, rename or drop a section or JSON key. Record the confirmed inputs for calculations and mark open choices `Pending` (null in the JSON).
 - After recording each answer and before asking the next question, run the [JSON calculation step](references/character-data.md#calculate-after-each-answer). Run it once after recording a batch of answers or delegated decisions. Read the resulting totals from the companion for the next question or export.
@@ -123,7 +123,7 @@ From the moment the character has a name, keep one running Markdown file, `$CHAR
 
 Before generating any sheet, draft or final, bring the whole notes file up to date. The notes are never checked by code, because they may be written by a model or come from another source; for notes the skill writes, follow the template, and for notes from elsewhere, read what they hold and take every sheet value from the JSON.
 
-Start numbered snapshots in `output/draft/` with the first exported sheet, following the versioning workflow.
+Start numbered snapshots in `drafts/` with the first exported sheet, following the versioning workflow.
 
 ## Export a sheet
 
