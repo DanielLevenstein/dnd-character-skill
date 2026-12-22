@@ -7,7 +7,7 @@
 
 - [x] Move the extracted requirements document to `specs/archive/`.
 - [x] Condense template generation instructions.
-- [ ] Remove `(NOT PREPARED)` and `(CONTINUED)` from section headings in PDF and word exports.
+- [ ] Remove `(NOT PREPARED)` and `(CONTINUED)` from section headings in PDF and word exports. (Partial Implementation)
 - [x] Verify that removing section heading suffixes does not remove content or alter spell classification.
 
 ## Fixture Test Update
@@ -25,7 +25,7 @@
 
 ## Character Sheet Rendering
 
-- [ ] **Release blocker:** Resolve text cutoff in extended character sheets.
+- [x] **Release blocker:** Resolve text cutoff in extended character sheets.
 - [x] Fit multiple tool names within the single-line Modern character sheet field without modifying character notes or reducing the minimum font size below 6 pt.
 - [x] Convert internal model notes into player-facing text before rendering the Table Notes section.
 

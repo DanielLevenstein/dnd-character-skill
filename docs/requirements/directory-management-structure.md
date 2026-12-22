@@ -1,4 +1,21 @@
-# File versioning requirements
+# File Directory Management 
+## Structure Model Artifacts
+```
+dist/
+    └── templates/
+input/
+└── uploads/
+output/
+├── test/
+│   ├── character_notes/
+│   └── character_sheets/
+├── character_notes/
+│   ├── .json/
+│   └── drafts/
+├── character_sheets/
+    └── drafts/
+        └── .fields/  
+```
 See [Working requirements, R15–R19](working_requirements.md#3-architectural-and-behavioral-constraints)
 
 ## File Upload
