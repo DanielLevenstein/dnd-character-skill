@@ -7,8 +7,8 @@ from zipfile import ZipFile
 from font_limits import MIN_SIZE
 
 TEMPLATES = Path(__file__).resolve().parents[1] / "assets/templates"
-NOTES = TEMPLATES / "Character Notes Template v3.docx"
-ABILITIES = TEMPLATES / "Appendix Template Extended v2.docx"
+NOTES = TEMPLATES / "Character Notes Template v4.docx"
+ABILITIES = TEMPLATES / "Appendix Template Extended v3.docx"
 W = "{http://schemas.openxmlformats.org/wordprocessingml/2006/main}"
 
 
@@ -56,7 +56,8 @@ def word_profile(path, notes):
         row = table.find(W + "tr")
         if row is None:
             raise ValueError(f"{path.name}: empty table")
-        role = "spell table" if not notes or len(row.findall(W + "tc")) == 6 else "summary or equipment table"
+        spells = "".join(t.text or "" for t in row.iter(W + "t")).startswith("Spell Level")
+        role = "spell table" if spells or not notes else "summary or equipment table"
         tables.update((p, role) for p in table.iter(W + "p"))
     for index, p in enumerate(body.iter(W + "p"), 1):
         props = p.find(W + "pPr")

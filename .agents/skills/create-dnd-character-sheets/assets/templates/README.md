@@ -7,6 +7,9 @@ All template files in this folder and what each one is for. The repository relea
 | Classic Default Sheet      | `dnd-5e-2014-character-sheet-fillable.pdf` | Base sheet for every Classic layout                                     | `Classic-Default-Sheet.pdf`                             |
 | Modern Default Sheet       | `dnd-5e-2024-character-sheet-fillable.pdf` | Base sheet for every Modern layout                                      | `Modern-Default-Sheet.pdf`                              |
 | Christmas Sheet | `Character Template Christmas v1.pdf` | Standalone three-page holiday sheet | `Holiday-Christmas-Sheet.pdf` |
+| Midnight Chimes Sheet | `Character Template New Year Midnight-Chimes.pdf` | Standalone three-page holiday sheet | `Holiday-New-Year-Midnight-Chimes.pdf` |
+| New Year Festivals Sheet | `Character Template New Year New-Year-Festivals.pdf` | Standalone three-page holiday sheet | `Holiday-New-Year-Festivals.pdf` |
+| New Year New Life Sheet | `Character Template New Year New-Year-New-Life.pdf` | Standalone three-page holiday sheet | `Holiday-New-Year-New-Life.pdf` |
 | Fancy appendix v4          | `Character Template Fancy.v4.pdf`          | Fancy exports                                                           | `Classic-Fancy-Sheet.pdf`, `Modern-Fancy-Sheet.pdf`     |
 | Fancy appendix v2          | `Character Template Fancy.v2.pdf`          | Old version, on request only                                            | None                                                    |
 | Dynamic appendix v2        | `Appendix Template Dynamic v2.pdf`         | Dynamic exports (flowing spell levels)                                  | None                                                    |
@@ -14,8 +17,12 @@ All template files in this folder and what each one is for. The repository relea
 | Dynamic appendix v0        | `Appendix Template Dynamic v0.pdf`         | Original Distributable layout, on request only                          | None                                                    |
 | Extended appendix (PDF)    | `Appendix Template Extended.pdf`           | Visual reference for Extended PDF appendices                            | None                                                    |
 | Extended appendix (Word) v1 | `Appendix Template Extended v1.docx` | Previous layout, on request only | None |
-| Extended appendix (Word) v2 | `Appendix Template Extended v2.docx` | Character Abilities with spell tables | `Extended-Character-Abilities.docx` |
-| Character Notes (Word) v3 | `Character Notes Template v3.docx` | Editable notes with equipment and spell tables | `Extended-Character-Notes.docx` |
+| Extended appendix (Word) v3 | `Appendix Template Extended v3.docx` | Character Abilities with spell tables. The skill fills this file | None |
+| Extended appendix (Word) v2 | `Appendix Template Extended v2.docx` | Previous layout, on request only | None |
+| Character Abilities download | `Extended-Character-Abilities.docx` | Blank file for the player. The skill does not fill it | `Extended-Character-Abilities.docx` |
+| Character Notes (Word) v4 | `Character Notes Template v4.docx` | Editable notes with equipment and spell tables. The skill fills this file | None |
+| Character Notes (Word) v3 | `Character Notes Template v3.docx` | Previous layout, on request only | None |
+| Character Notes download | `Extended-Character-Notes.docx` | Blank file for the player. The skill does not fill it | `Extended-Character-Notes.docx` |
 | Character Notes (Word) v2 | `Character Notes Template v2.docx` | Previous layout, on request only | None |
 | Character Notes (Word) v1 | `Character Notes Template v1.docx` | Earlier blank layout, on request only | None |
 | Character Notes (Word) v0  | `Character Notes Template v0.docx`         | Original character notes template, on request only                      | None                                                    |
@@ -32,11 +39,14 @@ The model uses the latest version of each template unless the player asks for an
 | Default Classic                  | `dnd-5e-2014-character-sheet-fillable.pdf` | None                                                                                  |
 | Default Modern                   | `dnd-5e-2024-character-sheet-fillable.pdf` | None                                                                                  |
 | Default Christmas | `Character Template Christmas v1.pdf` | None |
+| Midnight Chimes | `Character Template New Year Midnight-Chimes.pdf` | None |
+| New Year Festivals | `Character Template New Year New-Year-Festivals.pdf` | None |
+| New Year New Life | `Character Template New Year New-Year-New-Life.pdf` | None |
 | Fancy Classic / Fancy Modern     | 2014 / 2024 fillable                       | `Character Template Fancy` (latest)                                                   |
 | Dynamic Classic / Dynamic Modern | 2014 / 2024 fillable                       | `Appendix Template Dynamic` (latest)                                                  |
-| Extended PDF                     | 2014 / 2024 fillable                       | `Appendix Template Extended v2.docx` with `Appendix Template Extended.pdf` for formatting |
-| Extended Word                    | None                                       | `Character Notes Template` .docx (latest) and `Appendix Template Extended v2.docx` |
-| Custom Word                      | `Character Notes Template` .docx (latest)  | Player template or `Appendix Template Extended v2.docx`.                                                          |
+| Extended PDF                     | 2014 / 2024 fillable                       | `Appendix Template Extended v3.docx` with `Appendix Template Extended.pdf` for formatting |
+| Extended Word                    | None                                       | `Character Notes Template` .docx (latest) and `Appendix Template Extended v3.docx` |
+| Custom Word                      | `Character Notes Template` .docx (latest)  | Player template or `Appendix Template Extended v3.docx`.                                                          |
 | Custom PDF                       | Player-supplied PDF                        | None                                                                                  |
 | Every layout (running notes)     | None                                       | `Character Notes Template.md` and `Character Notes Template.json`               |
 
@@ -54,23 +64,26 @@ The version constants at the top of [generate_blank_sheets.py](../../scripts/gen
 The `--template` option overrides Fancy for one run. These settings apply only to blank downloads.
 
 Dynamic v1 reserves a full page for each included spell level so players have room to write.
-The Word downloads use Character Notes v3 and Extended appendix v2.
+The Word downloads are separate blank files. The skill fills Character Notes v4 and Extended appendix v3.
 
 | Blank download                  | Start with                                 | Append after the base              |
 |---------------------------------|--------------------------------------------|------------------------------------|
 | `Classic-Default-Sheet.pdf`     | `dnd-5e-2014-character-sheet-fillable.pdf` | None                               |
 | `Modern-Default-Sheet.pdf`      | `dnd-5e-2024-character-sheet-fillable.pdf` | None                               |
 | `Holiday-Christmas-Sheet.pdf` | `Character Template Christmas v1.pdf` | None |
+| `Holiday-New-Year-Midnight-Chimes.pdf` | `Character Template New Year Midnight-Chimes.pdf` | None |
+| `Holiday-New-Year-Festivals.pdf` | `Character Template New Year New-Year-Festivals.pdf` | None |
+| `Holiday-New-Year-New-Life.pdf` | `Character Template New Year New-Year-New-Life.pdf` | None |
 | `Classic-Fancy-Sheet.pdf`       | `dnd-5e-2014-character-sheet-fillable.pdf` | `Character Template Fancy.v4.pdf`  |
 | `Modern-Fancy-Sheet.pdf`        | `dnd-5e-2024-character-sheet-fillable.pdf` | `Character Template Fancy.v4.pdf`  |
 | `Classic-Dynamic-Sheet.pdf`     | `dnd-5e-2014-character-sheet-fillable.pdf` | `Appendix Template Dynamic v1.pdf` |
 | `Modern-Dynamic-Sheet.pdf`      | `dnd-5e-2024-character-sheet-fillable.pdf` | `Appendix Template Dynamic v1.pdf` |
-| `Extended-Character-Notes.docx` | `Character Notes Template v3.docx`         | None                               |
-| `Extended-Character-Abilities.docx` | `Appendix Template Extended v2.docx` | None |
+| `Extended-Character-Notes.docx` | `Extended-Character-Notes.docx`    | None                               |
+| `Extended-Character-Abilities.docx` | `Extended-Character-Abilities.docx` | None |
 
 ### Assemble a blank sheet without the script
 
-1. Copy the source in the middle column to your output folder using the download filename. For Default PDFs, Christmas and both Word documents, that copy is the finished file.
+1. Copy the source in the middle column to your output folder using the download filename. For Default PDFs, holiday sheets and both Word documents, that copy is the finished file.
 2. For Fancy and Dynamic, open the copied base in a PDF editor that preserves interactive form fields when inserting pages. Append every page of the listed appendix in order. Keep the background, abilities, spell and Full Backstory pages even when empty.
 3. For Dynamic, set each appendix field whose name ends in `_Base` to `Classic base layout` or `Modern base layout` to match the selected base. Center the subtitle and leave its field editable.
 4. Continue the appendix’s printed footer numbers from the last base page. Preserve the template’s artwork, labels and field defaults, and leave character entries blank.
@@ -106,17 +119,17 @@ Show the character’s current damage dice, attack bonus or save DC where used, 
 
 ## Earlier Character Notes templates
 
-Use v0, v1 or v2 only when requested.
+Use v0, v1, v2 or v3 only when requested.
 
-## `Character Notes Template v3.docx`
+## `Character Notes Template v4.docx`
 
-Use this editable Word layout when the player wants character notes in place of a base PDF.
+Use this editable Word layout when the player wants character notes in place of a base PDF. Fill every column: Range in the weapons table (reach for melee weapons, such as `5 ft.`), and Granted By in the spell tables with the class or feature that grants the spell. List cantrips, prepared spells and unprepared spells in their own tables, and omit empty ones. When the file has a Spell Level heading, replace it with the level, such as Level 1, and repeat the heading and its table for each prepared spell level.
 
-## `Appendix Template Extended v2.docx`
+## `Appendix Template Extended v3.docx`
 
-For new Character Abilities documents, fill a copy of v2. Follow the [Word template guidance](../../references/file-management.md#word-templates) to replace the example text while keeping its formatting. Repeat the spell name heading, six-column table and Granted By line for each spell. Keep the column labels and fill the data row with level, spell name, casting time, distance, duration and notes (components and ritual availability). Replace the source placeholder with the granting class or feature. Include the full spell description below the table.
+For new Character Abilities documents, fill a copy of v3. Follow the [Word template guidance](../../references/file-management.md#word-templates) to replace the example text while keeping its formatting. Repeat the spell name heading, six-column table and Granted By line for each spell. Keep the column labels and fill the data row with level, spell name, casting time, distance, duration and notes (components and ritual availability). Replace the source placeholder with the granting class or feature. Include the full spell description below the table.
 
-Use the cantrip block for cantrips. Repeat the level heading for each prepared spell level, then reuse the leveled block under Unprepared Spells when needed. Omit empty groups and unused examples. Keep each spell heading with its table.
+Use the cantrip block for cantrips. Repeat the level heading for each prepared spell level, and do the same with the block under Unprepared Spells when needed. Omit empty groups and unused examples. Keep each spell heading with its table.
 
 ## `Appendix Template Extended.pdf`
 

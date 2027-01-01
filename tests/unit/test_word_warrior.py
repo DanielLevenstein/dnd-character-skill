@@ -52,7 +52,7 @@ class WordWarriorTest(unittest.TestCase):
         notes, abilities = map(read, paths)
         self.assert_equipment_body_text(notes)
         tables = notes.findall(".//{*}tbl")
-        self.assertEqual(len(tables), 5)
+        self.assertEqual(len(tables), 6)
         for doc in (notes, abilities):
             text = list(doc.itertext())
             self.assertIn(data["story"], text)
@@ -62,17 +62,23 @@ class WordWarriorTest(unittest.TestCase):
                 self.assertNotRegex("".join(paragraph.itertext()), r"(?i)\((?:not prepared|continued)\)\s*$")
         self.assert_spell_tables(abilities, data)
         for group in ("cantrips", "prepared", "unprepared"):
-            table = tables[4 if group == "unprepared" else 3]
+            table = tables[{"cantrips": 3, "prepared": 4, "unprepared": 5}[group]]
             for name, *_, description in data[group]:
                 self.assertIn(name, list(table.itertext()))
                 self.assertIn(name, list(abilities.itertext()))
                 self.assertIn(description, list(abilities.itertext()))
-        rituals = [list(row.itertext()) for row in tables[4].findall("{*}tr")[1:]]
-        self.assertEqual([(row[1], row[-1]) for row in rituals], [
+        rituals = [list(row.itertext()) for row in tables[5].findall("{*}tr")[1:]]
+        self.assertEqual([(row[1], row[-2]) for row in rituals], [
             ("Comprehend Languages", "Ritual"), ("Detect Magic", "Ritual")
         ])
         for row in rituals:
-            self.assertNotIn(row[1], list(tables[3].itertext()))
+            self.assertNotIn(row[1], list(tables[4].itertext()))
+        ranges = [list(row.itertext())[4] for row in tables[1].findall("{*}tr")]
+        self.assertEqual(ranges, ["Range", "20/60 ft.", "5 ft.", "120 ft.", "60 ft."])
+        self.assertNotIn("Spell Level", ["".join(p.itertext()) for p in notes.findall("./{*}body/{*}p")])
+        for table in tables[3:]:
+            header, *spells = [[*row.itertext()][-1] for row in table.findall("{*}tr")]
+            self.assertEqual((header, set(spells)), ("Granted By", {"Wizard"}))
         features = "".join(abilities.itertext())
         self.assertIn("Ritual Adept", features)
         self.assertIn("even when unprepared", features)
@@ -92,7 +98,7 @@ class WordWarriorTest(unittest.TestCase):
         data = json.loads(warrior.FIXTURE.read_text())
         data["unprepared"] = []
         self.assert_spell_tables(abilities, data)
-        self.assertEqual(len(notes.findall(".//{*}tbl")), 4)
+        self.assertEqual(len(notes.findall(".//{*}tbl")), 5)
         for document in (notes, abilities):
             text = "".join(document.itertext())
             self.assertIn("Unprepared Practitioner", text)

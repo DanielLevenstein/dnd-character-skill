@@ -107,6 +107,7 @@ Skip the table and template confirmation when the request or the saved JSON `lay
 | **Fancy**    | Classic or Modern | Fancy layout, editable                    | Base sheet with an editable Fancy appendix                          |
 | **Dynamic**  | Classic or Modern | Fillable template, one field per spell    | Base sheet with an editable appendix and a separate field per spell |
 | **Christmas** | One design       | None                                      | Fillable three-page holiday sheet (character, story & gear, spells) |
+| **New Year** | Midnight Chimes, Festivals or New Life | None                   | Fillable three-page holiday sheet (character, story & gear, spells) |
 | **Custom**   | Word or PDF       | None                                      | Your own Word layout, or your uploaded PDF filled in                |
 
 > Which layout would you like me to use?
@@ -117,7 +118,9 @@ When repopulating, correcting, or regenerating a sheet, preserve its existing Cl
 
 Fancy and Dynamic are separate layouts. Never substitute one for the other.
 
-Christmas and custom templates are whole sheets: never append an Extended, Fancy, or Dynamic appendix to them (Daniel). Content that doesn't fit stays in the notes, or the player can choose a bundled layout with an appendix instead. Save Christmas as `"layout": "Default Christmas"`; `fill_base_sheet.py` fills it like Classic and Modern, with the same [style rules](template-style.md).
+Christmas, New Year and custom templates are whole sheets: never append an Extended, Fancy, or Dynamic appendix to them (Daniel). Content that doesn't fit stays in the notes, or the player can choose a bundled layout with an appendix instead. Save Christmas as `"layout": "Default Christmas"`; `fill_base_sheet.py` fills it like Classic and Modern, with the same [style rules](template-style.md).
+
+For a New Year sheet, save `"layout": "Custom"` with the template filename in `"template"`, and fill the form fields of a copy of that template. The three designs have the same field names as the Christmas sheet.
 
 - **Fancy** appends pages from `Character Template Fancy.v4.pdf` and fills them with the [Fancy appendix workflow](editable-appendix.md).
 - **Dynamic** renders with `scripts/layout_appendix.py` (`"template": "dynamic"`) in the v2 flowing layout (`Appendix Template Dynamic v2.pdf`): Character Abilities, the spell levels one after another, each under its full "Detailed Spells - Level N" header, then Backstory and Sources. Each spell gets its own name and description fields. `Appendix Template Dynamic v1.pdf` (one page per level) is the blank standalone download. Its Character Abilities page borrows the Fancy boxes (Racial Abilities, Background, Class Abilities, Feats & Magic Items) through each section's `box` key. Follow the [Dynamic spell workflow](dynamic-spells.md) for full spell descriptions and editable slot trackers.
@@ -128,19 +131,22 @@ When delivering **Character Abilities.docx**, including for Custom Word, explain
 
 For Custom Word, follow the [existing document workflow](file-management.md#existing-word-documents) and build a template from the player's example document as described in [Word templates](file-management.md#word-templates), fill a numbered copy of it with the current character's confirmed information, and return it as an editable Character Abilities `.docx`. Keep the example's formatting, section order, tables, terminology, and purpose-specific fields; don't replace them with generic inputs.
 
-The template filenames below are relative to [assets/templates](../assets/templates/). Older template versions are bundled too: when a template has several versions, use the one named below, which is the latest, unless the player asks for an older version. Use `Appendix Template Extended v2.docx` to create Character Abilities when no current abilities document or applicable player-supplied Word template is available.
+The template filenames below are relative to [assets/templates](../assets/templates/). Older template versions are bundled too: when a template has several versions, use the one named below, which is the latest, unless the player asks for an older version. Use `Appendix Template Extended v3.docx` to create Character Abilities when no current abilities document or applicable player-supplied Word template is available.
 
 | Layout              | Downloads                                                  | Template files                                                                                                                                                      |
 |---------------------|------------------------------------------------------------|---------------------------------------------------------------------------------------------------------------------------------------------------------------------|
 | **Default Classic** | Classic Character Sheet (PDF)                              | `dnd-5e-2014-character-sheet-fillable.pdf`                                                                                                                          |
 | **Default Modern**  | Modern Character Sheet (PDF)                               | `dnd-5e-2024-character-sheet-fillable.pdf`                                                                                                                          |
-| **Extended Word**   | Character Notes (Word)                                     | `Character Notes Template v3.docx`; `Appendix Template Extended v2.docx` for the companion abilities source                                                                        |
+| **Extended Word**   | Character Notes (Word)                                     | `Character Notes Template v4.docx`; `Appendix Template Extended v3.docx` for the companion abilities source                                                                        |
 | **Extended PDF**    | Extended Character Sheet (PDF), Character Abilities (Word) | `dnd-5e-2024-character-sheet-fillable.pdf` for Modern or `dnd-5e-2014-character-sheet-fillable.pdf` for Classic; `Appendix Template Extended.pdf` as the visual reference for the appendix |
 | **Fancy Classic**   | Fancy Classic Character Sheet (PDF)                        | `dnd-5e-2014-character-sheet-fillable.pdf`; `Character Template Fancy.v4.pdf` for the appendix;                                                                     |
 | **Fancy Modern**    | Fancy Modern Character Sheet (PDF)                         | `dnd-5e-2024-character-sheet-fillable.pdf`; `Character Template Fancy.v4.pdf` for the appendix;                                                                     |
 | **Dynamic Classic** / **Dynamic Modern** | Dynamic Character Sheet (PDF), Character Abilities (Word) | Use the selected or existing Modern or Classic base PDF. Render with `layout_appendix.py` in the v2 flowing layout (`Appendix Template Dynamic v2.pdf`). |
-| **Custom Word**     | Character Abilities (Word), Character Notes (Word)         | Player-supplied example for Character Abilities if supplied, otherwise `Appendix Template Extended v2.docx`; `Character Notes Template v3.docx` for Character Notes                |
+| **Custom Word**     | Character Abilities (Word), Character Notes (Word)         | Player-supplied example for Character Abilities if supplied, otherwise `Appendix Template Extended v3.docx`; `Character Notes Template v4.docx` for Character Notes                |
 | **Default Christmas** | Christmas Character Sheet (PDF)                          | `Character Template Christmas v1.pdf` (no appendix)                                                                                                                 |
+| **Midnight Chimes** | New Year Character Sheet (PDF) | `Character Template New Year Midnight-Chimes.pdf` (no appendix) |
+| **New Year Festivals** | New Year Character Sheet (PDF) | `Character Template New Year New-Year-Festivals.pdf` (no appendix) |
+| **New Year New Life** | New Year Character Sheet (PDF) | `Character Template New Year New-Year-New-Life.pdf` (no appendix) |
 | **Custom PDF**      | Completed character sheet (PDF)                            | Template made from the player's upload by `scripts/sheet_templates.py` (no appendix)                                                                                |
 
 ## Select Classic base pages
@@ -166,7 +172,7 @@ When a value would clip, require scrolling, or crowd the row, keep a short cue i
 Run these checks from the skill folder on the actual saved documents before delivery. Preserve the formatting of player-supplied layouts separately.
 
 - For the bundled Word layouts, run `python3 scripts/check_word_fonts.py --notes "NOTES.docx" --abilities "ABILITIES.docx"`. Omit the flag for a document you did not create. Preserve the source paragraph and run fonts, including the point size on the blank row when adding spell entries.
-- For a bundled editable base PDF, run `python3 scripts/check_pdf_fonts.py Modern "SHEET.pdf"` after merging. Use `Classic` or `Christmas` for those bases. Review warnings below 8 pt. A size below 6 pt fails the check. Keep approved text intact.
+- For a bundled editable base PDF, run `python3 scripts/check_pdf_fonts.py Modern "SHEET.pdf"` after merging. Use `Classic`, `Christmas`, `Midnight Chimes`, `New Year Festivals` or `New Year New Life` for those bases. Review warnings below 8 pt. A size below 6 pt fails the check. Keep approved text intact.
 - Correct unexpected font changes in the working copy and recheck it. These checks complement visual inspection of the rendered pages. If a check cannot run, report what remains unverified.
 
 ## Verify the base PDF
@@ -193,7 +199,7 @@ Render, save, and link the files listed for the selected layout. Prepare any ren
 
 Save named PDFs as `$CHARACTER_NAME Character Sheet - $LAYOUT.pdf`, using `Default Classic`, `Default Modern`, `Extended`, `Dynamic Classic`, `Dynamic Modern`, `Fancy Classic`, `Fancy Modern`, or `Custom` as the suffix. Save every final character sheet, including Word exports, in `output/character_sheets/` under the project root (in chat, the session’s writable output root). Create the directory when needed. If a Word file serves as both a notes source and the requested final character sheet, keep the source in `character_notes/` and deliver the export from `character_sheets/`. Follow the versioning workflow for all saves.
 
-Read the [template instructions](../assets/templates/README.md) before rendering. Use `Character Notes Template v3.docx` for the Word notes, `Appendix Template Extended.pdf` as the visual reference for Extended, and `Character Template Fancy.v4.pdf` for Fancy. For an extended PDF, use the finalized base sheet and current Character Abilities document. Follow the [extended PDF workflow](extended-character-sheet.md) for rendering and versioning.
+Read the [template instructions](../assets/templates/README.md) before rendering. Use `Character Notes Template v4.docx` for the Word notes, `Appendix Template Extended.pdf` as the visual reference for Extended, and `Character Template Fancy.v4.pdf` for Fancy. For an extended PDF, use the finalized base sheet and current Character Abilities document. Follow the [extended PDF workflow](extended-character-sheet.md) for rendering and versioning.
 
 ### Editable trackers
 

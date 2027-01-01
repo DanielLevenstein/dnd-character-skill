@@ -109,9 +109,19 @@ def rows(table, values):
             paragraph(anchor, text)
 
 
+def text_of(node):
+    return "".join(t.firstChild.data for t in node.getElementsByTagName("w:t") if t.firstChild)
+
+
 def notes(doc, data):
     p = list(doc.getElementsByTagName("w:p"))
-    summary, weapons, armor, prepared, unprepared = doc.getElementsByTagName("w:tbl")
+    summary, weapons, armor, cantrips, prepared, unprepared = doc.getElementsByTagName("w:tbl")
+    # Look paragraphs up by their template text, so added table columns don't move them.
+    labels = [text_of(node).strip().rstrip(":").casefold() for node in p]
+
+    def find(label, offset=0):
+        return p[labels.index(label) + offset]
+
     write(p[0], f"{data['name']}\tLevel {data['level']}\t{data['class']}")
     paragraph(p[2], "I read every contract twice. I trust a witness who admits to forgetting a detail.")
     base = data["base"]
@@ -123,32 +133,35 @@ def notes(doc, data):
 
     write(p[3], f"Class: {data['class']} {data['level']}\nRace: {data['species']}\nBackground: {data['background']}\nHit Die: 1d6   •   HP: 8/8\nFinal Ability Scores\n{stats(scores)}")
     write(p[4], f"Ability Score Calculation\nBase Ability Scores\n{stats(base)}\nClass / ancestry bonuses: None\nBackground: +2 INT, +1 WIS")
-    paragraph(p[6], "Proficiency +2    •    Initiative +4    •    Passive Perception 13    •    Speed 30 ft.")
-    rows(weapons, [("Dagger (2)", "+4", "1d4 + 2", "Piercing", "20/60 ft."),
-                   ("Quarterstaff", "+1", "1d6 − 1", "Bludgeoning", data.get("weapon_notes", "1d8 − 1 (2H)")),
-                   ("Fire Bolt", "+5", "1d10", "Fire", "120 ft."),
-                   ("Ray of Frost", "+5", "1d8", "Cold", "60 ft.")])
+    paragraph(find("attacks & equipment"), "Proficiency +2    •    Initiative +4    •    Passive Perception 13    •    Speed 30 ft.")
+    rows(weapons, [("Dagger (2)", "+4", "1d4 + 2", "Piercing", "20/60 ft.", "Finesse, light"),
+                   ("Quarterstaff", "+1", "1d6 − 1", "Bludgeoning", "5 ft.", data.get("weapon_notes", "1d8 − 1 (2H)")),
+                   ("Fire Bolt", "+5", "1d10", "Fire", "120 ft.", "Cantrip"),
+                   ("Ray of Frost", "+5", "1d8", "Cold", "60 ft.", "Cantrip")])
     rows(armor, [("Unarmored", "10 + 2 DEX = 12", "Robe"),
                  ("Mage Armor", "13 + 2 DEX = 15", "8 hours")])
-    write(p[25], "Equipment:")
-    write(p[26], "Robe, spellbook, two daggers and a quarterstaff (arcane focus)\nPack: Scholar’s pack")
-    write(p[27], "CP: 0   |   SP: 0   |   EP: 0   |   GP: 55   |   PP: 0")
-    write(p[31], "Medium dwarf   •   Speed 30 ft.   •   Poison resistance   •   Darkvision 120 ft.\nDwarven Toughness (+1 HP included)   •   Stonecunning (2 uses per long rest)")
-    write(p[33], "Subclass: Begins at level 3\nSaves: INT +5, WIS +3   •   Skills: Arcana +5, Investigation +5\nSimple weapons   •   Armor training: None\nRitual Adept   •   Arcane Recovery (1 slot per long rest)")
-    write(p[35], "Cantrips and Prepared Spells")
-    paragraph(p[35], "Intelligence   •   Save DC 13   •   Spell attack +5   •   Level 1 slots: 2/2")
-    rows(prepared, [("0" if group == "cantrips" else "1", *spell[:5])
-                    for group in ("cantrips", "prepared") for spell in data[group]])
+    write(find("equiptment"), "Equipment:")
+    write(find("equiptment", 1), "Robe, spellbook, two daggers and a quarterstaff (arcane focus)\nPack: Scholar’s pack")
+    write(find("equiptment", 2), "CP: 0   |   SP: 0   |   EP: 0   |   GP: 55   |   PP: 0")
+    write(find("racial abilities", 1), "Medium dwarf   •   Speed 30 ft.   •   Poison resistance   •   Darkvision 120 ft.\nDwarven Toughness (+1 HP included)   •   Stonecunning (2 uses per long rest)")
+    write(find("class features", 1), "Subclass: Begins at level 3\nSaves: INT +5, WIS +3   •   Skills: Arcana +5, Investigation +5\nSimple weapons   •   Armor training: None\nRitual Adept   •   Arcane Recovery (1 slot per long rest)")
+    paragraph(find("cantrips"), "Intelligence   •   Save DC 13   •   Spell attack +5   •   Level 1 slots: 2/2")
+    rows(cantrips, [("0", *spell[:5], "Wizard") for spell in data["cantrips"]])
+    rows(prepared, [("1", *spell[:5], "Wizard") for spell in data["prepared"]])
+    for node in p:
+        if text_of(node) == "Spell Level" and node.parentNode.nodeName == "w:body":
+            write(node, "Level 1")
+    heading = find("unprepared spells")
     if data["unprepared"]:
-        write(p[48], "Unprepared Spells")
-        rows(unprepared, [("1", *spell[:4], "Ritual") for spell in data["unprepared"]])
+        write(heading, "Unprepared Spells")
+        rows(unprepared, [("1", *spell[:4], "Ritual", "Wizard") for spell in data["unprepared"]])
     else:
-        for node in (p[48], unprepared):
+        for node in (heading, unprepared):
             node.parentNode.removeChild(node)
-    write(p[62], "Guard   •   Athletics +1, Perception +3   •   Dice set\nLanguages: Common, Dwarvish and Elvish")
-    paragraph(p[64], "Alert (+2 initiative included). No magic items.")
-    write(p[65], data["appearance"] + "\n\n" + data["story"])
-    write(p[67], data["sources"])
+    write(find("background features", 1), "Guard   •   Athletics +1, Perception +3   •   Dice set\nLanguages: Common, Dwarvish and Elvish")
+    paragraph(find("full backstory"), "Alert (+2 initiative included). No magic items.")
+    write(find("full backstory", 1), data["appearance"] + "\n\n" + data["story"])
+    write(find("sources", 1), data["sources"])
 
 
 def duplicate(template, anchor):
@@ -197,8 +210,8 @@ def abilities(doc, data):
     details = after("background features")
     prepared, level = headings["prepared spells"], headings["level 1"]
     unprepared = headings["unprepared spells"]
-    page_break = after("unprepared spells")
-    cantrip_block, leveled_block = map(spell_template, doc.getElementsByTagName("w:tbl"))
+    backstory = headings["full backstory"]
+    cantrip_block, leveled_block, unprepared_block = map(spell_template, doc.getElementsByTagName("w:tbl"))
     write(title, data["name"] + " | Character Abilities")
     write(traits, "Dwarf | Medium, 30 ft.\n" + "\n".join(data["species_features"]))
     write(proficiencies, "Wizard | Level 1 | Subclass at level 3\nSaves: INT, WIS • Skills: Arcana, Investigation"
@@ -211,13 +224,14 @@ def abilities(doc, data):
         spell_block(unprepared, leveled_block, spell, "prepared")
     if data["unprepared"]:
         write(unprepared, "Unprepared Spells")
-        duplicate(level, page_break)
         for spell in data["unprepared"]:
-            spell_block(page_break, leveled_block, spell, "unprepared")
+            spell_block(backstory, unprepared_block, spell, "unprepared")
     else:
-        body.removeChild(unprepared)
-    for node in (*cantrip_block, *leveled_block):
-        body.removeChild(node)
+        for node in nodes[nodes.index(unprepared):nodes.index(backstory)]:
+            body.removeChild(node)
+    for node in (*cantrip_block, *leveled_block, *unprepared_block):
+        if node.parentNode:
+            body.removeChild(node)
     write(details, "Guard grants +2 Intelligence, +1 Wisdom, Athletics, Perception and dice set proficiency."
           "\nLanguages: Common, Dwarvish and Elvish")
     write(after("feats"), data["feat"])
@@ -246,8 +260,8 @@ def generate(output=OUTPUT, *, include_unprepared=True, captions=None):
     output.mkdir(parents=True, exist_ok=True)
     paths = []
     for kind, template, fill in [
-        ("Notes", "Character Notes Template v3.docx", notes),
-        ("Abilities", "Appendix Template Extended v2.docx", abilities),
+        ("Notes", "Character Notes Template v4.docx", notes),
+        ("Abilities", "Appendix Template Extended v3.docx", abilities),
     ]:
         path = output / f"{data['name']} Character {kind}.docx"
         with ZipFile(TEMPLATES / template) as source:

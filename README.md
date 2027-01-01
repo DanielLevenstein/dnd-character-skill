@@ -24,6 +24,10 @@ Download and fill these templates directly.
 - **Word character sheet & appendix:** an editable character sheet in DOCX format that works on its own or as a character sheet appendix.
   - [Extended Character Notes](dist/templates/Extended-Character-Notes.docx)
   - [Extended Character Abilities](dist/templates/Extended-Character-Abilities.docx)
+- **New Year sheets:** standalone three-page holiday sheets (character, story & gear, spells).
+  - [Midnight Chimes](dist/templates/Holiday-New-Year-Midnight-Chimes.pdf)
+  - [New Year Festivals](dist/templates/Holiday-New-Year-Festivals.pdf)
+  - [New Year New Life](dist/templates/Holiday-New-Year-New-Life.pdf)
 <details>
 <summary>🎄 Christmas character sheet preview</summary>
 
@@ -187,7 +191,7 @@ A full pass requires six live responses across three cases. Exit code 1 means a 
 
 `python3 release_skill.py` runs `test_agent_templates.py` before generation and `test_distribution_templates.py` before publishing. The latter checks each newly generated PDF and any additional PDFs the release will leave in the destination. A failing test stops the release before downloads are replaced.
 
-The same release runs `test_word_fonts.py` and `test_pdf_fonts.py` before replacing any downloads. The Word checks cover Character Notes v3 and Character Abilities v2, including empty cells, headings, body text and populated spell rows. The PDF checks compare each source layout and its downloads with the reviewed page text and field styles in [pdf-fonts.json](tests/fixtures/pdf-fonts.json). Each page lists visible font and size counts and field groups. A `#` in a group stands for a number. Review intentional layout changes before updating these expectations.
+The same release runs `test_word_fonts.py` and `test_pdf_fonts.py` before replacing any downloads. The Word checks cover Character Notes v4 and Character Abilities v3, including empty cells, headings, body text and populated spell rows. The PDF checks compare each source layout and its downloads with the reviewed page text and field styles in [pdf-fonts.json](tests/fixtures/pdf-fonts.json). Each page lists visible font and size counts and field groups. A `#` in a group stands for a number. Review intentional layout changes before updating these expectations.
 
 The fixture runner checks the saved files against the templates. All three Word fixtures use the same PASS or FAIL summary as the PDFs. A matching export only establishes that the fixture writer preserved formatting. To check files created by a model, run the following commands from the skill folder with the actual output paths.
 
@@ -196,7 +200,7 @@ python3 scripts/check_word_fonts.py --notes "Character Notes.docx" --abilities "
 python3 scripts/check_pdf_fonts.py Modern "Character Sheet.pdf"
 ```
 
-Use `Classic`, `Modern` or `Christmas` for the editable base. The PDF check allows the renderer’s normal auto-fit and bold spell names. Sizes below 8 pt produce a readability warning. Sizes below 6 pt fail validation. Review generated appendix pages and viewer-specific font substitutions visually.
+Use `Classic`, `Modern`, `Christmas`, `Midnight Chimes`, `New Year Festivals` or `New Year New Life` for the editable base. The PDF check allows the renderer’s normal auto-fit and bold spell names. Sizes below 8 pt produce a readability warning. Sizes below 6 pt fail validation. Review generated appendix pages and viewer-specific font substitutions visually.
 
 Run `./run_release_tests.sh` from the repository root. It builds a temporary candidate from source, compares every ZIP entry with source, checks the six blank PDFs and both Word downloads, and runs the unit suite and saved fixtures against the extracted skill. It leaves `dist/` and prior exports untouched. The temporary files disappear on exit.
 

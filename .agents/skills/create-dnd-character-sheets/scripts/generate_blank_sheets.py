@@ -137,8 +137,11 @@ def main() -> None:
         downloads = {
             'dnd-5e-2014-character-sheet-fillable.pdf': 'Classic-Default-Sheet.pdf',
             'dnd-5e-2024-character-sheet-fillable.pdf': 'Modern-Default-Sheet.pdf',
-            'Character Notes Template v3.docx': 'Extended-Character-Notes.docx',
-            'Appendix Template Extended v2.docx': 'Extended-Character-Abilities.docx',
+            'Character Template New Year Midnight-Chimes.pdf': 'Holiday-New-Year-Midnight-Chimes.pdf',
+            'Character Template New Year New-Year-Festivals.pdf': 'Holiday-New-Year-Festivals.pdf',
+            'Character Template New Year New-Year-New-Life.pdf': 'Holiday-New-Year-New-Life.pdf',
+            'Extended-Character-Notes.docx': 'Extended-Character-Notes.docx',
+            'Extended-Character-Abilities.docx': 'Extended-Character-Abilities.docx',
         }
         for source, filename in downloads.items():
             target = templates_dir / filename
