@@ -147,11 +147,15 @@ def notes(doc, data):
     write(find("class features", 1), "Subclass: Begins at level 3\nSaves: INT +5, WIS +3   •   Skills: Arcana +5, Investigation +5\nSimple weapons   •   Armor training: None\nRitual Adept   •   Arcane Recovery (1 slot per long rest)")
     paragraph(find("cantrips"), "Intelligence   •   Save DC 13   •   Spell attack +5   •   Level 1 slots: 2/2")
     rows(cantrips, [("0", *spell[:5], "Wizard") for spell in data["cantrips"]])
-    rows(prepared, [("1", *spell[:5], "Wizard") for spell in data["prepared"]])
-    for node in p:
-        if text_of(node) == "Spell Level" and node.parentNode.nodeName == "w:body":
-            write(node, "Level 1")
     heading = find("unprepared spells")
+    level_heading, = [node for node in p if text_of(node) == "Spell Level" and node.parentNode.nodeName == "w:body"]
+    tables = [(level_heading, prepared, "1", data["prepared"])]
+    if data.get("prepared_2"):
+        # Repeat the blank heading and table for the next spell level.
+        tables.append((duplicate(level_heading, heading), duplicate(prepared, heading), "2", data["prepared_2"]))
+    for title, table, level, spells in tables:
+        write(title, f"Level {level}")
+        rows(table, [(level, *spell[:5], "Wizard") for spell in spells])
     if data["unprepared"]:
         write(heading, "Unprepared Spells")
         rows(unprepared, [("1", *spell[:4], "Ritual", "Wizard") for spell in data["unprepared"]])
@@ -173,12 +177,12 @@ def duplicate(template, anchor):
     return anchor.parentNode.insertBefore(copy, anchor)
 
 
-def spell_block(anchor, templates, spell, group):
+def spell_block(anchor, templates, spell, group, level="1"):
     name, time, distance, duration, components, description = spell
     heading, table, detail, source = [duplicate(node, anchor) for node in templates]
     write(heading, name)
     heading.getElementsByTagName("w:pPr")[0].appendChild(anchor.ownerDocument.createElement("w:keepNext"))
-    level = "0" if group == "cantrips" else "1"
+    level = "0" if group == "cantrips" else level
     if group == "unprepared":
         components += " • Ritual"
     rows(table, [(level, name, time, distance, duration, components)])
@@ -222,6 +226,10 @@ def abilities(doc, data):
         spell_block(prepared, cantrip_block, spell, "cantrips")
     for spell in data["prepared"]:
         spell_block(unprepared, leveled_block, spell, "prepared")
+    if data.get("prepared_2"):
+        write(duplicate(level, unprepared), "Level 2")
+        for spell in data["prepared_2"]:
+            spell_block(unprepared, leveled_block, spell, "prepared", "2")
     if data["unprepared"]:
         write(unprepared, "Unprepared Spells")
         for spell in data["unprepared"]:
@@ -243,8 +251,9 @@ def abilities(doc, data):
     paragraph(end, data["sources"])
 
 
-def generate(output=OUTPUT, *, include_unprepared=True, captions=None):
+def generate(output=OUTPUT, *, include_unprepared=True, captions=None, prepared_2=()):
     data = json.loads(FIXTURE.read_text())
+    data["prepared_2"] = prepared_2
     if captions:
         data["story"] = data["story"].replace(data["name"], captions["name"])
         data["name"] = captions["name"]
