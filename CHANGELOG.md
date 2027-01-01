@@ -1,4 +1,5 @@
 # v0.3.2 (unreleased)
+- 2026-12-31 — `fix/word-duration-column` — Widened the Duration column in Character Abilities v3 and both Word downloads so "Instantaneous" no longer breaks across two lines. The space comes from the Notes column.
 - 2026-12-31 — `patch/v0.3.2` — Added tests for the four changed Word templates: headings and columns, values in the right columns, two prepared spell levels, Duration width in Notes v4, and that each player download is the intended, complete file.
 - 2026-12-31 — `patch/v0.3.2` — Updated the tests for the new files: expected downloads, PDF font profiles for the New Year sheets, and the Word fill test for the new Notes and Abilities layouts.
 - 2026-12-31 — `patch/v0.3.2` — The skill now fills Character Notes v4 and Character Abilities v3. Notes v4 adds Range and Granted By columns, a separate cantrip table and a heading for each prepared spell level. The blank Word downloads are now separate files.

@@ -224,10 +224,15 @@ class WordWarriorTest(unittest.TestCase):
                 self.assertIn([level, spell[0]], entries)
         self.assertEqual(abilities[start + 1:end], expected)
 
-    def test_notes_duration_column_fits_common_words(self):
+    def test_duration_column_fits_common_words(self):
         """A longer word than the column would break in the middle."""
-        for table in read(warrior.TEMPLATES / NOTES).findall(".//{*}tbl")[3:]:
-            cells = table.find("{*}tr").findall("{*}tc")
-            width = int(cells[NOTES_SPELL.index("Duration")].find("./{*}tcPr/{*}tcW").get(W + "w")) / 20 - 12
-            for word in ("Instantaneous", "Concentration,"):
-                self.assertLessEqual(warrior.pdf.get_text_length(word, fontsize=8), width)
+        for path in (warrior.TEMPLATES / NOTES, warrior.TEMPLATES / ABILITIES,
+                     DOWNLOADS / NOTES_DOWNLOAD, DOWNLOADS / ABILITIES_DOWNLOAD):
+            tables = [table.findall("{*}tr") for table in read(path).findall(".//{*}tbl")]
+            tables = [rows for rows in tables if "".join(rows[0].itertext()).startswith("Spell Level")]
+            self.assertTrue(tables, path.name)
+            for cells in (row.findall("{*}tc") for rows in tables for row in rows):
+                width = int(cells[SPELL.index("Duration")].find("./{*}tcPr/{*}tcW").get(W + "w")) / 20 - 12
+                for word in ("Instantaneous", "Concentration,"):
+                    with self.subTest(document=path.name, word=word):
+                        self.assertLessEqual(warrior.pdf.get_text_length(word, fontsize=8), width)
