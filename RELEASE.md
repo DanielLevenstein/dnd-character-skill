@@ -6,11 +6,31 @@
 | v0.2.0  | Updated distribution to include 5 custom templates and revamp D&D rules engine  | Dynamic, Extended     | 
 | v0.3.0  | Test fixture overhaul                                                           | Christmas             |
 | v0.3.1  | Character directory compatibility, spell export fixes, and improved reliability |                       |
+| v0.3.2  | New Year character sheets and updated Word templates                            | New Year Templates    |
 
 ## Downloads
 
 The skill ZIP and blank templates are under `dist/`. 
 [Download the skill](dist/create-dnd-character-sheets.zip) · [Browse the blank templates](dist/templates/README.md)
+
+# v0.3.2 New Year Templates
+
+### New Year Character Sheets
+
+- Added three fillable holiday sheets: **Midnight Chimes**, **New Year Festivals** and **New Year New Life**.
+- Each sheet has three pages: character, story and gear, and spells.
+- Download the blank sheets or ask the skill to fill one for your character.
+
+### Improved Word Character Templates
+
+- Updated latest version of Word Character Sheet
+- Added a Range column to the weapons table.
+- Widened the Duration column so "Instantaneous" stays on one line.
+
+### Testing and Reliability
+
+- Added checks for the New Year sheets and for the layout of every updated Word template.
+- Completed release testing with 109 passing unit tests and no fixture failures.
 
 # v0.3.1 Character Distribution Patch
 
