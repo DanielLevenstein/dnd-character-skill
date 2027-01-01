@@ -1,4 +1,5 @@
 # v0.3.2 (unreleased)
+- 2027-01-01 — `fix/readme-screenshot-links` — Moved the four README screenshots back to `docs/screenshots/` so the previews load again. `d6b074c` had moved them to `docs/changes/screenshots/` without updating the links.
 - 2027-01-01 — `fix/template-menu` — v0.3.2.2 (internal number): The template menu now shows every layout. It said to show five of the seven, and the skill left out Christmas and New Year. The instruction now names them. Added a test that each New Year sheet stays in the menu.
 - 2026-12-31 — `fix/word-duration-column` — v0.3.2.1 (internal number): Widened the Duration column in Character Abilities v3 and both Word downloads so "Instantaneous" no longer breaks across two lines. The space comes from the Notes column.
 - 2026-12-31 — `patch/v0.3.2` — Added tests for the four changed Word templates: headings and columns, values in the right columns, two prepared spell levels, Duration width in Notes v4, and that each player download is the intended, complete file.
