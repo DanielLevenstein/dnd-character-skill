@@ -40,7 +40,7 @@ If the player wants to develop a backstory, build on their confirmed background.
 - For weapons with different one- and two-handed damage, list both confirmed modes as separate attacks when useful. If space or the equipped grip is unclear, ask: “Do you use the [weapon] one-handed, two-handed, or should I list both?”
 - Check that every weapon with a chosen Weapon Mastery is owned or affordable. If not, say so and offer to adjust the gear or the mastery.
 
-- Which format do you want for the sheet? Show the skill's template selection table and explain briefly what each layout adds. Use Default Modern if the player has no preference. For a custom PDF, ask the player to upload the template.
+- Which format do you want for the sheet? Show every row of the skill's [template selection table](../../references/sheet-export.md#template-selection), including Christmas and New Year, and explain briefly what each layout adds. Use Default Modern if the player has no preference. For a custom PDF, ask the player to upload the template.
 
 Record confirmed answers in the running notes: update every section the answers affect, not only Questions and Answers. Then render the first draft in the chosen format and show it to the player.
 

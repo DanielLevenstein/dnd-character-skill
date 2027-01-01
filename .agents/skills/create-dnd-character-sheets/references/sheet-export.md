@@ -95,7 +95,7 @@ Use a distinct filename if a saved copy with the same name already exists.
 
 ## Template selection
 
-Show the five layout choices below when the player has yet to choose an export. Ask about a variant only when it affects delivery and the request has no default variant. For a request that says only “Custom,” ask whether the player wants Word or PDF.
+Show every layout in the table below when the player has yet to choose an export. Give each row its own line and name its variants, including **Christmas** and **New Year** (Midnight Chimes, Festivals or New Life). Offer them all year, whatever the character. Never leave out or merge a row, even in a short reply. Ask about a variant only when it affects delivery and the request has no default variant. For a request that says only “Custom,” ask whether the player wants Word or PDF.
 
 Skip the table and template confirmation when the request or the saved JSON `layout` already identifies the requested layout and variant.
 
