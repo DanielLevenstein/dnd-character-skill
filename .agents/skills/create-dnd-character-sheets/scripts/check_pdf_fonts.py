@@ -44,11 +44,16 @@ def check_pdf_fonts(template, output):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("layout", choices=("Classic", "Modern", "Christmas"))
+    holidays = {
+        "Christmas": "Character Template Christmas v1.pdf",
+        "Midnight Chimes": "Character Template New Year Midnight-Chimes.pdf",
+        "New Year Festivals": "Character Template New Year New-Year-Festivals.pdf",
+        "New Year New Life": "Character Template New Year New-Year-New-Life.pdf",
+    }
+    parser.add_argument("layout", choices=("Classic", "Modern", *holidays))
     parser.add_argument("output", type=Path)
     args = parser.parse_args()
-    source = (TEMPLATES / "Character Template Christmas v1.pdf" if args.layout == "Christmas"
-              else template_path(args.layout))
+    source = TEMPLATES / holidays[args.layout] if args.layout in holidays else template_path(args.layout)
     small = check_pdf_fonts(source, args.output)
     if small:
         print(f"WARN below preferred {PREFERRED_SIZE} pt:", ", ".join(small))

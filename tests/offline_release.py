@@ -16,12 +16,13 @@ def verify_candidate(candidate):
     templates = candidate / "templates"
     expected = {f"{base}-{layout}-Sheet.pdf" for base in ("Classic", "Modern")
                 for layout in ("Default", "Dynamic", "Fancy")}
+    expected.update(f"Holiday-New-Year-{design}.pdf" for design in ("Festivals", "Midnight-Chimes", "New-Life"))
     actual = {path.name for path in templates.glob("*.pdf")}
     if actual != expected:
         raise ValueError(f"Unexpected or missing downloads: {actual ^ expected}")
     word_templates = {
-        "Extended-Character-Notes.docx": "Character Notes Template v3.docx",
-        "Extended-Character-Abilities.docx": "Appendix Template Extended v2.docx",
+        "Extended-Character-Notes.docx": "Extended-Character-Notes.docx",
+        "Extended-Character-Abilities.docx": "Extended-Character-Abilities.docx",
     }
     for download, source in word_templates.items():
         path = templates / download

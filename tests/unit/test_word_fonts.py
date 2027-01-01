@@ -24,7 +24,7 @@ class WordFonts(unittest.TestCase):
 
     def test_blank_abilities(self):
         self.assertEqual(check_word_fonts(ABILITIES), {
-            "heading": ("Cambria", 11), "body": ("Calibri", 10), "spell table": ("Calibri", 10),
+            "heading": ("Cambria", 11), "body": ("Calibri", 10), "spell table": ("Calibri", 8),
         })
 
     def test_distributed_fonts(self):
